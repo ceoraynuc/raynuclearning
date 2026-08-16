@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Raynuc Learning
 
-## Getting Started
+A modern black-and-white education landing page for Raynuc Learning, built with Next.js and tailored for entry-test students targeting IBA, FAST, and NUST.
 
-First, run the development server:
+## About the Project
+
+Raynuc Learning is a student-focused academic platform created to help learners prepare with realistic guidance, structured programs, and a strong preparation roadmap. The site focuses on:
+
+- Modern academic branding
+- Student mentorship messaging
+- Program and pricing information
+- Contact and consultation flow
+- Mobile-first responsive design
+- Monochrome premium UI with icon-based layout
+
+## Tech Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Lucide React icons
+
+## Features
+
+- Responsive navbar with mobile sidebar menu
+- Home, About, Programs, Pricing, and Contact pages
+- Premium black-and-white design system
+- Lucide icons instead of emojis
+- Student-focused messaging for FAST-NUCES preparation
+- Clear CTA for email and consultation
+
+## Local Development
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+## Deployment on Vercel
 
-To learn more about Next.js, take a look at the following resources:
+This project is ready to deploy on Vercel.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Recommended domain:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- raynucleaning.vercel.app
 
-## Deploy on Vercel
+### Deploy steps
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push the project to GitHub.
+2. Import the repository into Vercel.
+3. In the project settings, set the production domain to:
+   - raynucleaning.vercel.app
+4. Deploy the project.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Optional: Vercel CLI
+
+```bash
+npx vercel
+```
+
+For production deployment:
+
+```bash
+npx vercel --prod
+```
+
+## Contact
+
+Email: devrayyan1@gmail.com
+
+Website: raynucleaning.vercel.app
+
+## License
+
+This project is for educational and branding purposes.
