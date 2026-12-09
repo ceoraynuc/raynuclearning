@@ -1,38 +1,150 @@
 @import "tailwindcss";
+@import "katex/dist/katex.min.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Raynuc design tokens — monochrome premium.
+   Ink on paper in light mode, paper on ink in dark mode. Colour is
+   reserved for meaning (correct / wrong / warning), never decoration.
+   ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #111111;
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-2: #f4f4f3;
+  --fg: #0b0b0c;
+  --fg-muted: #5b5b60;
+  --fg-subtle: #8b8b91;
+  --border: #e6e6e4;
+  --border-strong: #cfcfcc;
+  --ink: #0b0b0c;          /* primary action */
+  --ink-fg: #fafaf9;
+  --ring: #0b0b0c;
+  --success: #0f7a43;
+  --success-bg: #e9f6ee;
+  --danger: #b4232a;
+  --danger-bg: #fbeceb;
+  --warn: #946200;
+  --warn-bg: #fdf4de;
+  --chart-1: #0b0b0c;
+  --chart-2: #8b8b91;
+  --chart-grid: #ececea;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+}
+
+.dark {
+  --bg: #09090a;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --fg: #f4f4f2;
+  --fg-muted: #a3a3a8;
+  --fg-subtle: #737379;
+  --border: #232326;
+  --border-strong: #34343a;
+  --ink: #f4f4f2;
+  --ink-fg: #09090a;
+  --ring: #f4f4f2;
+  --success: #4ade80;
+  --success-bg: #0f2a1a;
+  --danger: #f87171;
+  --danger-bg: #2c1213;
+  --warn: #fbbf24;
+  --warn-bg: #2a2110;
+  --chart-1: #f4f4f2;
+  --chart-2: #737379;
+  --chart-grid: #1f1f22;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-display), Georgia, serif;
+  --shadow-soft: var(--shadow);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  background: #ffffff;
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
 }
 
-* {
-  box-sizing: border-box;
+::selection {
+  background: var(--ink);
+  color: var(--ink-fg);
 }
 
-img {
-  max-width: 100%;
-  display: block;
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
-a {
-  text-decoration: none;
+/* Fine paper grain + grid used on hero surfaces */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+
+.prose-raynuc {
+  line-height: 1.7;
+}
+.prose-raynuc h1, .prose-raynuc h2, .prose-raynuc h3 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 1.4em 0 0.5em;
+}
+.prose-raynuc h1 { font-size: 1.6rem; }
+.prose-raynuc h2 { font-size: 1.3rem; }
+.prose-raynuc h3 { font-size: 1.1rem; }
+.prose-raynuc p { margin: 0.7em 0; }
+.prose-raynuc ul { list-style: disc; padding-left: 1.3em; margin: 0.6em 0; }
+.prose-raynuc ol { list-style: decimal; padding-left: 1.3em; margin: 0.6em 0; }
+.prose-raynuc li { margin: 0.25em 0; }
+.prose-raynuc table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; display: block; overflow-x: auto; }
+.prose-raynuc th, .prose-raynuc td { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
+.prose-raynuc th { background: var(--surface-2); font-weight: 600; }
+.prose-raynuc code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose-raynuc strong { font-weight: 600; }
+.prose-raynuc a { text-decoration: underline; text-underline-offset: 3px; }
+.prose-raynuc .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }
+
+.katex { font-size: 1.05em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
