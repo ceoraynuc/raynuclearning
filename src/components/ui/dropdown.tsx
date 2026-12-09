@@ -7,7 +7,7 @@ export const DropdownTrigger = M.Trigger;
 export function DropdownContent({ className, ...p }: React.ComponentProps<typeof M.Content>) {
   return (
     <M.Portal>
-      <M.Content sideOffset={8} align="end" className={cn("z-[70] min-w-52 rounded-xl border border-line bg-surface p-1.5 shadow-soft", className)} {...p} />
+      <M.Content sideOffset={8} align="end" className={cn("z-[70] min-w-52 rounded-2xl bg-surface p-1.5 shadow-lift ring-1 ring-line", className)} {...p} />
     </M.Portal>
   );
 }

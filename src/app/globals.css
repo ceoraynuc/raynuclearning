@@ -4,62 +4,82 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   Raynuc design tokens — monochrome premium.
-   Ink on paper in light mode, paper on ink in dark mode. Colour is
-   reserved for meaning (correct / wrong / warning), never decoration.
+   Raynuc design tokens
+   Cool paper, true ink, one signature colour: Nucleus cobalt.
+   Raynuc (the AI) is the only thing that gets the cobalt→violet blend.
+   Green / red / amber are reserved for right, wrong and warnings.
    ------------------------------------------------------------------ */
 :root {
-  --bg: #fafaf9;
+  --bg: #f4f5f7;
   --surface: #ffffff;
-  --surface-2: #f4f4f3;
-  --fg: #0b0b0c;
-  --fg-muted: #5b5b60;
-  --fg-subtle: #8b8b91;
-  --border: #e6e6e4;
-  --border-strong: #cfcfcc;
-  --ink: #0b0b0c;          /* primary action */
-  --ink-fg: #fafaf9;
-  --ring: #0b0b0c;
-  --success: #0f7a43;
-  --success-bg: #e9f6ee;
-  --danger: #b4232a;
-  --danger-bg: #fbeceb;
-  --warn: #946200;
-  --warn-bg: #fdf4de;
-  --chart-1: #0b0b0c;
-  --chart-2: #8b8b91;
-  --chart-grid: #ececea;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --surface-2: #eef0f3;
+  --surface-3: #e4e7ec;
+  --fg: #101318;
+  --fg-muted: #5a6170;
+  --fg-subtle: #8a909c;
+  --border: #e3e6eb;
+  --border-strong: #cdd2da;
+  --ink: #101318;           /* dark panels and secondary emphasis */
+  --ink-fg: #ffffff;
+  --brand: #2251ff;         /* Nucleus cobalt: primary actions, focus, progress */
+  --brand-hover: #1a43e6;
+  --brand-fg: #ffffff;
+  --brand-soft: #e8edff;
+  --ai: #7b4dff;            /* Raynuc violet, only in the AI blend */
+  --ring: #2251ff;
+  --success: #0f8a4a;
+  --success-bg: #e7f6ee;
+  --danger: #d9363e;
+  --danger-bg: #fdecec;
+  --warn: #b86e00;
+  --warn-bg: #fff4dc;
+  --chart-1: #2251ff;
+  --chart-2: #9aa3b2;
+  --chart-grid: #eceef2;
+  --shadow-sm: 0 1px 2px rgb(16 19 24 / 0.05);
+  --shadow: 0 1px 2px rgb(16 19 24 / 0.04), 0 4px 12px -2px rgb(16 19 24 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(16 19 24 / 0.04), 0 24px 48px -16px rgb(16 19 24 / 0.18);
+  --sidebar: #fbfbfc;
 }
 
 .dark {
-  --bg: #09090a;
-  --surface: #111113;
-  --surface-2: #18181b;
-  --fg: #f4f4f2;
-  --fg-muted: #a3a3a8;
-  --fg-subtle: #737379;
-  --border: #232326;
-  --border-strong: #34343a;
-  --ink: #f4f4f2;
-  --ink-fg: #09090a;
-  --ring: #f4f4f2;
-  --success: #4ade80;
-  --success-bg: #0f2a1a;
-  --danger: #f87171;
-  --danger-bg: #2c1213;
-  --warn: #fbbf24;
-  --warn-bg: #2a2110;
-  --chart-1: #f4f4f2;
-  --chart-2: #737379;
-  --chart-grid: #1f1f22;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --bg: #0a0c10;
+  --surface: #12151b;
+  --surface-2: #1a1e26;
+  --surface-3: #232833;
+  --fg: #f2f4f7;
+  --fg-muted: #a0a7b4;
+  --fg-subtle: #6d7482;
+  --border: #222730;
+  --border-strong: #323946;
+  --ink: #f2f4f7;
+  --ink-fg: #0a0c10;
+  --brand: #4d74ff;
+  --brand-hover: #6688ff;
+  --brand-fg: #ffffff;
+  --brand-soft: #16204a;
+  --ai: #9a78ff;
+  --ring: #6688ff;
+  --success: #3ccf7f;
+  --success-bg: #0e2a1b;
+  --danger: #ff6369;
+  --danger-bg: #2f1214;
+  --warn: #ffb224;
+  --warn-bg: #2c2210;
+  --chart-1: #6688ff;
+  --chart-2: #5b6372;
+  --chart-grid: #1d2129;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px -12px rgb(0 0 0 / 0.7);
+  --sidebar: #0d1015;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-fg: var(--fg);
   --color-muted: var(--fg-muted);
   --color-subtle: var(--fg-subtle);
@@ -67,6 +87,11 @@
   --color-line-strong: var(--border-strong);
   --color-ink: var(--ink);
   --color-ink-fg: var(--ink-fg);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-ai: var(--ai);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
@@ -74,10 +99,14 @@
   --color-danger-bg: var(--danger-bg);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
+  --color-sidebar: var(--sidebar);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-display), Georgia, serif;
+  --font-display: var(--font-display), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --shadow-sm: var(--shadow-sm);
   --shadow-soft: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+  --radius-card: 20px;
   --animate-shimmer: shimmer 1.6s linear infinite;
   @keyframes shimmer {
     0% { background-position: -400px 0; }
@@ -86,7 +115,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -94,12 +122,13 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--ink-fg);
+  background: var(--brand);
+  color: var(--brand-fg);
 }
 
 :focus-visible {
@@ -107,21 +136,31 @@ body {
   outline-offset: 2px;
 }
 
-/* Fine paper grain + grid used on hero surfaces */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+/* Display type: Bricolage Grotesque, set tight. */
+.display {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 96;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+/* The Raynuc blend — reserved for the AI. */
+.bg-raynuc {
+  background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
+}
+.text-raynuc {
+  background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .prose-raynuc {
   line-height: 1.7;
 }
 .prose-raynuc h1, .prose-raynuc h2, .prose-raynuc h3 {
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   margin: 1.4em 0 0.5em;
 }
 .prose-raynuc h1 { font-size: 1.6rem; }
@@ -132,18 +171,23 @@ body {
 .prose-raynuc ol { list-style: decimal; padding-left: 1.3em; margin: 0.6em 0; }
 .prose-raynuc li { margin: 0.25em 0; }
 .prose-raynuc table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; display: block; overflow-x: auto; }
-.prose-raynuc th, .prose-raynuc td { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
-.prose-raynuc th { background: var(--surface-2); font-weight: 600; }
-.prose-raynuc code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose-raynuc th, .prose-raynuc td { border-bottom: 1px solid var(--border); padding: 0.6em 0.9em; text-align: left; }
+.prose-raynuc th { font-weight: 600; color: var(--fg-muted); font-size: 0.85em; }
+.prose-raynuc code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 6px; }
 .prose-raynuc strong { font-weight: 600; }
-.prose-raynuc a { text-decoration: underline; text-underline-offset: 3px; }
+.prose-raynuc a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .prose-raynuc .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }
 
 .katex { font-size: 1.05em; }
 
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }

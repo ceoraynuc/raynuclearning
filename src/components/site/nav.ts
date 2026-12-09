@@ -1,9 +1,8 @@
 export const mainNav = [
   { label: "Entry tests", href: "/tests" },
   { label: "Practice", href: "/practice" },
-  { label: "Mocks", href: "/mocks" },
+  { label: "Grand tests", href: "/mocks" },
   { label: "Events", href: "/events" },
-  { label: "Library", href: "/library" },
   { label: "Raynuc AI", href: "/raynuc-ai" },
   { label: "Pricing", href: "/pricing" },
 ];
@@ -14,26 +13,26 @@ export const footerNav = [
     links: [
       { label: "Entry tests", href: "/tests" },
       { label: "Practice", href: "/practice" },
-      { label: "Adaptive test", href: "/adaptive" },
-      { label: "University mocks", href: "/mocks" },
-      { label: "Events", href: "/events" },
+      { label: "Timed sprint", href: "/sprint" },
+      { label: "Grand tests", href: "/mocks" },
+      { label: "Prepathon & Mockathon", href: "/events" },
     ],
   },
   {
-    title: "Resources",
+    title: "Study",
     links: [
+      { label: "Formula sheets", href: "/formula-sheets" },
       { label: "Library", href: "/library" },
       { label: "Aggregate calculator", href: "/aggregate-calculator" },
       { label: "Raynuc AI", href: "/raynuc-ai" },
-      { label: "FAQs", href: "/faqs" },
     ],
   },
   {
-    title: "Raynuc",
+    title: "Company",
     links: [
       { label: "About", href: "/about" },
       { label: "Team", href: "/team" },
-      { label: "Pricing", href: "/pricing" },
+      { label: "FAQs", href: "/faqs" },
       { label: "Contact", href: "/contact" },
     ],
   },

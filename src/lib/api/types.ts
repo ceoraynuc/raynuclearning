@@ -198,6 +198,8 @@ export type EventItem = {
   is_pro_only: boolean;
   registered: boolean;
   my_registration?: { attempt_id: number | null; score: number | null; rank: number | null } | null;
+  /** Set only after the event has finished: replay its paper via api.startMock(slug). */
+  replay_mock?: { slug: string; title: string; duration_minutes: number } | null;
   questions_count?: number;
 };
 

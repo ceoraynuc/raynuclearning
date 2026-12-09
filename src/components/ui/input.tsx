@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 const base =
-  "w-full rounded-xl border border-line bg-surface px-3.5 text-sm text-fg placeholder:text-subtle transition focus:border-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/20 disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full rounded-xl border border-line bg-surface px-3.5 shadow-sm text-sm text-fg placeholder:text-subtle transition focus:border-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/15 disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 export function Input({ className, ...p }: React.ComponentProps<"input">) {
   return <input className={cn(base, "h-11", className)} {...p} />;

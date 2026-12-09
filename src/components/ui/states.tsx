@@ -40,7 +40,7 @@ export function ErrorState({
 export function ProLock({ what = "this", className }: { what?: string; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center rounded-2xl border border-line bg-surface-2 px-6 py-10 text-center", className)}>
-      <div className="mb-3 grid size-11 place-items-center rounded-full bg-ink text-ink-fg"><Lock className="size-5" /></div>
+      <div className="mb-3 grid size-11 place-items-center rounded-full bg-raynuc text-white"><Lock className="size-5" /></div>
       <p className="font-medium">Pro unlocks {what}</p>
       <p className="mt-1 max-w-sm text-sm text-muted">Upgrade to Pro (Rs 399/month) for all mocks, the full library and more Raynuc AI help.</p>
       <Button asChild className="mt-5"><Link href="/pricing">See Pro</Link></Button>

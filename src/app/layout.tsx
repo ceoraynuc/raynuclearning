@@ -1,13 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
-import { Header } from "@/components/site/header";
-import { Footer } from "@/components/site/footer";
 import "./globals.css";
 
 const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"], weight: "400" });
+const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], axes: ["opsz", "wdth"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://raynuclearning.vercel.app";
 
@@ -24,28 +22,23 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Raynuc Learning",
     url: siteUrl,
-    images: [{ url: "/logo.png", width: 2000, height: 2000, alt: "Raynuc Learning" }],
+    images: [{ url: "/raynuc-mark.png", width: 1024, height: 1024, alt: "Raynuc Learning" }],
   },
   twitter: { card: "summary" },
-  icons: { icon: "/favicon.ico" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090a" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0c10" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable} antialiased`}>
-      <body className="flex min-h-dvh flex-col">
-        <Providers>
-          <Header />
-          <main id="main" className="flex-1">{children}</main>
-          <Footer />
-        </Providers>
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable}`}>
+      <body className="min-h-dvh">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

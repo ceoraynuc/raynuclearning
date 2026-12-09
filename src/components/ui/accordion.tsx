@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function Accordion({ items, className }: { items: { id: string | number; q: string; a: React.ReactNode }[]; className?: string }) {
   return (
-    <A.Root type="single" collapsible className={cn("divide-y divide-line rounded-2xl border border-line bg-surface", className)}>
+    <A.Root type="single" collapsible className={cn("divide-y divide-line rounded-[20px] bg-surface shadow-sm ring-1 ring-line", className)}>
       {items.map((it) => (
         <A.Item key={it.id} value={String(it.id)}>
           <A.Header>
