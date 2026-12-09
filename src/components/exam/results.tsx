@@ -174,7 +174,7 @@ export function Results({ id }: { id: number }) {
                       <motion.div className="h-full rounded-full bg-ink" initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={{ duration: 0.8 }} />
                     </div>
                     <p className="font-mono text-xs text-muted tabular-nums">
-                      {s.score}/{s.max} · <span className="text-success">{s.correct}✓</span> <span className="text-danger">{s.wrong}✗</span> {s.skipped}–
+                      {s.score}/{s.max} · <span className="text-success">{s.correct} right</span> · <span className="text-danger">{s.wrong} wrong</span> · {s.skipped} skipped
                     </p>
                   </div>
                 );

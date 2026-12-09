@@ -4,7 +4,8 @@ import {
   ArrowRight, BarChart3, BookOpen, Brain, CalendarClock, Calculator, Check, Crosshair, Layers, Sparkles, Timer, Trophy,
 } from "lucide-react";
 import { serverGet } from "@/lib/api/server";
-import type { EntryTest, Faq, Plan, Stats } from "@/lib/api/types";
+import type { EntryTest, Faq, Plan, Question, Stats } from "@/lib/api/types";
+import { MathText } from "@/components/ui/math-text";
 import { Container, SectionTitle } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,20 +35,23 @@ const adaptiveSteps = [
 ];
 
 export default async function Home() {
-  const [stats, tests, plans, faqs] = await Promise.all([
+  const [stats, preview, tests, plans, faqs] = await Promise.all([
     serverGet<Stats>("/stats", 60),
+    serverGet<{ sample: Question[] }>("/topics/mathematics-trigonometry/preview", 3600),
     serverGet<EntryTest[]>("/entry-tests", 300),
     serverGet<Plan[]>("/plans", 300),
     serverGet<Faq[]>("/faqs", 300),
   ]);
   const s = stats.data;
+  const sample = preview.data?.sample?.[0];
 
   return (
     <>
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line">
         <div className="bg-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-        <Container className="relative pb-16 pt-16 sm:pb-24 sm:pt-24">
+        <Container className="relative grid gap-12 pb-16 pt-16 sm:pb-24 sm:pt-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div>
           <Badge variant="outline" className="mb-6 bg-surface">
             <Sparkles /> Now with Raynuc, your AI study partner
           </Badge>
@@ -88,6 +92,36 @@ export default async function Home() {
           <p className="mt-3 text-xs text-subtle">
             {s ? "Live counts from our database — the bank grows every week." : "Live counts are unavailable right now."}
           </p>
+          </div>
+
+          {sample && (
+            <aside aria-label="A sample question from the bank" className="relative hidden lg:block">
+              <div className="rotate-[0.6deg] rounded-3xl border border-line bg-surface p-6 shadow-soft">
+                <div className="flex items-center gap-2 text-xs text-muted">
+                  <span className="font-mono text-fg">Q1</span>
+                  <span aria-hidden>·</span>
+                  {sample.subject?.name}
+                  <span aria-hidden>·</span>
+                  {sample.topic?.name}
+                  <Badge className="ml-auto capitalize">{sample.difficulty}</Badge>
+                </div>
+                <MathText as="p" text={sample.stem} className="mt-4 text-[17px] leading-relaxed" />
+                <ul className="mt-5 grid gap-2">
+                  {sample.options.map((o) => (
+                    <li key={o.key} className="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-sm">
+                      <span className="grid size-6 place-items-center rounded-full border border-line-strong font-mono text-xs text-muted">{o.key}</span>
+                      <MathText text={o.text} />
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-right text-xs text-subtle">A real question from the bank — answer it in Practice.</p>
+              </div>
+              <div className="absolute -bottom-6 -left-8 flex max-w-[16rem] items-start gap-3 rounded-2xl bg-ink p-4 text-ink-fg shadow-soft">
+                <Sparkles className="mt-0.5 size-4 shrink-0" />
+                <p className="text-sm leading-snug">Stuck? Ask Raynuc for a hint — answers stay hidden until you try.</p>
+              </div>
+            </aside>
+          )}
         </Container>
       </section>
 

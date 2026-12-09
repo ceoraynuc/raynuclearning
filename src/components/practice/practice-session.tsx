@@ -242,7 +242,7 @@ export function PracticeSession({ id }: { id: number }) {
           <Button variant="ghost" onClick={() => go(-1)} disabled={index === 0}>
             <ArrowLeft /> Previous
           </Button>
-          {item.question.has_latex && <Badge className="hidden sm:inline-flex">Tip: press 1–4 or A–D to answer</Badge>}
+          <Badge className="hidden sm:inline-flex">Tip: press 1–4 or A–D to answer</Badge>
           {isLast ? (
             <Button onClick={finish} loading={finishing}>Finish <ArrowRight /></Button>
           ) : (
