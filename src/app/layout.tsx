@@ -1,35 +1,51 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Providers } from "@/components/providers";
+import { Header } from "@/components/site/header";
+import { Footer } from "@/components/site/footer";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"], weight: "400" });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://raynuclearning.vercel.app";
 
 export const metadata: Metadata = {
-  title: "Raynuc Learning | Admission 2026",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Raynuc Learning — AI-powered entry test preparation",
+    template: "%s · Raynuc Learning",
+  },
   description:
-    "Raynuc Learning provides expert mentorship, notes, mock tests, and admissions guidance for IBA, FAST-NUCES, and NUST entry preparation.",
+    "Prepare for NUST NET, FAST, NED, GIKI, ECAT, IBA, LUMS and more with topic-wise MCQs, adaptive tests that target your weak topics, university-pattern mocks and Raynuc, your AI study partner.",
+  applicationName: "Raynuc Learning",
+  openGraph: {
+    type: "website",
+    siteName: "Raynuc Learning",
+    url: siteUrl,
+    images: [{ url: "/logo.png", width: 2000, height: 2000, alt: "Raynuc Learning" }],
+  },
+  twitter: { card: "summary" },
+  icons: { icon: "/favicon.ico" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafaf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090a" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full bg-white text-black">
-        <Navbar />
-        {children}
-        <Footer />
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable} ${display.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col">
+        <Providers>
+          <Header />
+          <main id="main" className="flex-1">{children}</main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );
