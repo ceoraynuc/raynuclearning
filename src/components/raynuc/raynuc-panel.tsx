@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api/client";
 import type { AiUsage } from "@/lib/api/types";
-import { MathText } from "@/components/ui/math-text";
+import { RaynucOrb, TypeOut } from "./type-out";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -23,42 +23,11 @@ export type RaynucContext = {
 
 type Msg = { id: string; role: "user" | "assistant"; content: string; error?: "limit" | "locked" | "other"; fresh?: boolean };
 
-/** Reveals a finished reply word by word so long explanations read like a live stream. */
-function TypeOut({ text, animate, onDone }: { text: string; animate: boolean; onDone?: () => void }) {
-  const words = text.split(/(\s+)/);
-  const [n, setN] = useState(animate ? 0 : words.length);
-  useEffect(() => {
-    if (!animate) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = reduce ? words.length : 2;
-    const id = window.setInterval(() => {
-      setN((c) => {
-        if (c >= words.length) {
-          window.clearInterval(id);
-          onDone?.();
-          return c;
-        }
-        return c + step;
-      });
-    }, reduce ? 0 : 28);
-    return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animate, text]);
-  const done = n >= words.length;
-  // Render math only once the text is complete so half-written $…$ never flashes raw.
-  return done ? (
-    <MathText text={text} />
-  ) : (
-    <span className="whitespace-pre-line">
-      {words.slice(0, n).join("")}
-      <span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 animate-pulse bg-fg/70 align-baseline" aria-hidden />
-    </span>
-  );
-}
-
 export function RaynucPanel({
-  context, locked, lockedReason, open, onOpenChange, explainNonce,
+  context, locked, lockedReason, open, onOpenChange, explainNonce, launcherClassName,
 }: {
+  /** Extra classes for the floating launcher (e.g. lift it above a bottom dock). */
+  launcherClassName?: string;
   context: RaynucContext | null;
   /** True during a live mock/event: Raynuc must not help until submission. */
   locked?: boolean;
@@ -164,8 +133,8 @@ export function RaynucPanel({
   const outOfQuota = today && today.limit !== null && (today.remaining ?? 0) <= 0;
 
   const suggestions = context?.answered
-    ? [context.wrong ? "Why is my answer wrong?" : "Is there a faster method?", "Explain the concept behind this", "Give me a similar question to try"]
-    : ["Give me a hint (no answer)", "Which concept does this test?", "How should I approach this?"];
+    ? [context.wrong ? "Why is my answer wrong?" : "Is there a faster way to solve this?", "Explain the idea behind this", "Give me a similar question to try"]
+    : ["Give me a hint, not the answer", "Which concept is this testing?", "How should I start?"];
 
   return (
     <>
@@ -178,13 +147,21 @@ export function RaynucPanel({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             onClick={() => onOpenChange(true)}
-            className="fixed bottom-5 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-2.5 pl-3 pr-4 text-sm font-medium text-ink-fg shadow-soft transition hover:opacity-90 sm:right-6"
-            aria-label="Open Raynuc AI study partner"
+            className={cn(
+              "fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full p-1.5 text-[14px] font-semibold shadow-lift transition hover:brightness-110 sm:right-6 sm:pr-4 lg:bottom-6",
+              locked ? "bg-surface text-muted ring-1 ring-line" : "bg-raynuc text-white",
+              launcherClassName,
+            )}
+            aria-label={locked ? "Raynuc is paused during this test" : "Ask Raynuc about this question"}
           >
-            {locked ? <Lock className="size-4" /> : <Sparkles className="size-4" />}
-            Raynuc
+            {locked ? (
+              <span className="grid size-9 place-items-center rounded-full bg-surface-2 sm:size-8"><Lock className="size-4" /></span>
+            ) : (
+              <span className="grid size-9 place-items-center rounded-full bg-white/20 sm:size-8"><Sparkles className="size-4" /></span>
+            )}
+            <span className="hidden sm:inline">{locked ? "Raynuc paused" : "Ask Raynuc"}</span>
             {today && today.remaining !== null && !locked && (
-              <span className="rounded-full bg-ink-fg/15 px-1.5 font-mono text-[11px] tabular-nums">{today.remaining}</span>
+              <span className="hidden rounded-full bg-white/20 px-1.5 text-[11px] tabular-nums sm:inline">{today.remaining} left</span>
             )}
           </motion.button>
         )}
@@ -196,67 +173,70 @@ export function RaynucPanel({
             key="panel"
             role="complementary"
             aria-label="Raynuc AI study partner"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 24 }}
-            transition={{ type: "spring", stiffness: 380, damping: 34 }}
+            initial={{ opacity: 0, x: 28, scale: 0.98 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 28, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 400, damping: 36 }}
             className={cn(
-              "fixed z-50 flex flex-col overflow-hidden border border-line bg-surface shadow-soft",
-              "inset-x-2 bottom-2 top-[22vh] rounded-2xl",
-              "sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-20 sm:w-[380px]",
+              "fixed z-50 flex flex-col overflow-hidden bg-surface shadow-lift ring-1 ring-line",
+              "inset-x-2 bottom-2 top-[18vh] rounded-[24px]",
+              "sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-4 sm:w-[384px]",
             )}
           >
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <div className="grid size-8 place-items-center rounded-full bg-ink text-ink-fg">
-                <Sparkles className="size-4" />
+            <div className="relative overflow-hidden px-4 pb-3.5 pt-4">
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-raynuc opacity-[0.07]" aria-hidden />
+              <div className="relative flex items-center gap-3">
+                <RaynucOrb className="size-9" />
+                <div className="min-w-0 flex-1 leading-tight">
+                  <p className="text-[15px] font-semibold tracking-[-0.01em]">Raynuc</p>
+                  <p className="truncate text-[12px] text-muted">
+                    {locked
+                      ? "Paused until you submit"
+                      : today
+                        ? today.limit === null
+                          ? "Unlimited questions today"
+                          : `${today.remaining ?? 0} of ${today.limit} questions left today`
+                        : "Your study partner"}
+                  </p>
+                </div>
+                <Button variant="ghost" size="icon-sm" onClick={() => onOpenChange(false)} aria-label="Close Raynuc">
+                  <X />
+                </Button>
               </div>
-              <div className="min-w-0 flex-1 leading-tight">
-                <p className="text-sm font-semibold">Raynuc</p>
-                <p className="truncate text-xs text-muted">
-                  {locked
-                    ? "Paused during the live test"
-                    : today
-                      ? today.limit === null
-                        ? "Unlimited questions today"
-                        : `${today.remaining ?? 0} of ${today.limit} questions left today`
-                      : "AI study partner"}
-                </p>
-              </div>
-              <Button variant="ghost" size="icon-sm" onClick={() => onOpenChange(false)} aria-label="Close Raynuc">
-                <X />
-              </Button>
+              {context && (
+                <div className="relative mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-3 py-2 text-[12px] text-muted">
+                  <span className="font-semibold text-fg">Question {context.number}</span>
+                  <span className="truncate">{context.label}</span>
+                  {context.answered && (
+                    <span className={cn("ml-auto font-medium", context.wrong ? "text-danger" : "text-success")}>
+                      {context.wrong ? "You got this wrong" : "You got this right"}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
-            {context && (
-              <div className="border-b border-line bg-surface-2/60 px-4 py-2 text-xs text-muted">
-                Looking at <span className="font-medium text-fg">Q{context.number}</span> · {context.label}
-                {context.answered && (
-                  <span className={cn("ml-1.5", context.wrong ? "text-danger" : "text-success")}>
-                    · {context.wrong ? "answered wrong" : "answered correctly"}
-                  </span>
-                )}
-              </div>
-            )}
-
-            <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+            <div ref={scroller} className="flex-1 space-y-4 overflow-y-auto border-t border-line px-4 py-4" aria-live="polite">
               {locked ? (
-                <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-                  <div className="mb-3 grid size-11 place-items-center rounded-full border border-line"><Lock className="size-5 text-muted" /></div>
-                  <p className="font-medium">Raynuc is paused</p>
-                  <p className="mt-1 text-sm text-muted">
-                    {lockedReason || "To keep mocks and events fair, Raynuc can't help while the test is live. Every question opens for step-by-step explanations after you submit."}
+                <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+                  <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-surface-2"><Lock className="size-5 text-muted" /></div>
+                  <p className="text-[15px] font-semibold">Raynuc is paused for this test</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    {lockedReason || "Timed papers stay fair: no hints while the clock runs. Submit, and Raynuc can walk you through every question."}
                   </p>
                 </div>
               ) : aiOff ? (
-                <p className="text-sm text-muted">Raynuc is switched off right now. Please try again later.</p>
+                <p className="text-sm text-muted">Raynuc is switched off right now. Try again later.</p>
               ) : msgs.length === 0 && !pending ? (
-                <div className="pt-2">
-                  <p className="text-sm text-muted">
-                    Ask about the question on screen — for a hint, the concept, or a step-by-step explanation{context?.answered ? "" : " (I won't give away the answer before you try)"}.
+                <div>
+                  <p className="text-sm leading-relaxed text-muted">
+                    {context?.answered
+                      ? "Ask why an answer is right, how to go faster, or what to revise next."
+                      : "Ask for a hint, the idea behind the question, or how to start. Raynuc won't give the answer away before you try."}
                   </p>
                   <div className="mt-4 flex flex-col gap-2">
                     {context?.wrong && (
-                      <Button size="sm" className="justify-start" onClick={() => void explain()} disabled={!!outOfQuota}>
+                      <Button variant="raynuc" className="justify-start" onClick={() => void explain()} disabled={!!outOfQuota}>
                         <Sparkles /> Explain with Raynuc
                       </Button>
                     )}
@@ -265,7 +245,7 @@ export function RaynucPanel({
                         key={s}
                         onClick={() => void ask(s)}
                         disabled={!!outOfQuota}
-                        className="rounded-xl border border-line px-3 py-2 text-left text-sm text-muted transition hover:border-line-strong hover:text-fg disabled:opacity-50"
+                        className="rounded-xl bg-surface-2 px-3.5 py-2.5 text-left text-sm text-fg transition hover:bg-surface-3 disabled:opacity-50"
                       >
                         {s}
                       </button>
@@ -274,12 +254,13 @@ export function RaynucPanel({
                 </div>
               ) : (
                 msgs.map((m) => (
-                  <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
+                  <div key={m.id} className={cn("flex gap-2.5", m.role === "user" ? "justify-end" : "justify-start")}>
+                    {m.role === "assistant" && <RaynucOrb className="mt-0.5 size-6" />}
                     <div
                       className={cn(
-                        "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                        m.role === "user" ? "rounded-br-md bg-ink text-ink-fg" : "rounded-bl-md border border-line bg-surface-2/60",
-                        m.error && "border-danger/30 bg-danger-bg text-fg",
+                        "max-w-[86%] text-[14px] leading-relaxed",
+                        m.role === "user" ? "rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-white" : "pt-0.5 text-fg",
+                        m.error && "rounded-2xl bg-danger-bg px-3.5 py-2.5",
                       )}
                     >
                       {m.role === "assistant" && !m.error ? (
@@ -292,22 +273,25 @@ export function RaynucPanel({
                         <span className="whitespace-pre-line">{m.content}</span>
                       )}
                       {m.error === "limit" && (
-                        <Link href="/pricing" className="mt-2 block text-xs font-medium underline underline-offset-4">See Pro limits</Link>
+                        <Link href="/billing?upgrade=pro" className="mt-2 block text-[13px] font-semibold text-brand">See Pro limits</Link>
                       )}
                     </div>
                   </div>
                 ))
               )}
               {pending && (
-                <div className="flex items-center gap-1.5 px-1 text-muted" aria-label="Raynuc is thinking">
-                  {[0, 1, 2].map((i) => (
-                    <motion.span
-                      key={i}
-                      className="size-1.5 rounded-full bg-current"
-                      animate={{ opacity: [0.3, 1, 0.3] }}
-                      transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
-                    />
-                  ))}
+                <div className="flex items-center gap-2.5" aria-label="Raynuc is thinking">
+                  <RaynucOrb className="size-6" />
+                  <div className="flex gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="size-1.5 rounded-full bg-ai"
+                        animate={{ opacity: [0.25, 1, 0.25] }}
+                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
+                      />
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -320,11 +304,11 @@ export function RaynucPanel({
               }}
             >
               {outOfQuota && !locked && (
-                <p className="mb-2 text-xs text-muted">
-                  Daily limit reached. <Link href="/pricing" className="underline underline-offset-4">Upgrade for more</Link>
+                <p className="mb-2 px-1 text-[12px] text-muted">
+                  You&apos;ve used today&apos;s questions. <Link href="/billing?upgrade=pro" className="font-semibold text-brand">Get more with Pro</Link>
                 </p>
               )}
-              <div className="flex items-end gap-2 rounded-xl border border-line bg-bg p-1.5 focus-within:border-line-strong">
+              <div className="flex items-end gap-2 rounded-2xl bg-surface-2 p-1.5 ring-1 ring-transparent transition focus-within:bg-surface focus-within:ring-brand/40">
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -337,15 +321,15 @@ export function RaynucPanel({
                   rows={1}
                   maxLength={2000}
                   disabled={locked || !context || !!outOfQuota || !!aiOff}
-                  placeholder={locked ? "Available after you submit" : "Ask Raynuc about this question…"}
+                  placeholder={locked ? "Opens after you submit" : "Ask about this question"}
                   aria-label="Message Raynuc"
-                  className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed"
+                  className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed"
                 />
-                <Button type="submit" size="icon-sm" disabled={!input.trim() || pending || locked} aria-label="Send">
+                <Button type="submit" size="icon-sm" variant="raynuc" disabled={!input.trim() || pending || locked} aria-label="Send">
                   <ArrowUp />
                 </Button>
               </div>
-              <p className="mt-2 px-1 text-[11px] text-subtle">Raynuc runs on open-weight models and can make mistakes — check with the explanation.</p>
+              <p className="mt-2 px-1 text-[11px] leading-snug text-subtle">Raynuc runs on open models and can be wrong. Check it against the explanation.</p>
             </form>
           </motion.aside>
         )}

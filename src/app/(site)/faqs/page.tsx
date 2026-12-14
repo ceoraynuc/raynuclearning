@@ -32,9 +32,9 @@ export default async function FaqsPage() {
       <PageHeader
         eyebrow="Help"
         title="Frequently asked questions"
-        description={<>Can&apos;t find your answer? <Link href="/contact" className="underline underline-offset-4">Contact us</Link>.</>}
+        description={<>Can&apos;t find your answer? <Link href="/contact" className="font-medium text-brand hover:underline">Contact us</Link>.</>}
       />
-      <div className="max-w-3xl space-y-10 py-10">
+      <div className="max-w-3xl space-y-12 pb-10">
         {error ? (
           <ErrorState error={error} />
         ) : groups.size === 0 ? (
@@ -42,7 +42,7 @@ export default async function FaqsPage() {
         ) : (
           [...groups.entries()].map(([cat, items]) => (
             <section key={cat} aria-labelledby={`faq-${cat}`}>
-              <h2 id={`faq-${cat}`} className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
+              <h2 id={`faq-${cat}`} className="mb-4 text-[19px] font-semibold tracking-[-0.015em]">
                 {categoryLabel[cat] ?? cat}
               </h2>
               <Accordion items={items.map((f) => ({ id: f.id, q: f.question, a: f.answer }))} />

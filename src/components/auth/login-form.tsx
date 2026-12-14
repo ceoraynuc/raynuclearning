@@ -44,7 +44,7 @@ export function LoginForm() {
       footer={
         <>
           New to Raynuc?{" "}
-          <Link href="/signup" className="font-medium text-fg underline-offset-4 hover:underline">Create a free account</Link>
+          <Link href="/signup" className="font-semibold text-brand hover:underline">Create a free account</Link>
         </>
       }
     >
@@ -53,14 +53,14 @@ export function LoginForm() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <FormError message={error} />
         <Field label="Email" htmlFor="email" error={fields.email}>
-          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fields.email} />
+          <Input className="h-12 text-[15px]" id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fields.email} />
         </Field>
         <Field label="Password" htmlFor="password" error={fields.password}>
-          <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fields.password} />
+          <Input className="h-12 text-[15px]" id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fields.password} />
         </Field>
         <div className="flex items-center justify-between text-sm">
           <label className="flex items-center gap-2 text-muted">
-            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[var(--ink)]" />
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-4 accent-[var(--brand)]" />
             Remember me
           </label>
           <Link href="/forgot-password" className="text-muted underline-offset-4 hover:text-fg hover:underline">Forgot password?</Link>

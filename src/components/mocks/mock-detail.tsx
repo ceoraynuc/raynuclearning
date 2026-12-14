@@ -24,7 +24,7 @@ export function MockDetailView({ slug }: { slug: string }) {
     mutationFn: () => api.startMock(slug),
     onSuccess: (a) => router.push(`/exam/${a.id}`),
     onError: (e: ApiError) => {
-      if (e.code === "pro_required") toast.error("This mock is part of Pro.", { action: { label: "See Pro", onClick: () => router.push("/pricing") } });
+      if (e.code === "pro_required") toast.error("This paper is part of Pro.", { action: { label: "Go Pro", onClick: () => router.push("/billing?upgrade=pro") } });
       else toast.error(e.message);
     },
   });
@@ -39,7 +39,7 @@ export function MockDetailView({ slug }: { slug: string }) {
     );
   if (q.isError) {
     const e = q.error as ApiError;
-    return <ErrorState className="mt-10" title={e.status === 404 ? "Mock not found" : undefined} error={e} onRetry={e.status === 404 ? undefined : () => q.refetch()} />;
+    return <ErrorState className="mt-10" title={e.status === 404 ? "Paper not found" : undefined} error={e} onRetry={e.status === 404 ? undefined : () => q.refetch()} />;
   }
   const m = q.data;
   const t = m.entry_test;
@@ -55,41 +55,41 @@ export function MockDetailView({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="pb-10">
-      <Link href={t ? `/mocks?test=${t.slug}` : "/mocks"} className="mt-8 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
-        <ArrowLeft className="size-4" /> Mocks
+    <div>
+      <Link href={t ? `/mocks?test=${t.slug}` : "/mocks"} className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand hover:underline">
+        <ArrowLeft className="size-4" /> Grand tests
       </Link>
-      <header className="mt-6 flex flex-col gap-6 border-b border-line pb-8 lg:flex-row lg:items-end lg:justify-between">
+      <header className="mt-6 flex flex-col gap-6 pb-2 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <div className="flex flex-wrap gap-1.5">
             {t && <Badge>{t.short_name}</Badge>}
-            {m.is_pro ? <Badge variant="ink">{m.locked && <Lock />}Pro</Badge> : <Badge variant="outline">Free</Badge>}
+            {m.is_pro ? <Badge variant="pro">{m.locked && <Lock />}Pro</Badge> : <Badge variant="success">Free</Badge>}
           </div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{m.title}</h1>
+          <h1 className="display mt-3 text-[32px] font-bold text-balance sm:text-[40px]">{m.title}</h1>
           {m.description && <p className="mt-3 text-[15px] leading-relaxed text-muted">{m.description}</p>}
         </div>
         {!m.locked && (
           <Button size="lg" onClick={onStart} loading={start.isPending} className="w-full lg:w-auto">
-            <Timer /> {status === "authenticated" ? "Start mock" : "Log in to start"}
+            <Timer /> {status === "authenticated" ? "Start paper" : "Log in to start"}
           </Button>
         )}
       </header>
 
       {m.locked ? (
-        <ProLock what="this mock" className="mt-8" />
+        <ProLock what="this paper" className="mt-8" />
       ) : null}
 
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Questions" value={m.questions_count} />
         <Stat label="Time" value={`${m.duration_minutes}m`} />
         <Stat label="Negative marking" value={neg ? `−${neg}` : "None"} hint={neg ? "per wrong answer" : undefined} />
-        <Stat label="Students attempted" value={m.attempts_count} />
+        <Stat label="Attempts so far" value={m.attempts_count} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-        <Card>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
+        <Card className="self-start">
           <CardContent>
-            <h2 className="font-semibold tracking-tight">Paper pattern</h2>
+            <h2 className="text-[15px] font-semibold">Paper pattern</h2>
             {sections.length === 0 ? (
               <p className="mt-3 text-sm text-muted">One mixed section.</p>
             ) : (
@@ -116,10 +116,10 @@ export function MockDetailView({ slug }: { slug: string }) {
                 </table>
               </div>
             )}
-            {scale < 0.99 && <p className="mt-3 text-xs text-subtle">A shorter mock that keeps the real paper&apos;s section balance.</p>}
+            {scale < 0.99 && <p className="mt-3 text-xs text-subtle">A shorter paper that keeps the real section balance.</p>}
             {t && (
               <p className="mt-3 text-xs text-subtle">
-                Pattern from public sources — <Link href={`/tests/${t.slug}`} className="underline underline-offset-2">see sources and notes</Link>.
+                Pattern from public sources. <Link href={`/tests/${t.slug}`} className="underline underline-offset-2">see sources and notes</Link>.
               </p>
             )}
           </CardContent>
@@ -130,8 +130,8 @@ export function MockDetailView({ slug }: { slug: string }) {
             <Card>
               <CardContent>
                 <p className="flex items-center gap-2 text-sm font-medium"><CheckCircle2 className="size-4 text-success" />Your best attempt</p>
-                <p className="mt-3 font-display text-4xl tabular-nums">{best.score ?? "—"}<span className="text-xl text-subtle"> / {best.max_score ?? m.questions_count}</span></p>
-                <p className="mt-1 text-sm text-muted">Accuracy {pct(best.accuracy)}{best.percentile != null && ` · ${pct(best.percentile)} percentile`}</p>
+                <p className="display mt-3 text-4xl font-bold tabular-nums">{best.score ?? "—"}<span className="text-xl text-subtle"> / {best.max_score ?? m.questions_count}</span></p>
+                <p className="mt-1 text-sm text-muted">Accuracy {pct(best.accuracy)}{best.percentile != null && `, ${pct(best.percentile)} percentile`}</p>
                 {best.id && (
                   <Button asChild variant="secondary" size="sm" className="mt-4 w-full"><Link href={`/results/${best.id}`}>Review attempt</Link></Button>
                 )}
@@ -140,14 +140,14 @@ export function MockDetailView({ slug }: { slug: string }) {
           )}
           <Card>
             <CardContent>
-              <h2 className="font-semibold tracking-tight">How it works</h2>
+              <h2 className="text-[15px] font-semibold">How it works</h2>
               <ul className="mt-4 space-y-3 text-sm text-muted">
-                <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-fg" />One {m.duration_minutes}-minute timer runs on the server — the paper submits itself when time is up, even if you close the tab.</li>
-                <li className="flex gap-3"><LayoutGrid className="mt-0.5 size-4 shrink-0 text-fg" />Jump between sections and questions with the palette; change answers any time before submitting.</li>
-                <li className="flex gap-3"><Flag className="mt-0.5 size-4 shrink-0 text-fg" />Flag questions to revisit before you submit.</li>
-                <li className="flex gap-3"><MinusCircle className="mt-0.5 size-4 shrink-0 text-fg" />{neg ? `Each wrong answer costs ${neg} marks — skipping costs nothing.` : "No negative marking — attempt every question."}</li>
-                <li className="flex gap-3"><ListChecks className="mt-0.5 size-4 shrink-0 text-fg" />After submitting: score, section breakdown, percentile among students and a full review with explanations.</li>
-                <li className="flex gap-3"><Sparkles className="mt-0.5 size-4 shrink-0 text-fg" />Raynuc AI stays off during the mock and opens on the review screen.</li>
+                <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-brand" />One {m.duration_minutes}-minute timer runs on the server. The paper submits itself when time is up, even if you close the tab.</li>
+                <li className="flex gap-3"><LayoutGrid className="mt-0.5 size-4 shrink-0 text-brand" />Jump between sections and questions with the palette. Change answers any time before submitting.</li>
+                <li className="flex gap-3"><Flag className="mt-0.5 size-4 shrink-0 text-brand" />Flag questions to revisit before you submit.</li>
+                <li className="flex gap-3"><MinusCircle className="mt-0.5 size-4 shrink-0 text-brand" />{neg ? `Each wrong answer costs ${neg} marks. Skipping costs nothing.` : "No negative marking, so attempt every question."}</li>
+                <li className="flex gap-3"><ListChecks className="mt-0.5 size-4 shrink-0 text-brand" />After submitting: score, section breakdown, percentile among students and a full review with explanations.</li>
+                <li className="flex gap-3"><Sparkles className="mt-0.5 size-4 shrink-0 text-brand" />Raynuc stays off during the paper and opens on the review screen.</li>
               </ul>
             </CardContent>
           </Card>

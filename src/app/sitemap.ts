@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
     "", "/tests", "/practice", "/mocks", "/events", "/library", "/raynuc-ai", "/aggregate-calculator",
     "/pricing", "/about", "/team", "/faqs", "/contact", "/privacy", "/terms", "/signup", "/login",
+    "/sprint", "/topics", "/formula-sheets", "/raynuc", "/study-plan", "/progress", "/history", "/merit-calculator",
   ];
   const [tests, mocks, events] = await Promise.all([
     serverGet<EntryTest[]>("/entry-tests", 3600),

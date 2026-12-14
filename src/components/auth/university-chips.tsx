@@ -22,8 +22,8 @@ export function UniversityChips({
               aria-pressed={on}
               onClick={() => toggle(t.short_name)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition",
-                on ? "border-ink bg-ink text-ink-fg" : "border-line bg-surface text-muted hover:border-line-strong hover:text-fg",
+                "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium transition",
+                on ? "bg-brand text-white" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
               )}
             >
               {on && <Check className="size-3" />}
@@ -31,7 +31,7 @@ export function UniversityChips({
             </button>
           );
         })}
-        {!loading && !tests?.length && <p className="text-xs text-subtle">Couldn&apos;t load the test list — you can add targets later in your profile.</p>}
+        {!loading && !tests?.length && <p className="text-xs text-subtle">Couldn&apos;t load the test list. You can add targets later in your profile.</p>}
       </div>
       {error && <p className="text-xs text-danger" role="alert">{error}</p>}
     </fieldset>

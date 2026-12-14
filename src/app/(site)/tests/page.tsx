@@ -1,23 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpRight, Clock, FileText, Minus, Timer } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { serverGet } from "@/lib/api/server";
 import type { EntryTest } from "@/lib/api/types";
 import { Container, PageHeader } from "@/components/ui/section";
 import { EmptyState, ErrorState } from "@/components/ui/states";
-import { Badge } from "@/components/ui/badge";
+import { TestMonogram } from "@/components/site/test-monogram";
 
 export const metadata: Metadata = {
   title: "Entry tests",
-  description: "Patterns, subjects and mocks for NUST NET, FAST, NED, GIKI, UET ECAT, IBA, LUMS, PIEAS, COMSATS, Air University, MDCAT and more.",
+  description: "Patterns, subjects and grand tests for NUST NET, FAST, NED, GIKI, UET ECAT, IBA, LUMS, PIEAS, COMSATS, Air University, MDCAT and more.",
 };
-
-function hours(min: number) {
-  if (min < 60) return `${min} min`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
-}
 
 export default async function TestsPage() {
   const { data: tests, error } = await serverGet<EntryTest[]>("/entry-tests", 300);
@@ -26,44 +19,45 @@ export default async function TestsPage() {
       <PageHeader
         eyebrow="Entry tests"
         title="Choose your entry test"
-        description="Each test page lists the paper's sections, MCQ counts, timing and marking — compiled from public sources and kept up to date by our team — plus practice and mocks built on that pattern."
+        description="Each test lists the paper's sections, MCQ counts, timing and marking, compiled from public sources, with practice and grand tests built on that pattern."
       />
-      <div className="py-10">
+      <div className="pb-10">
         {error ? (
           <ErrorState error={error} />
         ) : !tests || tests.length === 0 ? (
-          <EmptyState title="No entry tests yet" description="Tests will appear here as soon as they're published." />
+          <EmptyState title="No entry tests yet" description="Tests appear here as soon as they're published." />
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tests.map((t) => (
               <li key={t.id}>
                 <Link
                   href={`/tests/${t.slug}`}
-                  className="group flex h-full flex-col rounded-2xl border border-line bg-surface p-5 transition hover:border-line-strong hover:shadow-soft sm:p-6"
+                  className="group flex h-full flex-col rounded-[24px] bg-surface p-6 shadow-sm ring-1 ring-line transition hover:shadow-soft hover:ring-line-strong"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-lg font-semibold tracking-tight">{t.short_name}</h2>
-                    <ArrowUpRight className="size-4 shrink-0 text-subtle transition group-hover:text-fg" />
+                  <div className="flex items-start gap-4">
+                    <TestMonogram name={t.short_name} />
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-[18px] font-semibold tracking-[-0.015em]">{t.short_name}</h2>
+                      <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-muted">{t.university}</p>
+                    </div>
+                    <ChevronRight className="mt-1 size-4 shrink-0 text-subtle transition group-hover:translate-x-0.5 group-hover:text-fg" />
                   </div>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted">{t.university}</p>
-                  <dl className="mt-6 grid grid-cols-3 gap-2 border-t border-line pt-4 text-xs">
+                  <dl className="mt-7 grid grid-cols-3 gap-3">
                     <div>
-                      <dt className="flex items-center gap-1 text-subtle"><FileText className="size-3" /> MCQs</dt>
-                      <dd className="mt-1 font-medium tabular-nums">{t.total_mcqs}</dd>
+                      <dd className="display text-[26px] font-bold tabular-nums">{t.total_mcqs}</dd>
+                      <dt className="text-[12px] text-muted">MCQs</dt>
                     </div>
                     <div>
-                      <dt className="flex items-center gap-1 text-subtle"><Clock className="size-3" /> Time</dt>
-                      <dd className="mt-1 font-medium">{hours(t.duration_minutes)}</dd>
+                      <dd className="display text-[26px] font-bold tabular-nums">{t.duration_minutes}</dd>
+                      <dt className="text-[12px] text-muted">minutes</dt>
                     </div>
                     <div>
-                      <dt className="flex items-center gap-1 text-subtle"><Minus className="size-3" /> Negative</dt>
-                      <dd className="mt-1 font-medium">{t.negative_marking > 0 ? `−${t.negative_marking}` : "None"}</dd>
+                      <dd className="display text-[26px] font-bold tabular-nums">{t.negative_marking > 0 ? `−${t.negative_marking}` : "0"}</dd>
+                      <dt className="text-[12px] text-muted">per wrong</dt>
                     </div>
                   </dl>
-                  {t.mocks_count !== undefined && (
-                    <div className="mt-4">
-                      <Badge><Timer /> {t.mocks_count} mock{t.mocks_count === 1 ? "" : "s"}</Badge>
-                    </div>
+                  {t.mocks_count !== undefined && t.mocks_count > 0 && (
+                    <p className="mt-6 border-t border-line pt-4 text-[13px] font-medium text-brand">{t.mocks_count} grand test{t.mocks_count === 1 ? "" : "s"} ready</p>
                   )}
                 </Link>
               </li>

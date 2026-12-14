@@ -46,17 +46,17 @@ export function ResetForm() {
   }
 
   return (
-    <AuthCard title="Choose a new password" footer={<Link href="/login" className="font-medium text-fg underline-offset-4 hover:underline">Back to log in</Link>}>
+    <AuthCard title="Choose a new password" footer={<Link href="/login" className="font-semibold text-brand hover:underline">Back to log in</Link>}>
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <FormError message={error} />
         <Field label="Email" htmlFor="email" error={fields.email}>
-          <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fields.email} />
+          <Input className="h-12 text-[15px]" id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fields.email} />
         </Field>
         <Field label="New password" htmlFor="password" error={fields.password} hint="At least 8 characters">
-          <Input id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fields.password} />
+          <Input className="h-12 text-[15px]" id="password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fields.password} />
         </Field>
         <Field label="Confirm new password" htmlFor="password_confirmation" error={fields.password_confirmation}>
-          <Input id="password_confirmation" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={!!fields.password_confirmation} />
+          <Input className="h-12 text-[15px]" id="password_confirmation" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={!!fields.password_confirmation} />
         </Field>
         <Button type="submit" size="lg" loading={busy} className="w-full">Update password</Button>
       </form>

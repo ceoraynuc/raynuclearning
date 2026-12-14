@@ -1,25 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Container, PageHeader } from "@/components/ui/section";
-import { CardGridSkeleton } from "@/components/ui/skeleton";
+import { AppPage, AppTitle } from "@/components/app/app-shell";
+import { Skeleton } from "@/components/ui/skeleton";
 import { MocksList } from "@/components/mocks/mocks-list";
 
 export const metadata: Metadata = {
-  title: "University mocks",
-  description: "Full-length, timed mocks that follow each entry test's pattern — NUST NET, FAST, NED, GIKI, ECAT, IBA, LUMS and more — with percentile results.",
+  title: "Grand tests",
+  description: "Full-length timed papers that follow each entry test's pattern: NUST NET, FAST, NED, GIKI, ECAT, IBA, LUMS and more, with percentile results.",
 };
 
 export default function MocksPage() {
   return (
-    <Container>
-      <PageHeader
-        eyebrow="Mocks"
-        title="University-pattern mocks"
-        description="Timed papers with the same sections, question counts and marking as the real test. Submit to see your score, section breakdown and percentile."
+    <AppPage>
+      <AppTitle
+        title="Grand tests"
+        description="Full papers on each university's pattern, timed like the real day. Submit to see your score, section breakdown and where you stand."
       />
-      <Suspense fallback={<CardGridSkeleton className="mt-8" />}>
+      <Suspense fallback={<Skeleton className="h-96 rounded-[20px]" />}>
         <MocksList />
       </Suspense>
-    </Container>
+    </AppPage>
   );
 }

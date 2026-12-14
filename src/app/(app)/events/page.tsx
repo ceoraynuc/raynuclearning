@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
-import { Container, PageHeader } from "@/components/ui/section";
+import { AppPage, AppTitle } from "@/components/app/app-shell";
 import { EventsList } from "@/components/events/events-list";
 
 export const metadata: Metadata = {
-  title: "Events — Prepathon & Mockathon",
-  description: "Join scheduled Prepathon and Mockathon events: timed papers on real entry-test patterns with a live national leaderboard.",
+  title: "Events: Prepathon and Mockathon",
+  description: "Scheduled Prepathon and Mockathon papers on real entry-test patterns with a live leaderboard. Replay past papers any time.",
 };
 
 export default function EventsPage() {
   return (
-    <Container>
-      <PageHeader
-        eyebrow="Events"
-        title="Prepathon & Mockathon"
-        description="Scheduled, timed papers that everyone sits in the same window. Register, take the paper when it goes live, and see where you stand on the live leaderboard."
+    <AppPage>
+      <AppTitle
+        title="Events"
+        description="Papers everyone sits in the same window, ranked live. Register, take it when it opens, and replay past papers whenever you like."
       />
       <EventsList />
-    </Container>
+    </AppPage>
   );
 }

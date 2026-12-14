@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight } from "lucide-react";
-import { Container, PageHeader, SectionTitle } from "@/components/ui/section";
+import { Container, PageHeader } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -21,19 +20,19 @@ export default function AboutPage() {
     <Container>
       <PageHeader
         eyebrow="About Raynuc"
-        title={<>Built by a student who <span className="font-display font-normal italic">learned the hard way.</span></>}
-        description="Raynuc Learning prepares students for Pakistani university entry tests — NUST, FAST, NED, GIKI, UET, IBA, LUMS, MDCAT and more — with practice that adapts to them."
+        title="Built by a student who learned the hard way"
+        description="Raynuc Learning prepares students for Pakistani university entry tests (NUST, FAST, NED, GIKI, UET, IBA, LUMS, MDCAT and more) with practice that adapts to them."
       />
       <div className="grid gap-12 py-14 lg:grid-cols-[1fr_1.3fr]">
-        <SectionTitle eyebrow="Why it exists" title="Most students only find their weak topics on result day." />
-        <div className="space-y-5 text-[15px] leading-relaxed text-muted">
+        <h2 className="display text-[30px] font-bold text-balance sm:text-[40px]">Most students only find their weak topics on result day.</h2>
+        <div className="space-y-5 text-[16px] leading-relaxed text-muted">
           <p>
             Raynuc began with Rayyan&apos;s own preparation. A disappointing first attempt made one thing obvious: studying more hours wasn&apos;t
-            the problem — studying the wrong things was. Rebuilding the plan around the topics he kept missing changed the results that followed.
+            the problem; studying the wrong things was. Rebuilding the plan around the topics he kept missing changed the results that followed.
           </p>
           <p>
             Raynuc Learning turns that approach into software. Every answer you give is logged by topic. Adaptive tests lean toward the
-            topics you miss, mocks follow the real paper pattern, and Raynuc — our AI study partner — explains each mistake step by step.
+            topics you miss, mocks follow the real paper pattern, and Raynuc, our AI study partner, explains each mistake step by step.
           </p>
           <p>
             The question bank is written for this platform and grows every week. Seed questions are labelled as sample content while our
@@ -41,19 +40,19 @@ export default function AboutPage() {
           </p>
         </div>
       </div>
-      <section className="border-t border-line py-14">
-        <SectionTitle eyebrow="Principles" title="What we hold ourselves to" />
-        <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
-          {principles.map((p) => (
-            <div key={p.t} className="bg-surface p-6 sm:p-7">
-              <h3 className="font-semibold">{p.t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{p.d}</p>
+      <section className="border-t border-line py-16">
+        <h2 className="display text-[30px] font-bold sm:text-[40px]">What we hold ourselves to</h2>
+        <div className="mt-10 grid overflow-hidden rounded-[24px] bg-surface shadow-sm ring-1 ring-line sm:grid-cols-2">
+          {principles.map((p, i) => (
+            <div key={p.t} className={`p-7 sm:p-8 ${i % 2 ? "sm:border-l" : ""} ${i >= 2 ? "border-t" : i === 1 ? "border-t sm:border-t-0" : ""} border-line`}>
+              <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{p.t}</h3>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{p.d}</p>
             </div>
           ))}
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
-          <Button asChild><Link href="/signup">Start free <ArrowRight /></Link></Button>
-          <Button asChild variant="secondary"><Link href="/team">Meet the team</Link></Button>
+          <Button asChild size="lg"><Link href="/signup">Start free</Link></Button>
+          <Button asChild size="lg" variant="secondary"><Link href="/team">Meet the team</Link></Button>
         </div>
       </section>
     </Container>

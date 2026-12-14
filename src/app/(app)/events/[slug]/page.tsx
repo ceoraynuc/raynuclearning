@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/section";
+import { AppPage } from "@/components/app/app-shell";
 import { EventDetail } from "@/components/events/event-detail";
 import { serverGet } from "@/lib/api/server";
 import type { EventItem } from "@/lib/api/types";
@@ -14,8 +14,8 @@ export async function generateMetadata(props: PageProps<"/events/[slug]">): Prom
 export default async function EventPage(props: PageProps<"/events/[slug]">) {
   const { slug } = await props.params;
   return (
-    <Container>
+    <AppPage>
       <EventDetail slug={slug} />
-    </Container>
+    </AppPage>
   );
 }

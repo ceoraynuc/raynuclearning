@@ -1,301 +1,244 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import {
-  ArrowRight, BarChart3, BookOpen, Brain, CalendarClock, Calculator, Check, Crosshair, Layers, Sparkles, Timer, Trophy,
-} from "lucide-react";
+import { ArrowRight, Lock, Sparkles } from "lucide-react";
 import { serverGet } from "@/lib/api/server";
-import type { EntryTest, Faq, Plan, Question, Stats } from "@/lib/api/types";
-import { MathText } from "@/components/ui/math-text";
+import type { AggregateFormula, EntryTest, EntryTestDetail, EventItem, Faq, Plan, Question, Stats, Subject } from "@/lib/api/types";
 import { Container, SectionTitle } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Accordion } from "@/components/ui/accordion";
-import { nf, formatPrice } from "@/lib/utils";
+import { MathText } from "@/components/ui/math-text";
+import { RaynucMark } from "@/components/site/logo";
+import { PlanCards } from "@/components/pricing/plan-cards";
+import { nf } from "@/lib/utils";
+import { HeroVisual } from "./_home/hero-visual";
+import { Bento } from "./_home/bento";
 
 export const metadata: Metadata = {
   title: { absolute: "Raynuc Learning — AI-powered entry test preparation" },
   description:
-    "Topic-wise MCQs, adaptive tests that target your weak topics, university-pattern mocks and Raynuc, an AI study partner — for NUST, FAST, NED, GIKI, ECAT, IBA, LUMS and more.",
+    "Topic-wise MCQs, adaptive tests that target your weak topics, grand tests on each university's pattern, timed sprints and Raynuc, an AI study partner — for NUST, FAST, NED, GIKI, ECAT, IBA, LUMS and more.",
 };
 
-const features = [
-  { icon: Layers, title: "Topic-wise practice", text: "Pick a test, a subject and a topic. Every answer gets instant feedback and a worked explanation." },
-  { icon: Crosshair, title: "Adaptive tests", text: "Each adaptive test leans toward the topics you keep missing, so revision time goes where it counts." },
-  { icon: Timer, title: "University-pattern mocks", text: "Full timed mocks that follow each entry test's sections, MCQ counts and negative marking." },
-  { icon: BarChart3, title: "Analytics that point somewhere", text: "Accuracy by subject and topic, score history, streaks and a “Study next” list built from your mistakes." },
-  { icon: BookOpen, title: "Library", text: "Notes, formula sheets, past papers, lectures and vocabulary flashcards, organised by subject." },
-  { icon: Trophy, title: "Prepathon & Mockathon", text: "Scheduled national events with a live leaderboard, so you can see where you stand before test day." },
-];
-
 const adaptiveSteps = [
-  { n: "01", title: "You answer", text: "Every practice answer is logged per topic — right or wrong, how long it took, and how hard the question was." },
-  { n: "02", title: "We score each topic", text: "Topics are weighted by low accuracy, by how recently you last struggled, and by difficulty you haven't cleared yet." },
-  { n: "03", title: "The next test bends", text: "Your next adaptive test draws more questions from the weakest topics while keeping some review of the rest." },
-  { n: "04", title: "You see what to study", text: "The dashboard turns the same signal into a “Study next” list linking notes and focused practice." },
+  { title: "You answer", text: "Every answer is logged against its topic: right or wrong, how long it took, and how hard the question was." },
+  { title: "Each topic gets a score", text: "Low accuracy, a long gap since you last practised, and difficulty you haven't cleared all push a topic up the list." },
+  { title: "Your next test bends", text: "The next adaptive test draws more questions from those topics, while keeping a little review of the rest." },
+  { title: "You see what to study", text: "Your dashboard turns the same signal into a study-next list of notes and focused practice." },
 ];
 
 export default async function Home() {
-  const [stats, preview, tests, plans, faqs] = await Promise.all([
+  const [stats, preview, tests, plans, faqs, events, nust, formulas, subjects] = await Promise.all([
     serverGet<Stats>("/stats", 60),
     serverGet<{ sample: Question[] }>("/topics/mathematics-trigonometry/preview", 3600),
     serverGet<EntryTest[]>("/entry-tests", 300),
     serverGet<Plan[]>("/plans", 300),
     serverGet<Faq[]>("/faqs", 300),
+    serverGet<EventItem[]>("/events?status=upcoming", 120),
+    serverGet<EntryTestDetail>("/entry-tests/nust-net", 600),
+    serverGet<AggregateFormula[]>("/aggregate-formulas", 600),
+    serverGet<Subject[]>("/subjects", 600),
   ]);
   const s = stats.data;
-  const sample = preview.data?.sample?.[0];
+  const question = preview.data?.sample?.find((q) => q.id === 190) ?? preview.data?.sample?.[0] ?? null;
+  const nextEvent = events.data?.[0] ?? null;
+  const nustFormula = formulas.data?.find((f) => f.slug.startsWith("nust")) ?? formulas.data?.[0] ?? null;
+  const pro = plans.data?.find((p) => !p.is_free);
+  const free = plans.data?.find((p) => p.is_free);
 
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
-        <Container className="relative grid gap-12 pb-16 pt-16 sm:pb-24 sm:pt-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-          <div>
-          <Badge variant="outline" className="mb-6 bg-surface">
-            <Sparkles /> Now with Raynuc, your AI study partner
-          </Badge>
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-            Prepare for your entry test{" "}
-            <span className="font-display text-[1.08em] font-normal italic">the smart way.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted text-pretty sm:text-lg">
-            Practice by topic, take adaptive tests that chase your weak spots, and sit full mocks built on each university&apos;s
-            real pattern — with step-by-step explanations whenever you get one wrong.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/signup">
-                Start practising free <ArrowRight />
+      <section className="relative overflow-hidden">
+        <Container className="grid items-center gap-16 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1fr_1.02fr] lg:gap-10 lg:pb-28 lg:pt-24">
+          <div className="max-w-[560px]">
+            {nextEvent && (
+              <Link href={`/events/${nextEvent.slug}`} className="mb-7 inline-flex items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 text-[13px] font-medium shadow-sm ring-1 ring-line transition hover:ring-line-strong">
+                <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{nextEvent.type === "mockathon" ? "Mockathon" : "Prepathon"}</span>
+                Registration is open
+                <ArrowRight className="size-3.5 text-muted" />
               </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href="/tests">Browse entry tests</Link>
-            </Button>
+            )}
+            <h1 className="display text-[44px] font-extrabold text-balance sm:text-[64px] lg:text-[72px]">
+              Walk into your entry test already knowing the paper.
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-muted text-pretty sm:text-[19px]">
+              Practise every topic, sit full papers on each university&apos;s real pattern, and let Raynuc explain every question you get wrong.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Button asChild size="xl"><Link href="/signup">Start free</Link></Button>
+              <Button asChild size="xl" variant="secondary"><Link href="/tests">Find your entry test</Link></Button>
+            </div>
+            {free && pro && (
+              <p className="mt-5 text-[13px] text-subtle">Free plan with daily practice. Pro is Rs {nf.format(pro.price)} a month when you want everything.</p>
+            )}
           </div>
+          <HeroVisual question={question} event={nextEvent} questionCount={s?.questions ?? null} />
+        </Container>
+      </section>
 
-          <dl className="mt-14 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-4">
+      {/* Live counts */}
+      <section aria-label="What's in Raynuc today">
+        <Container>
+          <div className="grid grid-cols-2 overflow-hidden rounded-[28px] bg-surface shadow-sm ring-1 ring-line md:grid-cols-4">
             {[
-              { label: "MCQs in the bank", value: s?.questions },
-              { label: "Entry tests covered", value: s?.entry_tests },
-              { label: "University mocks", value: s?.mocks },
-              { label: "Topics", value: s?.topics },
-            ].map((x) => (
-              <div key={x.label} className="bg-surface p-4 sm:p-5">
-                <dt className="text-xs text-muted">{x.label}</dt>
-                <dd className="mt-1.5 font-display text-3xl leading-none tabular-nums sm:text-4xl">
-                  {x.value !== undefined ? nf.format(x.value) : "—"}
-                </dd>
+              { v: s?.questions, l: "questions in the bank" },
+              { v: s?.entry_tests, l: "entry tests covered" },
+              { v: s?.mocks, l: "grand tests on real patterns" },
+              { v: s?.topics, l: "topics across 7 subjects" },
+            ].map((x, i) => (
+              <div key={x.l} className={`px-6 py-7 sm:px-8 ${i % 2 === 1 ? "border-l border-line" : ""} ${i >= 2 ? "border-t border-line md:border-t-0" : ""} ${i === 2 ? "md:border-l" : ""}`}>
+                <p className="display text-[40px] font-bold tabular-nums sm:text-[48px]">{x.v !== undefined ? nf.format(x.v) : "—"}</p>
+                <p className="mt-1 text-[14px] text-muted">{x.l}</p>
               </div>
             ))}
-          </dl>
-          <p className="mt-3 text-xs text-subtle">
-            {s ? "Live counts from our database — the bank grows every week." : "Live counts are unavailable right now."}
-          </p>
           </div>
-
-          {sample && (
-            <aside aria-label="A sample question from the bank" className="relative hidden lg:block">
-              <div className="rotate-[0.6deg] rounded-3xl border border-line bg-surface p-6 shadow-soft">
-                <div className="flex items-center gap-2 text-xs text-muted">
-                  <span className="font-mono text-fg">Q1</span>
-                  <span aria-hidden>·</span>
-                  {sample.subject?.name}
-                  <span aria-hidden>·</span>
-                  {sample.topic?.name}
-                  <Badge className="ml-auto capitalize">{sample.difficulty}</Badge>
-                </div>
-                <MathText as="p" text={sample.stem} className="mt-4 text-[17px] leading-relaxed" />
-                <ul className="mt-5 grid gap-2">
-                  {sample.options.map((o) => (
-                    <li key={o.key} className="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-sm">
-                      <span className="grid size-6 place-items-center rounded-full border border-line-strong font-mono text-xs text-muted">{o.key}</span>
-                      <MathText text={o.text} />
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-4 text-right text-xs text-subtle">A real question from the bank — answer it in Practice.</p>
-              </div>
-              <div className="absolute -bottom-6 -left-8 flex max-w-[16rem] items-start gap-3 rounded-2xl bg-ink p-4 text-ink-fg shadow-soft">
-                <Sparkles className="mt-0.5 size-4 shrink-0" />
-                <p className="text-sm leading-snug">Stuck? Ask Raynuc for a hint — answers stay hidden until you try.</p>
-              </div>
-            </aside>
-          )}
+          <p className="mt-3 px-1 text-[12px] text-subtle">{s ? "Counted live from the question bank, which grows every week." : "Live counts are unavailable right now."}</p>
         </Container>
       </section>
 
-      {/* Entry tests chips */}
-      <section className="border-b border-line">
-        <Container className="py-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">Entry tests we prepare you for</p>
-          {tests.data && tests.data.length > 0 ? (
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {tests.data.map((t) => (
-                <li key={t.id}>
-                  <Link
-                    href={`/tests/${t.slug}`}
-                    className="inline-flex rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium transition hover:border-line-strong hover:bg-surface-2"
-                  >
-                    {t.short_name}
-                  </Link>
-                </li>
+      {/* Entry tests */}
+      {tests.data && tests.data.length > 0 && (
+        <section aria-labelledby="tests-title" className="pt-20 sm:pt-24">
+          <Container className="flex items-end justify-between gap-4">
+            <h2 id="tests-title" className="text-[15px] font-semibold">Built for the tests you&apos;re sitting</h2>
+            <Link href="/tests" className="text-[14px] font-medium text-brand hover:underline">All entry tests</Link>
+          </Container>
+          <div className="group relative mt-5 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+            <div className="flex w-max animate-[marquee_48s_linear_infinite] gap-3 py-1 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+              {[...tests.data, ...tests.data].map((t, i) => (
+                <Link
+                  key={`${t.id}-${i}`}
+                  href={`/tests/${t.slug}`}
+                  aria-hidden={i >= tests.data!.length ? true : undefined}
+                  tabIndex={i >= tests.data!.length ? -1 : undefined}
+                  className="shrink-0 rounded-2xl bg-surface px-5 py-3.5 shadow-sm ring-1 ring-line transition hover:ring-line-strong"
+                >
+                  <span className="block text-[16px] font-semibold tracking-[-0.01em]">{t.short_name}</span>
+                  <span className="block max-w-[220px] truncate text-[12px] text-muted">{t.university.split(",")[0]}</span>
+                </Link>
               ))}
-            </ul>
-          ) : (
-            <p className="mt-4 text-sm text-muted">The entry-test list couldn&apos;t be loaded. <Link className="underline" href="/tests">Try the catalog</Link>.</p>
-          )}
-        </Container>
-      </section>
+            </div>
+          </div>
+          <style>{`@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }`}</style>
+        </section>
+      )}
 
       {/* Features */}
-      <section>
-        <Container className="py-20 sm:py-24">
+      <section className="py-24 sm:py-32">
+        <Container>
           <SectionTitle
-            eyebrow="Everything in one place"
-            title="One platform from first topic to test day"
-            description="Built around how entry tests actually work in Pakistan: MCQ-heavy, timed, and unforgiving about weak topics."
+            title="Everything between today and test day."
+            description="Practice, full papers, timed sprints, events, formulas and a merit calculator, all in one place and all built around your own mistakes."
           />
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((f) => (
-              <div key={f.title} className="bg-surface p-6 sm:p-7">
-                <f.icon className="size-5" aria-hidden />
-                <h3 className="mt-5 font-semibold tracking-tight">{f.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{f.text}</p>
-              </div>
-            ))}
+          <div className="mt-12">
+            <Bento nust={nust.data} subjects={subjects.data} formula={nustFormula} event={nextEvent} />
           </div>
         </Container>
       </section>
 
       {/* How adaptive works */}
-      <section className="border-y border-line bg-surface">
-        <Container className="py-20 sm:py-24">
-          <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-            <SectionTitle
-              eyebrow="How adaptive works"
-              title={<>Your mistakes decide <span className="font-display font-normal italic">what comes next.</span></>}
-              description="No fixed question order. Every adaptive test is picked for you from the full bank, weighted by accuracy, recency and difficulty."
-            />
-            <ol className="grid gap-4 sm:grid-cols-2">
-              {adaptiveSteps.map((st) => (
-                <li key={st.n} className="rounded-2xl border border-line bg-bg p-5">
-                  <span className="font-mono text-xs text-subtle">{st.n}</span>
-                  <h3 className="mt-3 font-semibold">{st.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{st.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+      <section className="border-y border-line bg-surface py-24 sm:py-28">
+        <Container>
+          <SectionTitle title="How an adaptive test chooses your questions" description="There's no fixed order. Each test is picked for you from the whole bank, and it changes as you improve." />
+          <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
+            <div className="absolute left-0 right-0 top-[15px] hidden h-px bg-line md:block" aria-hidden />
+            {adaptiveSteps.map((st, i) => (
+              <li key={st.title} className="relative">
+                <span className="relative grid size-[30px] place-items-center rounded-full bg-brand text-[13px] font-bold text-white ring-[6px] ring-surface">{i + 1}</span>
+                <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.01em]">{st.title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{st.text}</p>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
 
-      {/* Raynuc teaser */}
-      <section>
-        <Container className="py-20 sm:py-24">
-          <div className="grid items-center gap-10 rounded-3xl bg-ink p-8 text-ink-fg sm:p-12 lg:grid-cols-2">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] opacity-60">Raynuc AI</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Got it wrong? <span className="font-display font-normal italic">Ask Raynuc why.</span>
-              </h2>
-              <p className="mt-4 max-w-md leading-relaxed opacity-75">
-                A study partner that sits beside every practice question. After a wrong answer, “Explain with Raynuc” walks you through
-                the solution step by step. During live mocks and events it stays quiet until you submit.
-              </p>
-              <Button asChild variant="secondary" className="mt-7 border-transparent">
-                <Link href="/raynuc-ai">How Raynuc works <ArrowRight /></Link>
-              </Button>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-5 text-sm dark:border-black/10 dark:bg-black/5" aria-hidden>
-              <div className="flex items-center gap-2 text-xs opacity-60"><Brain className="size-4" /> Raynuc · Explain</div>
-              <ol className="mt-4 space-y-3 leading-relaxed">
-                <li><span className="opacity-50">1.</span> Read what the question asks for and note the given values.</li>
-                <li><span className="opacity-50">2.</span> Recall the rule the topic depends on and write it down.</li>
-                <li><span className="opacity-50">3.</span> Substitute, simplify, and compare with each option.</li>
-                <li><span className="opacity-50">4.</span> Check why the option you picked doesn&apos;t fit.</li>
-              </ol>
+      {/* Raynuc */}
+      <section className="py-24 sm:py-32">
+        <Container>
+          <div className="relative overflow-hidden rounded-[36px] bg-[#0b0e14] px-6 py-14 text-white sm:px-14 sm:py-20">
+            <div className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(123_77_255/0.35),transparent_65%)]" aria-hidden />
+            <div className="pointer-events-none absolute -bottom-48 left-10 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(34_81_255/0.3),transparent_65%)]" aria-hidden />
+            <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
+              <div>
+                <div className="flex items-center gap-3">
+                  <RaynucMark className="size-11" />
+                  <span className="text-[15px] font-semibold text-white/80">Raynuc, your study partner</span>
+                </div>
+                <h2 className="display mt-7 text-[36px] font-bold text-balance sm:text-[52px]">Every wrong answer becomes a lesson.</h2>
+                <p className="mt-5 max-w-md text-[16px] leading-relaxed text-white/70">
+                  Raynuc sits beside every practice question. It knows which question you&apos;re on and what you picked, and walks you through the solution one step at a time.
+                </p>
+                <ul className="mt-8 space-y-3 text-[14.5px] text-white/80">
+                  <li className="flex gap-3"><Sparkles className="mt-0.5 size-4 shrink-0 text-[#a98bff]" /> Explain with Raynuc, right after a wrong answer</li>
+                  <li className="flex gap-3"><Lock className="mt-0.5 size-4 shrink-0 text-[#a98bff]" /> Paused during live grand tests and events until you submit</li>
+                  {free?.limits.daily_ai_requests != null && pro?.limits.daily_ai_requests != null && (
+                    <li className="flex gap-3"><Sparkles className="mt-0.5 size-4 shrink-0 text-[#a98bff]" /> {free.limits.daily_ai_requests} questions a day on Free, {pro.limits.daily_ai_requests} on Pro</li>
+                  )}
+                </ul>
+                <Button asChild size="lg" className="mt-10 bg-white text-[#0b0e14] shadow-none hover:bg-white/90">
+                  <Link href="/raynuc-ai">How Raynuc works</Link>
+                </Button>
+              </div>
+
+              <div className="rounded-[28px] bg-white/[0.06] p-5 ring-1 ring-white/10 backdrop-blur sm:p-6" aria-label="Example Raynuc conversation">
+                <p className="text-[13px] text-white/55">Question 7, Differentiation</p>
+                <p className="mt-2 text-[16px] font-medium"><MathText text={"If $y = x^2 \\sin x$, what is $\\dfrac{dy}{dx}$?"} /></p>
+                <div className="mt-4 flex items-center gap-2 rounded-2xl bg-[#ff6369]/15 px-3.5 py-2.5 text-[14px] text-[#ffb3b6] ring-1 ring-[#ff6369]/40">
+                  You chose <MathText text="$2x\cos x$" />
+                </div>
+                <p className="ml-auto mt-5 w-fit rounded-2xl rounded-br-md bg-white/12 px-3.5 py-2 text-[14px]">Why is that wrong?</p>
+                <div className="mt-3 rounded-2xl rounded-bl-md bg-gradient-to-br from-[#2251ff]/30 to-[#7b4dff]/30 p-4 text-[14px] leading-relaxed ring-1 ring-white/10">
+                  <p className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-white/80"><Sparkles className="size-3.5" /> Raynuc</p>
+                  <ol className="list-decimal space-y-1.5 pl-4 text-white/90">
+                    <li>This is a product of two functions, so use the product rule.</li>
+                    <li><MathText text={"Take $u = x^2$ and $v = \\sin x$, so $u' = 2x$ and $v' = \\cos x$."} /></li>
+                    <li><MathText text={"Then $\\dfrac{dy}{dx} = u'v + uv' = 2x\\sin x + x^2\\cos x$."} /></li>
+                    <li><MathText text={"Your answer multiplied the two derivatives, $u'v'$, which isn't the rule."} /></li>
+                  </ol>
+                </div>
+              </div>
             </div>
           </div>
-        </Container>
-      </section>
-
-      {/* More tools */}
-      <section className="border-t border-line">
-        <Container className="grid gap-4 py-14 sm:grid-cols-2">
-          <Link href="/events" className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-6 transition hover:border-line-strong">
-            <CalendarClock className="mt-0.5 size-5 shrink-0" />
-            <div>
-              <p className="font-semibold">Prepathon &amp; Mockathon</p>
-              <p className="mt-1 text-sm text-muted">
-                {s && s.upcoming_events > 0 ? `${s.upcoming_events} upcoming event${s.upcoming_events > 1 ? "s" : ""} — register now.` : "Timed national events with live rankings."}
-              </p>
-            </div>
-            <ArrowRight className="ml-auto size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-fg" />
-          </Link>
-          <Link href="/aggregate-calculator" className="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-6 transition hover:border-line-strong">
-            <Calculator className="mt-0.5 size-5 shrink-0" />
-            <div>
-              <p className="font-semibold">Aggregate calculator</p>
-              <p className="mt-1 text-sm text-muted">Work out your merit aggregate with each university&apos;s published formula.</p>
-            </div>
-            <ArrowRight className="ml-auto size-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-fg" />
-          </Link>
         </Container>
       </section>
 
       {/* Plans */}
-      <section className="border-t border-line bg-surface">
-        <Container className="py-20 sm:py-24">
-          <SectionTitle align="center" eyebrow="Plans" title="Start free. Go Pro when you're serious." />
+      <section className="pb-24 sm:pb-32">
+        <Container>
+          <SectionTitle align="center" title="Start free. Go Pro when it counts." description="Pay a month at a time. No contracts and no card." />
           {plans.data && plans.data.length > 0 ? (
-            <div className="mx-auto mt-12 grid max-w-3xl gap-4 md:grid-cols-2">
-              {plans.data.map((p) => (
-                <div key={p.id} className={`flex flex-col rounded-2xl border p-6 sm:p-7 ${p.is_free ? "border-line bg-bg" : "border-ink bg-bg shadow-soft"}`}>
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-semibold">{p.name}</h3>
-                    {!p.is_free && <Badge variant="ink">Recommended</Badge>}
-                  </div>
-                  <p className="mt-4 font-display text-5xl leading-none">
-                    {formatPrice(p.price, p.currency)}
-                    {!p.is_free && <span className="ml-1 font-sans text-sm text-muted">/ month</span>}
-                  </p>
-                  <ul className="mt-6 flex-1 space-y-2.5 text-sm">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0" />{f}</li>
-                    ))}
-                  </ul>
-                  <Button asChild className="mt-7" variant={p.is_free ? "secondary" : "primary"}>
-                    <Link href={p.is_free ? "/signup" : "/pricing"}>{p.is_free ? "Create free account" : "See Pro"}</Link>
-                  </Button>
-                </div>
-              ))}
-            </div>
+            <PlanCards plans={plans.data} className="mx-auto mt-12 max-w-[880px]" />
           ) : (
-            <p className="mt-8 text-center text-sm text-muted">Plans couldn&apos;t be loaded. See the <Link href="/pricing" className="underline">pricing page</Link>.</p>
+            <p className="mt-8 text-center text-sm text-muted">Plans couldn&apos;t be loaded right now. See the <Link href="/pricing" className="text-brand underline">pricing page</Link>.</p>
           )}
         </Container>
       </section>
 
       {/* FAQ */}
       {faqs.data && faqs.data.length > 0 && (
-        <section className="border-t border-line">
-          <Container className="grid gap-10 py-20 sm:py-24 lg:grid-cols-[1fr_1.6fr]">
-            <SectionTitle eyebrow="FAQ" title="Questions, answered" description={<Link href="/faqs" className="underline underline-offset-4">See all FAQs</Link>} />
+        <section className="border-t border-line bg-surface py-24 sm:py-28">
+          <Container className="grid gap-10 lg:grid-cols-[1fr_1.5fr]">
+            <div>
+              <h2 className="display text-[32px] font-bold sm:text-[40px]">Questions students ask</h2>
+              <p className="mt-3 text-muted">Can&apos;t find yours? <Link href="/faqs" className="font-medium text-brand hover:underline">See all FAQs</Link> or <Link href="/contact" className="font-medium text-brand hover:underline">contact us</Link>.</p>
+            </div>
             <Accordion items={faqs.data.slice(0, 6).map((f) => ({ id: f.id, q: f.question, a: f.answer }))} />
           </Container>
         </section>
       )}
 
-      {/* CTA */}
-      <section>
-        <Container className="pb-4">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-line bg-surface p-8 sm:flex-row sm:items-center sm:p-12">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Your first 10 questions take two minutes.</h2>
-              <p className="mt-2 text-muted">Free account, no card needed.</p>
-            </div>
-            <Button asChild size="lg"><Link href="/signup">Start free <ArrowRight /></Link></Button>
+      {/* Closing CTA */}
+      <section className="pt-24 sm:pt-28">
+        <Container>
+          <div className="relative overflow-hidden rounded-[36px] bg-brand px-8 py-14 text-white sm:px-14 sm:py-20">
+            <div className="pointer-events-none absolute -right-24 -top-24 size-[380px] rounded-full border-[28px] border-white/10" aria-hidden />
+            <div className="pointer-events-none absolute -right-6 top-24 size-16 rounded-full bg-white/15" aria-hidden />
+            <h2 className="display relative max-w-xl text-[36px] font-bold text-balance sm:text-[52px]">Start your first topic tonight.</h2>
+            <p className="relative mt-4 max-w-md text-[17px] text-white/80">A free account takes a minute. Your first ten questions take about five more.</p>
+            <Button asChild size="xl" className="relative mt-9 bg-white text-brand shadow-none hover:bg-white/90">
+              <Link href="/signup">Create free account</Link>
+            </Button>
           </div>
         </Container>
       </section>

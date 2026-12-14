@@ -9,8 +9,8 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
     console.error(error);
   }, [error]);
   return (
-    <Container className="py-20">
-      <ErrorState title="This page hit a problem" error={error.digest ? "Please try again in a moment." : error} onRetry={reset} />
+    <Container className="flex min-h-[70vh] items-center py-20">
+      <ErrorState className="w-full" title="This page didn't load" error={error.digest ? "Please try again in a moment." : error} onRetry={reset} />
     </Container>
   );
 }

@@ -49,7 +49,7 @@ export function VerifyEmail() {
     <AuthCard
       title="Verify your email"
       description={user ? <>We sent a confirmation link to <span className="font-medium text-fg">{user.email}</span>.</> : "We sent a confirmation link to your inbox."}
-      footer={<Link href="/dashboard" className="font-medium text-fg underline-offset-4 hover:underline">Skip for now</Link>}
+      footer={<Link href="/dashboard" className="font-semibold text-brand hover:underline">Skip for now</Link>}
     >
       <div className="flex gap-3 rounded-2xl bg-surface-2 p-4 text-sm text-muted">
         <MailOpen className="mt-0.5 size-5 shrink-0 text-fg" />

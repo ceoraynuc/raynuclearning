@@ -1,20 +1,20 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, CalendarClock, CheckCircle2, Clock, FileQuestion, Lock, RotateCcw, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarClock, CheckCircle2, Clock, FileQuestion, ShieldCheck, Sparkles, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api/client";
 import type { EventItem } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { cn, formatDateTime, formatDuration } from "@/lib/utils";
-import { Countdown } from "./countdown";
+import { DigitCountdown } from "./countdown";
 import { EventStatusBadge, eventTypeLabel } from "./event-meta";
 
 export function EventDetail({ slug }: { slug: string }) {
@@ -23,67 +23,62 @@ export function EventDetail({ slug }: { slug: string }) {
 
   if (q.isPending)
     return (
-      <div className="mt-10 space-y-4" aria-busy="true">
-        <Skeleton className="h-5 w-48" />
-        <Skeleton className="h-10 w-2/3" />
-        <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
-          <Skeleton className="h-80 rounded-2xl" />
-          <Skeleton className="h-60 rounded-2xl" />
-        </div>
+      <div className="space-y-4" aria-busy="true">
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-12 w-2/3" />
+        <Skeleton className="h-64 rounded-[20px]" />
       </div>
     );
   if (q.isError) {
     const e = q.error as ApiError;
-    return <ErrorState className="mt-10" title={e.status === 404 ? "Event not found" : undefined} error={e} onRetry={e.status === 404 ? undefined : () => q.refetch()} />;
+    return <ErrorState title={e.status === 404 ? "Event not found" : undefined} error={e} onRetry={e.status === 404 ? undefined : () => q.refetch()} />;
   }
   const e = q.data;
 
   return (
-    <div className="pb-10">
-      <Link href="/events" className="mt-8 inline-flex items-center gap-1.5 text-sm text-muted hover:text-fg">
+    <div>
+      <Link href="/events" className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand hover:underline">
         <ArrowLeft className="size-4" /> Events
       </Link>
-      <header className="mt-6 border-b border-line pb-8">
+      <header className="mt-6">
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="ink"><Trophy />{eventTypeLabel[e.type] ?? e.type}</Badge>
+          <Badge variant="outline"><Trophy />{eventTypeLabel[e.type] ?? e.type}</Badge>
           <EventStatusBadge status={e.status} />
-          {e.is_pro_only && <Badge variant="outline">Pro only</Badge>}
+          {e.is_pro_only && <Badge variant="pro">Pro only</Badge>}
           {e.entry_test && <Badge>{e.entry_test.short_name} pattern</Badge>}
         </div>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{e.title}</h1>
+        <h1 className="display mt-3 text-[32px] font-bold text-balance sm:text-[42px]">{e.title}</h1>
         {e.description && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{e.description}</p>}
       </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="order-2 space-y-6 lg:order-1">
-          <Card>
-            <CardContent>
-              <h2 className="font-semibold tracking-tight">Schedule</h2>
-              <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                <Row icon={CalendarClock} label="Registration opens" value={formatDateTime(e.registration_opens_at)} />
-                <Row icon={CalendarClock} label="Registration closes" value={formatDateTime(e.registration_closes_at)} />
-                <Row icon={Clock} label="Live window" value={`${formatDateTime(e.starts_at)} – ${formatDateTime(e.ends_at)}`} />
-                <Row icon={FileQuestion} label="Paper" value={`${e.questions_count ?? "—"} questions · ${e.duration_minutes} min`} />
-                <Row icon={Users} label="Registered" value={`${e.registrations_count}${e.max_participants ? ` / ${e.max_participants}` : ""}`} />
+      <div className="mt-8 space-y-4">
+        <ActionPanel event={e} />
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-4">
+            <Leaderboard slug={e.slug} live={e.status === "live"} finished={e.status === "finished"} />
+          </div>
+          <div className="space-y-4">
+            <Card className="p-5 sm:p-6">
+              <h2 className="text-[15px] font-semibold">Schedule</h2>
+              <dl className="mt-4 space-y-3.5 text-sm">
+                <Row icon={CalendarClock} label="Registration" value={`${formatDateTime(e.registration_opens_at)} to ${formatDateTime(e.registration_closes_at)}`} />
+                <Row icon={Clock} label="Live window" value={`${formatDateTime(e.starts_at)} to ${formatDateTime(e.ends_at)}`} />
+                <Row icon={FileQuestion} label="Paper" value={`${e.questions_count ?? "—"} questions, ${e.duration_minutes} min`} />
+                <Row icon={Users} label="Registered" value={`${e.registrations_count}${e.max_participants ? ` of ${e.max_participants}` : ""}`} />
               </dl>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent>
-              <h2 className="font-semibold tracking-tight">Rules</h2>
+            </Card>
+            <Card className="p-5 sm:p-6">
+              <h2 className="text-[15px] font-semibold">Rules</h2>
               <ul className="mt-4 space-y-3 text-sm text-muted">
-                <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-fg" />Start any time during the live window. Your {e.duration_minutes}-minute timer runs on the server and the paper submits itself when time is up.</li>
-                <li className="flex gap-3"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-fg" />One attempt per student. Answers and explanations stay hidden until you submit.</li>
-                <li className="flex gap-3"><Sparkles className="mt-0.5 size-4 shrink-0 text-fg" />Raynuc AI is switched off during the event and opens on your review screen after you submit.</li>
-                <li className="flex gap-3"><Trophy className="mt-0.5 size-4 shrink-0 text-fg" />Ranks are by score, then by time taken. The public leaderboard shows first name and city only.</li>
+                <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-brand" />Start any time in the live window. Your {e.duration_minutes}-minute timer runs on the server and the paper submits itself at zero.</li>
+                <li className="flex gap-3"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" />One attempt each. Answers and explanations stay hidden until you submit.</li>
+                <li className="flex gap-3"><Sparkles className="mt-0.5 size-4 shrink-0 text-ai" />Raynuc is off during the event and opens on your review screen afterwards.</li>
+                <li className="flex gap-3"><Trophy className="mt-0.5 size-4 shrink-0 text-brand" />Ranked by score, then time taken. The board shows first name and city only.</li>
               </ul>
-            </CardContent>
-          </Card>
-          <Leaderboard slug={e.slug} live={e.status === "live"} />
+            </Card>
+          </div>
         </div>
-        <aside className="order-1 lg:order-2">
-          <ActionCard event={e} />
-        </aside>
       </div>
     </div>
   );
@@ -94,14 +89,14 @@ function Row({ icon: Icon, label, value }: { icon: React.ElementType; label: str
     <div className="flex gap-3">
       <Icon className="mt-0.5 size-4 shrink-0 text-subtle" aria-hidden />
       <div>
-        <dt className="text-xs text-subtle">{label}</dt>
+        <dt className="text-[12px] text-subtle">{label}</dt>
         <dd className="mt-0.5 font-medium">{value}</dd>
       </div>
     </div>
   );
 }
 
-function ActionCard({ event: e }: { event: EventItem }) {
+function ActionPanel({ event: e }: { event: EventItem }) {
   const { status: auth } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -110,7 +105,7 @@ function ActionCard({ event: e }: { event: EventItem }) {
   const register = useMutation({
     mutationFn: () => api.registerEvent(e.slug),
     onSuccess: () => {
-      toast.success("You're registered. See you at the start!");
+      toast.success("You're registered. We'll see you at the start.");
       qc.invalidateQueries({ queryKey: ["event", e.slug] });
       qc.invalidateQueries({ queryKey: ["events"] });
     },
@@ -125,66 +120,96 @@ function ActionCard({ event: e }: { event: EventItem }) {
     mutationFn: () => api.startEvent(e.slug),
     onSuccess: (a) => router.push(`/exam/${a.id}`),
     onError: (err: ApiError) => {
-      if (err.code === "already_submitted") toast.error("You've already submitted this event paper.");
+      if (err.code === "already_submitted") toast.error("You've already submitted this paper.");
       else if (err.code === "event_not_live") toast.error("The event isn't live right now.");
+      else toast.error(err.message);
+    },
+  });
+  const replay = useMutation({
+    mutationFn: () => api.startMock(e.replay_mock!.slug),
+    onSuccess: (a) => router.push(`/exam/${a.id}`),
+    onError: (err: ApiError) => {
+      if (err.code === "pro_required") router.push("/billing?upgrade=pro");
       else toast.error(err.message);
     },
   });
   const needLogin = () => router.push(`/login?next=${encodeURIComponent(pathname)}`);
   const reg = e.my_registration;
   const submitted = reg?.score !== null && reg?.score !== undefined;
+  const finished = e.status === "finished";
+
+  let action: React.ReactNode;
+  if (finished) {
+    action = e.replay_mock ? (
+      <Button size="lg" className="bg-white text-[#101318] shadow-none hover:bg-white/90" loading={replay.isPending} onClick={() => (auth === "authenticated" ? replay.mutate() : needLogin())}>
+        <RotateCcw /> {auth === "authenticated" ? "Replay the paper" : "Log in to replay"}
+      </Button>
+    ) : (
+      <p className="text-sm text-white/60">The paper for this event isn&apos;t available to replay.</p>
+    );
+  } else if (auth === "guest") {
+    action = <Button size="lg" className="bg-white text-[#101318] shadow-none hover:bg-white/90" onClick={needLogin}>Log in to register</Button>;
+  } else if (submitted) {
+    action = null;
+  } else if (e.status === "live" && e.registered) {
+    action = (
+      <Button size="lg" className="bg-white text-[#101318] shadow-none hover:bg-white/90" loading={start.isPending} onClick={() => start.mutate()}>
+        {reg?.attempt_id ? "Resume the paper" : "Start the paper"}
+      </Button>
+    );
+  } else if (e.registered) {
+    action = <p className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-white"><CheckCircle2 className="size-4 text-[#5ee39a]" /> You&apos;re registered</p>;
+  } else if (e.registration_open) {
+    action = (
+      <Button size="lg" className="bg-white text-[#101318] shadow-none hover:bg-white/90" loading={register.isPending} onClick={() => register.mutate()}>
+        {e.is_pro_only ? <><Lock /> Register (Pro)</> : "Register free"}
+      </Button>
+    );
+  } else {
+    action = <p className="rounded-xl bg-white/10 px-4 py-3 text-sm text-white/70">Registration is closed</p>;
+  }
 
   return (
-    <Card className="lg:sticky lg:top-24">
-      <CardContent>
-        <p className="text-xs text-subtle">{e.status === "upcoming" ? "Starts in" : e.status === "live" ? "Live — closes in" : "This event has ended"}</p>
-        {e.status !== "finished" ? (
-          <Countdown to={e.status === "upcoming" ? e.starts_at : e.ends_at} className="mt-3 block" />
-        ) : (
-          <p className="mt-2 font-medium">{formatDateTime(e.ends_at)}</p>
-        )}
-
-        <div className="mt-6 space-y-3">
-          {auth === "guest" ? (
-            e.status !== "finished" && (
-              <Button className="w-full" size="lg" onClick={needLogin}>Log in to register</Button>
-            )
-          ) : submitted ? (
-            <div className="rounded-xl border border-line bg-surface-2 p-4">
-              <p className="flex items-center gap-2 font-medium"><CheckCircle2 className="size-4 text-success" />Submitted</p>
-              <p className="mt-1 text-sm text-muted">
-                Score <span className="font-medium text-fg tabular-nums">{reg?.score}</span>
-                {reg?.rank && <> · Rank <span className="font-medium text-fg tabular-nums">#{reg.rank}</span></>}
-              </p>
-              {reg?.attempt_id && (
-                <Button asChild variant="secondary" size="sm" className="mt-3 w-full">
-                  <Link href={`/results/${reg.attempt_id}`}>Review answers</Link>
-                </Button>
-              )}
-            </div>
-          ) : e.status === "live" && e.registered ? (
-            <Button className="w-full" size="lg" loading={start.isPending} onClick={() => start.mutate()}>
-              {reg?.attempt_id ? "Resume paper" : "Start paper"}
-            </Button>
-          ) : e.registered ? (
-            <p className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface-2 py-3 text-sm font-medium">
-              <CheckCircle2 className="size-4 text-success" /> You&apos;re registered
-            </p>
-          ) : e.registration_open ? (
-            <Button className="w-full" size="lg" loading={register.isPending} onClick={() => register.mutate()}>Register — it&apos;s free</Button>
+    <Card variant="ink" className="relative overflow-hidden p-6 sm:p-8">
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#2251ff] opacity-25 blur-[100px]" />
+      <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-[13px] font-medium text-white/55">
+            {finished ? "This event has ended" : e.status === "live" ? "Live now. Closes in" : "Starts in"}
+          </p>
+          {finished ? (
+            <p className="display mt-2 text-[28px] font-bold text-white">{formatDateTime(e.ends_at)}</p>
           ) : (
-            <p className="rounded-xl border border-line bg-surface-2 py-3 text-center text-sm text-muted">Registration is closed</p>
-          )}
-          {e.is_pro_only && auth !== "guest" && (
-            <p className="text-center text-xs text-subtle">Pro event · <Link href="/pricing" className="underline underline-offset-2">see Pro</Link></p>
+            <DigitCountdown to={e.status === "live" ? e.ends_at : e.starts_at} className="mt-3" />
           )}
         </div>
-      </CardContent>
+        <div className="flex flex-col items-start gap-3 lg:items-end">
+          {submitted && (
+            <div className="flex items-center gap-6 rounded-2xl bg-white/[0.07] px-5 py-4 ring-1 ring-white/10">
+              <div>
+                <p className="text-[12px] text-white/50">Your score</p>
+                <p className="display text-[30px] font-bold tabular-nums text-white">{reg?.score}</p>
+              </div>
+              {reg?.rank && (
+                <div>
+                  <p className="text-[12px] text-white/50">Rank</p>
+                  <p className="display text-[30px] font-bold tabular-nums text-white">#{reg.rank}</p>
+                </div>
+              )}
+              {reg?.attempt_id && (
+                <Button asChild size="sm" className="bg-white text-[#101318] shadow-none hover:bg-white/90"><Link href={`/results/${reg.attempt_id}`}>Review</Link></Button>
+              )}
+            </div>
+          )}
+          {action}
+          {finished && e.replay_mock && <p className="text-[12px] text-white/50">Replays are timed like the real thing but don&apos;t change the leaderboard.</p>}
+        </div>
+      </div>
     </Card>
   );
 }
 
-function Leaderboard({ slug, live }: { slug: string; live: boolean }) {
+function Leaderboard({ slug, live, finished }: { slug: string; live: boolean; finished: boolean }) {
   const { status: auth } = useAuth();
   const q = useQuery({
     queryKey: ["leaderboard", slug, auth],
@@ -193,54 +218,47 @@ function Leaderboard({ slug, live }: { slug: string; live: boolean }) {
     refetchInterval: live ? 15_000 : false,
   });
   return (
-    <Card>
-      <CardContent>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold tracking-tight">Leaderboard</h2>
-          {live && <span className="text-xs text-subtle">Updates every 15 s</span>}
-          {q.data && !live && <span className="text-xs text-subtle">{q.data.participants_finished} finished</span>}
+    <Card id="leaderboard" className="scroll-mt-24 overflow-hidden">
+      <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
+        <h2 className="text-[15px] font-semibold">{finished ? "Final standings" : "Leaderboard"}</h2>
+        {live && <span className="flex items-center gap-1.5 text-[12px] text-muted"><span className="size-1.5 animate-pulse rounded-full bg-danger" /> Updates every 15 s</span>}
+        {q.data && !live && <span className="text-[12px] text-subtle">{q.data.participants_finished} finished</span>}
+      </div>
+      {q.isPending ? (
+        <div className="space-y-2 px-5 pb-5 sm:px-6">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-11" />)}</div>
+      ) : q.isError ? (
+        <div className="px-5 pb-5 sm:px-6"><ErrorState error={q.error} onRetry={() => q.refetch()} /></div>
+      ) : q.data.rows.length === 0 ? (
+        <div className="px-5 pb-5 sm:px-6">
+          <EmptyState icon={Trophy} title="No results yet" description="Ranks appear the moment students submit their papers." />
         </div>
-        <div className="mt-4">
-          {q.isPending ? (
-            <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-10" />)}</div>
-          ) : q.isError ? (
-            <ErrorState error={q.error} onRetry={() => q.refetch()} />
-          ) : q.data.rows.length === 0 ? (
-            <EmptyState icon={Trophy} title="No results yet" description="Ranks appear here as soon as students submit their papers." />
-          ) : (
-            <div className="-mx-5 overflow-x-auto sm:-mx-6">
-              <table className="w-full min-w-[420px] text-sm">
-                <thead>
-                  <tr className="border-b border-line text-left text-xs text-subtle">
-                    <th scope="col" className="py-2 pl-5 pr-2 font-medium sm:pl-6">Rank</th>
-                    <th scope="col" className="px-2 py-2 font-medium">Name</th>
-                    <th scope="col" className="px-2 py-2 font-medium">City</th>
-                    <th scope="col" className="px-2 py-2 text-right font-medium">Score</th>
-                    <th scope="col" className="py-2 pl-2 pr-5 text-right font-medium sm:pr-6">Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {q.data.rows.map((r, i) => (
-                    <tr key={`${r.rank}-${i}`} className={cn("border-b border-line last:border-0", r.is_me && "bg-surface-2 font-medium")}>
-                      <td className="py-2.5 pl-5 pr-2 tabular-nums sm:pl-6">
-                        {r.rank && r.rank <= 3 ? (
-                          <span className="inline-grid size-6 place-items-center rounded-full bg-ink text-[11px] font-semibold text-ink-fg">{r.rank}</span>
-                        ) : (
-                          `#${r.rank ?? "—"}`
-                        )}
-                      </td>
-                      <td className="px-2 py-2.5">{r.name}{r.is_me && <Badge variant="ink" className="ml-2">You</Badge>}</td>
-                      <td className="px-2 py-2.5 text-muted">{r.city ?? "—"}</td>
-                      <td className="px-2 py-2.5 text-right tabular-nums">{r.score ?? "—"}</td>
-                      <td className="py-2.5 pl-2 pr-5 text-right tabular-nums text-muted sm:pr-6">{r.duration_seconds != null ? formatDuration(r.duration_seconds) : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      </CardContent>
+      ) : (
+        <ol className="border-t border-line">
+          {q.data.rows.map((r, i) => (
+            <li key={`${r.rank}-${i}`} className={cn("flex items-center gap-4 border-b border-line px-5 py-3 last:border-0 sm:px-6", r.is_me && "bg-brand-soft")}>
+              <span
+                className={cn(
+                  "display grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-bold tabular-nums",
+                  r.rank === 1 ? "bg-[#f5b400] text-[#3d2c00]" : r.rank === 2 ? "bg-[#c9ced6] text-[#2a2f37]" : r.rank === 3 ? "bg-[#d9925b] text-[#3a1f0a]" : "bg-surface-2 text-muted",
+                )}
+              >
+                {r.rank ?? "—"}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">
+                  {r.name}
+                  {r.is_me && <Badge variant="brand" className="ml-2">You</Badge>}
+                </span>
+                <span className="text-[12px] text-muted">{r.city ?? "City not shared"}</span>
+              </span>
+              <span className="text-right">
+                <span className="block text-sm font-semibold tabular-nums">{r.score ?? "—"}</span>
+                <span className="text-[12px] tabular-nums text-subtle">{r.duration_seconds != null ? formatDuration(r.duration_seconds) : ""}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
     </Card>
   );
 }

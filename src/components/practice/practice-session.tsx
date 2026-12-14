@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, Sparkles, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,12 +14,10 @@ import { BookmarkButton, ReportErrorButton } from "@/components/quiz/question-ac
 import { LimitNotice } from "@/components/quiz/limit-notice";
 import { RaynucPanel, type RaynucContext } from "@/components/raynuc/raynuc-panel";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { MathText } from "@/components/ui/math-text";
 import { ErrorState } from "@/components/ui/states";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Container } from "@/components/ui/section";
+import { AppPage } from "@/components/app/app-shell";
 import { cn } from "@/lib/utils";
 
 type Feedback = { is_correct: boolean; correct_option: string; explanation: string | null };
@@ -116,16 +114,19 @@ export function PracticeSession({ id }: { id: number }) {
   }, [go, state]);
 
   if (q.isLoading || index === null) {
-    if (q.isError) return <Container className="py-16"><ErrorState error={q.error} onRetry={() => q.refetch()} /></Container>;
+    if (q.isError) return <AppPage><ErrorState error={q.error} onRetry={() => q.refetch()} /></AppPage>;
     return (
-      <Container className="max-w-3xl py-10">
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="mt-6 h-16 w-full" />
-        <div className="mt-6 space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}</div>
-      </Container>
+      <AppPage className="max-w-[780px]">
+        <div aria-busy="true">
+          <Skeleton className="h-4 w-40" />
+          <Skeleton className="mt-4 h-2 w-full" />
+          <Skeleton className="mt-10 h-16 w-full" />
+          <div className="mt-8 space-y-2.5">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-2xl" />)}</div>
+        </div>
+      </AppPage>
     );
   }
-  if (!attempt || !item) return <Container className="py-16"><ErrorState title="This session has no questions" /></Container>;
+  if (!attempt || !item) return <AppPage><ErrorState title="This session has no questions" /></AppPage>;
 
   const fb = state?.feedback;
   const isLast = index === items.length - 1;
@@ -133,7 +134,7 @@ export function PracticeSession({ id }: { id: number }) {
     questionId: item.question.id,
     attemptId: attempt.id,
     number: index + 1,
-    label: [item.question.subject?.name, item.question.topic?.name].filter(Boolean).join(" · "),
+    label: [item.question.subject?.name, item.question.topic?.name].filter(Boolean).join(", "),
     selected: state?.selected ?? null,
     answered: !!state,
     wrong: !!fb && !fb.is_correct,
@@ -141,37 +142,44 @@ export function PracticeSession({ id }: { id: number }) {
 
   return (
     <div className={cn("transition-[padding] duration-300", panelOpen && "sm:pr-[400px]")}>
-      <Container className="max-w-3xl pb-32 pt-6 sm:pt-10">
+      <AppPage className="max-w-[780px] pb-32">
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">{attempt.mode === "adaptive" ? "Adaptive test" : "Practice"}</p>
-            <p className="truncate text-sm text-muted">
-              {answeredCount}/{items.length} answered · <span className="text-success">{correctCount} correct</span>
+          <Link href={attempt.mode === "adaptive" ? "/adaptive" : "/practice"} className="flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
+            <ChevronLeft className="size-4" /> {attempt.mode === "adaptive" ? "Adaptive test" : "Practice"}
+          </Link>
+          <div className="flex items-center gap-3">
+            <p className="hidden text-[13px] tabular-nums text-muted sm:block">
+              <span className="font-semibold text-fg">{answeredCount}</span> of {items.length} answered
+              <span className="ml-3 text-success">{correctCount} right</span>
             </p>
+            <Button variant="secondary" size="sm" onClick={finish} loading={finishing}>
+              {answeredCount === items.length ? "See results" : "End session"}
+            </Button>
           </div>
-          <Button variant="secondary" size="sm" onClick={finish} loading={finishing}>
-            {answeredCount === items.length ? "See results" : "End session"}
-          </Button>
         </div>
-        <Progress value={(answeredCount / items.length) * 100} className="mt-4" label="Session progress" />
 
-        <nav aria-label="Questions" className="mt-4 flex flex-wrap gap-1.5">
+        {/* One segment per question, coloured by result */}
+        <nav aria-label="Questions" className="mt-5 flex gap-1">
           {items.map((it, i) => {
             const a = answers[it.question.id];
             return (
               <button
                 key={it.question.id}
                 onClick={() => setIndex(i)}
-                aria-label={`Question ${i + 1}${a ? (a.feedback?.is_correct ? ", correct" : ", wrong") : ""}`}
+                aria-label={`Question ${i + 1}${a ? (a.feedback?.is_correct ? ", right" : ", wrong") : ""}`}
                 aria-current={i === index ? "step" : undefined}
-                className={cn(
-                  "size-7 rounded-md border font-mono text-[11px] transition",
-                  i === index ? "border-ink ring-1 ring-ink" : "border-line",
-                  a?.feedback?.is_correct && "border-success/40 bg-success-bg text-success",
-                  a && a.feedback && !a.feedback.is_correct && "border-danger/40 bg-danger-bg text-danger",
-                )}
+                className="group flex h-6 flex-1 items-center"
               >
-                {i + 1}
+                <span
+                  className={cn(
+                    "h-1.5 w-full rounded-full transition-all group-hover:h-2",
+                    !a && "bg-surface-3",
+                    a?.feedback?.is_correct && "bg-success",
+                    a && a.feedback && !a.feedback.is_correct && "bg-danger",
+                    i === index && "h-2 ring-2 ring-brand/30",
+                    i === index && !a && "bg-brand",
+                  )}
+                />
               </button>
             );
           })}
@@ -194,6 +202,7 @@ export function PracticeSession({ id }: { id: number }) {
               onSelect={select}
               disabled={!!state || saving}
               reveal={fb ? { correct: fb.correct_option, selected: state!.selected } : null}
+              size="lg"
               headerExtra={
                 <>
                   <BookmarkButton questionId={item.question.id} />
@@ -208,15 +217,18 @@ export function PracticeSession({ id }: { id: number }) {
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={cn("mt-6 rounded-2xl border p-5", fb.is_correct ? "border-success/30 bg-success-bg/50" : "border-danger/30 bg-danger-bg/50")}
+                className="mt-6 overflow-hidden rounded-[20px] bg-surface shadow-sm ring-1 ring-line"
                 role="status"
               >
-                <div className="flex flex-wrap items-center gap-2">
+                <div className={cn("flex flex-wrap items-center gap-3 px-5 py-4", fb.is_correct ? "bg-success-bg" : "bg-danger-bg")}>
                   {fb.is_correct ? <CheckCircle2 className="size-5 text-success" /> : <XCircle className="size-5 text-danger" />}
-                  <p className="font-semibold">{fb.is_correct ? "Correct" : `Not quite — the answer is ${fb.correct_option}`}</p>
+                  <p className={cn("text-[15px] font-semibold", fb.is_correct ? "text-success" : "text-danger")}>
+                    {fb.is_correct ? "Right answer" : `Not this one. The answer is ${fb.correct_option}.`}
+                  </p>
                   {!fb.is_correct && (
                     <Button
                       size="sm"
+                      variant="raynuc"
                       className="ml-auto"
                       onClick={() => {
                         setPanelOpen(true);
@@ -228,8 +240,8 @@ export function PracticeSession({ id }: { id: number }) {
                   )}
                 </div>
                 {fb.explanation && (
-                  <div className="mt-3 border-t border-line pt-3">
-                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Explanation</p>
+                  <div className="px-5 py-4">
+                    <p className="mb-1.5 text-[13px] font-semibold text-muted">Explanation</p>
                     <MathText as="div" text={fb.explanation} className="text-[15px] leading-relaxed" />
                   </div>
                 )}
@@ -242,19 +254,16 @@ export function PracticeSession({ id }: { id: number }) {
           <Button variant="ghost" onClick={() => go(-1)} disabled={index === 0}>
             <ArrowLeft /> Previous
           </Button>
-          <Badge className="hidden sm:inline-flex">Tip: press 1–4 or A–D to answer</Badge>
+          <p className="hidden text-[12px] text-subtle md:block">Keys 1 to 4 or A to D answer, arrows move</p>
           {isLast ? (
-            <Button onClick={finish} loading={finishing}>Finish <ArrowRight /></Button>
+            <Button onClick={finish} loading={finishing}>See results <ArrowRight /></Button>
           ) : (
             <Button variant={state ? "primary" : "secondary"} onClick={() => go(1)}>
-              {state ? "Next" : "Skip"} <ArrowRight />
+              {state ? "Next question" : "Skip"} <ArrowRight />
             </Button>
           )}
         </div>
-        <p className="mt-10 text-center text-xs text-subtle">
-          <Link href="/practice" className="underline-offset-4 hover:underline">Back to practice</Link>
-        </p>
-      </Container>
+      </AppPage>
 
       <RaynucPanel context={ctx} open={panelOpen} onOpenChange={setPanelOpen} explainNonce={explainNonce} />
     </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock, Gauge, Target } from "lucide-react";
+import { Check, Clock, Gauge, Target } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api } from "@/lib/api/client";
@@ -9,8 +10,16 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, NativeSelect } from "@/components/ui/input";
+import { Segmented } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LimitNotice } from "@/components/quiz/limit-notice";
-import { cn, pct } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+const weights = [
+  { icon: Target, title: "Accuracy", text: "Topics you miss more often get more questions." },
+  { icon: Clock, title: "Recency", text: "Topics you haven't touched in a while come back." },
+  { icon: Gauge, title: "Difficulty", text: "Harder questions arrive as your mastery grows." },
+];
 
 export function AdaptiveStart() {
   const sp = useSearchParams();
@@ -32,6 +41,7 @@ export function AdaptiveStart() {
   const allowed = testDetailQ.data ? new Set(testDetailQ.data.subjects.map((s) => s.id)) : null;
   const subjects = (subjectsQ.data || []).filter((s) => !allowed || allowed.has(s.id));
   const usage = overviewQ.data?.limits.daily_adaptive_tests;
+  const weak = (weakQ.data || []).filter((t) => t.attempted > 0).slice(0, 6);
 
   const start = async () => {
     if (status !== "authenticated") return router.push(`/login?next=${encodeURIComponent(pathname)}`);
@@ -47,49 +57,58 @@ export function AdaptiveStart() {
   };
 
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
-      <Card className="p-5 sm:p-6">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <Card variant="raised" className="self-start p-5 sm:p-7">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Entry test (optional)" htmlFor="ad-test">
+          <Field label="Entry test" htmlFor="ad-test" hint="Limits subjects to the test's pattern">
             <NativeSelect id="ad-test" value={test?.slug || ""} onChange={(e) => { setTestSlug(e.target.value); setSubjectIds([]); }}>
-              <option value="">Any test</option>
+              <option value="">Any entry test</option>
               {testsQ.data?.map((t) => <option key={t.id} value={t.slug}>{t.short_name}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Number of questions" htmlFor="ad-count">
-            <NativeSelect id="ad-count" value={count} onChange={(e) => setCount(Number(e.target.value))}>
-              {[10, 20, 30, 50].map((n) => <option key={n} value={n}>{n} questions</option>)}
-            </NativeSelect>
-          </Field>
-        </div>
-        <fieldset className="mt-6">
-          <legend className="mb-2 text-sm font-medium">Subjects <span className="font-normal text-subtle">(leave empty for all)</span></legend>
-          <div className="flex flex-wrap gap-2">
-            {subjects.map((s) => {
-              const on = subjectIds.includes(s.id);
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setSubjectIds((ids) => (on ? ids.filter((x) => x !== s.id) : [...ids, s.id]))}
-                  className={cn("rounded-full border px-3.5 py-1.5 text-sm transition", on ? "border-ink bg-ink text-ink-fg" : "border-line text-muted hover:text-fg")}
-                >
-                  {s.name}
-                </button>
-              );
-            })}
+          <div className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">Questions</span>
+            <Segmented label="Number of questions" value={String(count)} onChange={(v) => setCount(Number(v))} options={[10, 20, 30, 50].map((n) => ({ value: String(n), label: String(n) }))} className="w-full [&>button]:flex-1" />
           </div>
-        </fieldset>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Button size="lg" onClick={start} loading={busy}>
-            {status === "authenticated" ? "Build my adaptive test" : "Log in to start"} <ArrowRight />
-          </Button>
-          {usage && (
-            <p className="text-sm text-muted">
-              {usage.limit === null ? "Unlimited adaptive tests on your plan" : `${usage.remaining ?? 0} of ${usage.limit} adaptive tests left today`}
-            </p>
+        </div>
+
+        <fieldset className="mt-7">
+          <legend className="mb-3 text-sm font-medium">Subjects <span className="font-normal text-subtle">— leave all off to mix every subject</span></legend>
+          {subjectsQ.isLoading ? (
+            <Skeleton className="h-9" />
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {subjects.map((s) => {
+                const on = subjectIds.includes(s.id);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setSubjectIds((ids) => (on ? ids.filter((x) => x !== s.id) : [...ids, s.id]))}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition",
+                      on ? "bg-brand text-white" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
+                    )}
+                  >
+                    {on && <Check className="size-3.5" strokeWidth={3} />}
+                    {s.name}
+                  </button>
+                );
+              })}
+            </div>
           )}
+        </fieldset>
+
+        <div className="mt-8 flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+          {usage ? (
+            <p className="text-sm text-muted">
+              {usage.limit === null ? "Unlimited adaptive tests on your plan." : <><span className="font-semibold text-fg">{usage.remaining ?? 0} of {usage.limit}</span> adaptive tests left today.{(usage.remaining ?? 0) <= 0 && <> <Link href="/billing?upgrade=pro" className="font-medium text-brand hover:underline">Go Pro for unlimited</Link></>}</>}
+            </p>
+          ) : <span />}
+          <Button size="lg" onClick={start} loading={busy} disabled={!!usage && usage.limit !== null && (usage.remaining ?? 0) <= 0}>
+            {status === "authenticated" ? "Build my test" : "Log in to start"}
+          </Button>
         </div>
         {error ? (
           <div className="mt-5">
@@ -101,27 +120,37 @@ export function AdaptiveStart() {
 
       <div className="space-y-4">
         <Card className="p-5">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">How questions are chosen</p>
-          <ul className="mt-4 space-y-4 text-sm">
-            <li className="flex gap-3"><Target className="mt-0.5 size-4 shrink-0 text-muted" /><span><b className="font-medium">Accuracy</b> — topics you miss more often get more weight.</span></li>
-            <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-muted" /><span><b className="font-medium">Recency</b> — topics you haven&apos;t touched in a while come back.</span></li>
-            <li className="flex gap-3"><Gauge className="mt-0.5 size-4 shrink-0 text-muted" /><span><b className="font-medium">Difficulty</b> — harder questions appear as your mastery grows.</span></li>
+          <h2 className="text-[15px] font-semibold">How questions are picked</h2>
+          <ul className="mt-4 space-y-4">
+            {weights.map((w) => (
+              <li key={w.title} className="flex gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><w.icon className="size-4" /></span>
+                <span className="text-sm leading-snug"><span className="font-semibold">{w.title}.</span> <span className="text-muted">{w.text}</span></span>
+              </li>
+            ))}
           </ul>
         </Card>
         {status === "authenticated" && (
           <Card className="p-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">Your weakest topics now</p>
-            {weakQ.data && weakQ.data.length > 0 ? (
-              <ul className="mt-3 divide-y divide-line">
-                {weakQ.data.slice(0, 5).map((t) => (
-                  <li key={t.topic.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                    <span className="min-w-0 truncate">{t.topic.name}</span>
-                    <span className="font-mono text-xs text-muted">{pct(t.accuracy)}</span>
+            <h2 className="text-[15px] font-semibold">Where it will focus</h2>
+            {weakQ.isLoading ? (
+              <Skeleton className="mt-4 h-32" />
+            ) : weak.length > 0 ? (
+              <ul className="mt-4 space-y-3">
+                {weak.map((t) => (
+                  <li key={t.topic.id}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="min-w-0 truncate">{t.topic.name}</span>
+                      <span className="text-[13px] font-semibold tabular-nums">{Math.round(t.mastery)}%</span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
+                      <div className={cn("h-full rounded-full", t.mastery < 40 ? "bg-danger" : t.mastery < 70 ? "bg-warn" : "bg-success")} style={{ width: `${Math.max(4, t.mastery)}%` }} />
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm text-muted">No history yet — your first adaptive test samples every topic, then sharpens as you answer.</p>
+              <p className="mt-3 text-sm text-muted">No history yet. Your first adaptive test samples every topic, then sharpens as you answer.</p>
             )}
           </Card>
         )}
