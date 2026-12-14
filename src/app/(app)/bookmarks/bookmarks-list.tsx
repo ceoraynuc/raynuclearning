@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MathText } from "@/components/ui/math-text";
-import { Container, PageHeader } from "@/components/ui/section";
+import { AppPage, AppTitle } from "@/components/app/app-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { cn, formatDate } from "@/lib/utils";
@@ -23,9 +23,8 @@ export function BookmarksList() {
   const rows = (q.data ?? []).filter((b) => subject === "all" || b.question.subject.name === subject);
 
   return (
-    <Container className="pb-10">
-      <PageHeader
-        eyebrow="Practice"
+    <AppPage>
+      <AppTitle
         title="Bookmarks"
         description="Questions you saved to revisit. Review the answer and explanation, then remove them once you've got them."
         actions={<Button asChild variant="secondary"><Link href="/practice">Practice more</Link></Button>}
@@ -55,7 +54,7 @@ export function BookmarksList() {
           rows.map((b) => <BookmarkCard key={b.id} b={b} />)
         )}
       </div>
-    </Container>
+    </AppPage>
   );
 }
 

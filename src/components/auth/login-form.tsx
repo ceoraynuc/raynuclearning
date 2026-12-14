@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { AuthCard, FormError } from "./auth-card";
 import { parseError } from "./fields";
 import { RedirectIfAuthed, safeNext } from "./redirect-if-authed";
+import { DemoLogins } from "@/components/demo/demo";
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -49,6 +50,7 @@ export function LoginForm() {
       }
     >
       <RedirectIfAuthed />
+      <DemoLogins onDone={() => router.replace(safeNext(params.get("next")))} />
       {reset && <p className="mb-4 rounded-xl bg-success-bg px-3.5 py-2.5 text-sm text-success">Password updated. Log in with your new password.</p>}
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <FormError message={error} />

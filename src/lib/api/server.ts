@@ -1,5 +1,5 @@
 import "server-only";
-import { API_URL } from "./client";
+import { API_URL, DEMO } from "./client";
 
 /**
  * Public, cacheable GET for Server Components. Never throws: returns
@@ -10,6 +10,16 @@ export async function serverGet<T>(
   path: string,
   revalidate = 120,
 ): Promise<{ data: T; error: null } | { data: null; error: string }> {
+  if (DEMO) {
+    try {
+      const { demoHandle } = await import("./demo/engine");
+      const [p, qs] = path.split("?");
+      const json = (await demoHandle({ method: "GET", path: p, query: Object.fromEntries(new URLSearchParams(qs ?? "")), body: undefined, token: null })) as { data: T };
+      return { data: json.data, error: null };
+    } catch (e) {
+      return { data: null, error: (e as { status?: number }).status === 404 ? "not_found" : "unreachable" };
+    }
+  }
   try {
     const res = await fetch(API_URL + path, {
       headers: { Accept: "application/json" },

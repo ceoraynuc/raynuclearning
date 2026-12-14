@@ -11,6 +11,14 @@ import type {
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
 
+/**
+ * Demo mode runs the whole site against an in-browser copy of the API (src/lib/api/demo) built from
+ * the platform's seeded content. It is on when NEXT_PUBLIC_API_MODE=demo, or when no API URL is set
+ * (e.g. a Vercel preview before the backend is deployed). Set NEXT_PUBLIC_API_URL to use the real API.
+ */
+export const DEMO =
+  process.env.NEXT_PUBLIC_API_MODE === "demo" || (process.env.NEXT_PUBLIC_API_MODE !== "live" && !process.env.NEXT_PUBLIC_API_URL);
+
 const TOKEN_KEY = "raynuc.token";
 
 export const tokenStore = {
@@ -57,7 +65,29 @@ type Opts = {
   token?: string | null;
 };
 
+async function demoRequest<T>(path: string, opts: Opts): Promise<T> {
+  const { demoHandle, DemoError } = await import("./demo/engine");
+  const token = opts.token !== undefined ? opts.token : tokenStore.get();
+  const query: Record<string, string> = {};
+  for (const [k, v] of Object.entries(opts.query || {})) if (v !== undefined && v !== null && v !== "") query[k] = String(v);
+  // A short pause so loading states behave as they would over the network.
+  await new Promise((r) => setTimeout(r, 120));
+  try {
+    return (await demoHandle({ method: opts.method || "GET", path, query, body: opts.body, token })) as T;
+  } catch (e) {
+    if (e instanceof DemoError) {
+      if (e.status === 401 && token) {
+        tokenStore.set(null);
+        if (typeof window !== "undefined") window.dispatchEvent(new Event("raynuc:unauthenticated"));
+      }
+      throw new ApiError(e.status, { message: e.message, error: { code: e.code, details: e.details } }, e.message);
+    }
+    throw e;
+  }
+}
+
 export async function request<T>(path: string, opts: Opts = {}): Promise<T> {
+  if (DEMO) return demoRequest<T>(path, opts);
   const url = new URL(API_URL + path);
   for (const [k, v] of Object.entries(opts.query || {})) {
     if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
@@ -189,6 +219,8 @@ export const api = {
   quote: (plan: string, coupon?: string) => unwrap(request<D<Quote>>("/billing/quote", { method: "POST", body: { plan, coupon } })),
   payments: () => unwrap(request<D<Payment[]>>("/billing/payments")),
   submitPayment: (f: FormData) => unwrap(request<D<{ id: number; status: string; amount: number }>>("/billing/payments", { method: "POST", body: f })),
+  /** Demo mode only: approve your own pending payment to see Pro switch on. */
+  demoApprovePayment: (id: number) => request<unknown>(`/demo/payments/${id}/approve`, { method: "POST" }),
   checkout: (plan: string, coupon?: string) =>
     unwrap(request<D<{ redirect_url: string; reference: string; payment_id: number }>>("/billing/checkout", { method: "POST", body: { plan, coupon } })),
 

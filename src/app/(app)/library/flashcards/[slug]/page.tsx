@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/section";
+import { AppPage } from "@/components/app/app-shell";
 import { FlashcardStudy } from "@/components/library/flashcard-study";
 
 export const metadata: Metadata = {
@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default async function FlashcardsPage(props: PageProps<"/library/flashcards/[slug]">) {
   const { slug } = await props.params;
   return (
-    <Container className="max-w-3xl">
+    <AppPage className="max-w-3xl">
       <FlashcardStudy slug={slug} />
-    </Container>
+    </AppPage>
   );
 }

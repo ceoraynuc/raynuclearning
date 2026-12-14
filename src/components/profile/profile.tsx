@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, NativeSelect } from "@/components/ui/input";
-import { Container, PageHeader } from "@/components/ui/section";
+import { AppPage, AppTitle } from "@/components/app/app-shell";
 import { classLevels, parseError } from "@/components/auth/fields";
 import { FormError } from "@/components/auth/auth-card";
 import { UniversityChips } from "@/components/auth/university-chips";
@@ -22,8 +22,8 @@ export function Profile() {
   const { user } = useAuth();
   if (!user) return null;
   return (
-    <Container className="pb-10">
-      <PageHeader eyebrow="Account" title="Profile" description="Your details help us tailor mocks and suggestions to the tests you're targeting." />
+    <AppPage>
+      <AppTitle title="Profile" description="Your details help us tailor mocks and suggestions to the tests you're targeting." />
       <div className="mt-8 grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="flex flex-col gap-6">
           <AvatarCard user={user} />
@@ -34,7 +34,7 @@ export function Profile() {
           <PasswordForm />
         </div>
       </div>
-    </Container>
+    </AppPage>
   );
 }
 

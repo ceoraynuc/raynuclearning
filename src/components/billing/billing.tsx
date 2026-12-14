@@ -14,11 +14,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Container, PageHeader } from "@/components/ui/section";
+import { AppPage, AppTitle } from "@/components/app/app-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 import { parseError } from "@/components/auth/fields";
 import { FormError } from "@/components/auth/auth-card";
+import { DemoApprove } from "@/components/demo/demo";
 import { cn, formatDate, formatDateTime, formatPrice, methodLabel } from "@/lib/utils";
 
 const METHODS = ["jazzcash", "easypaisa", "bank_transfer"] as const;
@@ -44,8 +45,8 @@ export function Billing() {
   const pending = payments.data?.find((p) => p.status === "pending");
 
   return (
-    <Container className="pb-10">
-      <PageHeader eyebrow="Account" title="Billing" description="Your plan, today's usage and Pro payments." />
+    <AppPage>
+      <AppTitle title="Billing" description="Your plan, today's usage and Pro payments." />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -138,7 +139,7 @@ export function Billing() {
           )}
         </CardContent>
       </Card>
-    </Container>
+    </AppPage>
   );
 }
 
@@ -168,7 +169,10 @@ function PendingNotice({ payment }: { payment: Payment }) {
             Pro is activated as soon as our team verifies it — usually within a few hours.
           </p>
         </div>
-        <Badge variant="warn">Pending review</Badge>
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <Badge variant="warn">Pending review</Badge>
+          <DemoApprove paymentId={payment.id} />
+        </div>
       </CardContent>
     </Card>
   );
