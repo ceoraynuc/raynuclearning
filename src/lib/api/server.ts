@@ -11,6 +11,9 @@ export async function serverGet<T>(
   revalidate = 120,
 ): Promise<{ data: T; error: null } | { data: null; error: string }> {
   if (DEMO) {
+    // Demo events are scheduled relative to each visitor's first visit, so a statically built
+    // page can't show them truthfully. The app fetches them in the browser instead.
+    if (path.startsWith("/events")) return { data: [] as unknown as T, error: null };
     try {
       const { demoHandle } = await import("./demo/engine");
       const [p, qs] = path.split("?");

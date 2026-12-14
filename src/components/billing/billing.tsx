@@ -67,7 +67,7 @@ export function Billing() {
                     <p className="mt-3 flex items-center gap-2 text-sm text-muted">
                       <CalendarClock className="size-4" />
                       {sub.data.subscription.ends_at ? (
-                        <>Active until {formatDate(sub.data.subscription.ends_at)}{sub.data.subscription.days_left !== null && <> · {sub.data.subscription.days_left} days left</>}</>
+                        <>Active until {formatDate(sub.data.subscription.ends_at)}{sub.data.subscription.days_left !== null && <> ({sub.data.subscription.days_left} days left)</>}</>
                       ) : (
                         "Active"
                       )}
@@ -103,7 +103,7 @@ export function Billing() {
                 <Usage label="Adaptive tests" u={sub.data.usage.daily_adaptive_tests} />
                 <Usage label="Raynuc AI" u={sub.data.usage.daily_ai_requests} />
                 <p className="text-xs text-subtle">
-                  Mocks: {sub.data.usage.mocks === "all" ? "all" : "free only"} · Library: {sub.data.usage.library === "all" ? "everything" : "free items"}
+                  Grand tests: {sub.data.usage.mocks === "all" ? "all" : "free only"}. Library: {sub.data.usage.library === "all" ? "everything" : "free items"}
                 </p>
               </>
             ) : (
@@ -150,7 +150,7 @@ function Usage({ label, u }: { label: string; u: LimitUsage }) {
     <div>
       <div className="mb-1.5 flex justify-between text-sm">
         <span>{label}</span>
-        <span className="tabular-nums text-muted">{unlimited ? `${u.used} · unlimited` : `${u.used} / ${u.limit}`}</span>
+        <span className="tabular-nums text-muted">{unlimited ? `${u.used}, unlimited` : `${u.used} / ${u.limit}`}</span>
       </div>
       <Progress value={v} tone={unlimited ? "success" : v >= 100 ? "danger" : "ink"} label={`${label} used`} />
     </div>
@@ -165,7 +165,7 @@ function PendingNotice({ payment }: { payment: Payment }) {
         <div className="flex-1">
           <p className="font-medium">Your payment is being reviewed</p>
           <p className="mt-1 text-sm text-muted">
-            {formatPrice(payment.amount)} via {methodLabel[payment.method] ?? payment.method} · Transaction ID <span className="font-mono">{payment.reference}</span> · submitted {formatDateTime(payment.created_at)}.
+            {formatPrice(payment.amount)} by {methodLabel[payment.method] ?? payment.method}, transaction ID <span className="font-mono">{payment.reference}</span>, sent {formatDateTime(payment.created_at)}.
             Pro is activated as soon as our team verifies it — usually within a few hours.
           </p>
         </div>
@@ -298,7 +298,7 @@ function UpgradeFlow({ plan, emailVerified, highlight }: { plan: Plan; emailVeri
   return (
     <Card className={cn("mt-6", highlight && "border-line-strong shadow-soft")}>
       <CardHeader>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">Upgrade</p>
+        <p className="text-[13px] font-semibold text-brand">Upgrade</p>
         <CardTitle className="text-xl">Get {plan.name} — {formatPrice(plan.price)} for {plan.duration_days} days</CardTitle>
         <CardDescription>Pay by JazzCash, Easypaisa or bank transfer, then upload your receipt. Our team verifies it and activates Pro.</CardDescription>
       </CardHeader>
@@ -394,7 +394,7 @@ function UpgradeFlow({ plan, emailVerified, highlight }: { plan: Plan; emailVeri
                   <Upload className="size-6 text-muted" />
                 )}
                 <span className="text-sm">{file ? file.name : "Drop a file or click to choose"}</span>
-                <span className="text-xs text-subtle">JPG, PNG, WEBP or PDF · max 5 MB</span>
+                <span className="text-xs text-subtle">JPG, PNG, WEBP or PDF, up to 5 MB</span>
               </label>
               <input id="receipt" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" className="sr-only" aria-labelledby="receipt-label" onChange={(e) => onFile(e.target.files?.[0])} />
               {file && (

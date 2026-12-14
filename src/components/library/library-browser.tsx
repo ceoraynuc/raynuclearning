@@ -140,37 +140,34 @@ export function LibraryBrowser() {
   );
 }
 
+/** A readable one-line preview: skip descriptions that are really tables or formulas. */
+function previewOf(text: string | null) {
+  const t = (text ?? "").trim();
+  if (!t || /\|/.test(t) || /\$/.test(t) || /^-{3,}/m.test(t)) return "";
+  return t.replace(/[#*_`>]+/g, "").replace(/\s+/g, " ").trim();
+}
+
 function ItemCard({ item }: { item: LibraryItem }) {
-  const preview = (item.description ?? "")
-    .replace(/\\(?:d?frac|tfrac)\{([^}]*)\}\{([^}]*)\}/g, "$1/$2")
-    .replace(/\\[a-zA-Z]+/g, " ")
-    .replace(/[{}^|$#*_]+/g, " ")
-    .replace(/-{2,}/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  const preview = previewOf(item.description);
   return (
     <Link
       href={`/library/${item.slug}`}
-      className="group flex flex-col rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-line-strong hover:shadow-soft"
+      className="group flex flex-col rounded-[20px] bg-surface p-5 shadow-sm ring-1 ring-line transition hover:shadow-soft hover:ring-line-strong"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="grid size-10 place-items-center rounded-xl border border-line bg-surface-2">
+        <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand">
           <TypeIcon type={item.type} className="size-[18px]" />
         </span>
         <div className="flex flex-wrap justify-end gap-1">
           {item.is_sample && <Badge>Sample</Badge>}
-          {item.access === "pro" ? (
-            <Badge variant="ink">{item.locked && <Lock />}Pro</Badge>
-          ) : (
-            <Badge variant="outline">Free</Badge>
-          )}
+          {item.access === "pro" ? <Badge variant="pro">{item.locked && <Lock />}Pro</Badge> : <Badge variant="outline">Free</Badge>}
         </div>
       </div>
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">
-        {libraryTypeLabel[item.type] ?? item.type}
-        {item.subject && ` · ${item.subject.name}`}
+      <p className="mt-4 flex flex-wrap gap-x-2 text-[12.5px] font-medium text-muted">
+        <span>{libraryTypeLabel[item.type] ?? item.type}</span>
+        {item.subject && <span className="text-subtle">{item.subject.name}</span>}
       </p>
-      <h3 className="mt-1.5 font-semibold leading-snug tracking-tight group-hover:underline group-hover:underline-offset-4">{item.title}</h3>
+      <h3 className="mt-1 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
       {preview && <p className="mt-2 line-clamp-2 text-sm text-muted">{preview}</p>}
       <div className="mt-auto flex flex-wrap gap-x-3 pt-4 text-xs text-subtle">
         {item.topic && <span>{item.topic.name}</span>}
@@ -197,7 +194,7 @@ function DeckCard({ deck }: { deck: FlashcardDeck }) {
           {deck.access === "pro" ? <Badge variant="ink">{deck.locked && <Lock />}Pro</Badge> : <Badge variant="outline">Free</Badge>}
         </div>
       </div>
-      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-subtle">Flashcards{deck.subject && ` · ${deck.subject}`}</p>
+      <p className="mt-4 flex flex-wrap gap-x-2 text-[12.5px] font-medium text-muted"><span>Flashcards</span>{deck.subject && <span className="text-subtle">{deck.subject}</span>}</p>
       <h3 className="mt-1.5 font-semibold tracking-tight">{deck.title}</h3>
       {deck.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{deck.description}</p>}
       <p className="mt-auto pt-4 text-xs text-subtle">{deck.cards_count} cards</p>

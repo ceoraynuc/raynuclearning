@@ -81,13 +81,13 @@ export function LibraryItemView({ slug }: { slug: string }) {
         <ArrowLeft className="size-4" /> Library
       </Link>
       <header className="mt-6 border-b border-line pb-8">
-        <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">
+        <p className="flex items-center gap-2 text-[13px] font-semibold text-brand">
           <TypeIcon type={item.type} className="size-3.5" />
           {libraryTypeLabel[item.type] ?? item.type}
-          {item.subject && ` · ${item.subject.name}`}
-          {item.topic && ` · ${item.topic.name}`}
+          {item.subject && <span className="font-medium text-muted">{item.subject.name}</span>}
+          {item.topic && <span className="font-medium text-subtle">{item.topic.name}</span>}
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{item.title}</h1>
+        <h1 className="display mt-3 text-[32px] font-bold text-balance sm:text-[40px]">{item.title}</h1>
         <div className="mt-4 flex flex-wrap gap-1.5">
           {item.access === "pro" ? <Badge variant="ink">{item.locked && <Lock />}Pro</Badge> : <Badge variant="outline">Free</Badge>}
           {item.is_sample && <Badge>Sample content</Badge>}

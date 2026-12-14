@@ -9,7 +9,11 @@ This repo is the student-facing Next.js site. The API and admin panel live in [`
 
 ## Stack
 
-Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Radix UI · motion · Recharts · KaTeX · TanStack Query. Monochrome design with light and dark themes.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Radix UI · motion · Recharts · KaTeX · TanStack Query. Design system in [`DESIGN.md`](DESIGN.md), with light and dark themes.
+
+## Demo mode
+
+With no `NEXT_PUBLIC_API_URL` set (for example a Vercel preview before the API is deployed), the site runs on an in-browser copy of the API built from the real seeded question bank. Log in with **student@raynuc.demo** or **pro@raynuc.demo**, password **demo1234** (one-tap buttons on the login page). Everything stays in the browser; a "Demo mode" bar with a Reset link is shown on every page. Details in [`PROGRESS.md`](PROGRESS.md).
 
 ## Run locally
 

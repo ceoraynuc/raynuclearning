@@ -23,7 +23,7 @@ export function DemoBar() {
     <div className="relative z-[55] flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-center text-[12.5px] text-ink-fg">
       <FlaskConical className="size-3.5 shrink-0 opacity-80" aria-hidden />
       <p>
-        <span className="font-semibold">Demo mode.</span> <span className="opacity-80">Real question bank, sample accounts. Everything you do stays in this browser.</span>
+        <span className="font-semibold">Demo mode.</span> <span className="opacity-80">Real question bank, sample accounts<span className="hidden sm:inline">. Everything you do stays in this browser</span>.</span>
       </p>
       <button
         type="button"
@@ -71,7 +71,7 @@ export function DemoLogins({ onDone }: { onDone: () => void }) {
             }}
             className="rounded-xl bg-surface p-3 text-left shadow-sm ring-1 ring-line transition hover:ring-brand/40 disabled:opacity-60"
           >
-            <span className="block text-[13px] font-semibold">{busy === a.email ? "Signing in…" : `Log in · ${a.label}`}</span>
+            <span className="block text-[13px] font-semibold">{busy === a.email ? "Signing in…" : `Log in with ${a.label}`}</span>
             <span className="mt-0.5 block text-[12px] text-muted">{a.email}</span>
             <span className="mt-0.5 block text-[12px] text-subtle">{a.hint}</span>
           </button>

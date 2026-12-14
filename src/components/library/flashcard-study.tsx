@@ -41,7 +41,7 @@ export function FlashcardStudy({ slug }: { slug: string }) {
       </Link>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-subtle">Flashcards{deck.subject && ` · ${deck.subject}`}</p>
+          <p className="text-[13px] font-semibold text-brand">Flashcards{deck.subject && `, ${deck.subject}`}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{deck.title}</h1>
           {deck.description && <p className="mt-2 text-muted">{deck.description}</p>}
         </div>
@@ -142,7 +142,7 @@ function Study({ cards: original }: { cards: Flashcard[] }) {
               style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
             >
               <div className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-line bg-surface p-8 text-center shadow-soft [backface-visibility:hidden]">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">Front</p>
+                <p className="text-[13px] font-semibold text-brand">Front</p>
                 <p className="mt-4 font-display text-4xl tracking-tight sm:text-5xl">{card.front}</p>
                 <p className="absolute bottom-5 text-xs text-subtle">Tap or press Space to flip</p>
               </div>
@@ -171,7 +171,7 @@ function Study({ cards: original }: { cards: Flashcard[] }) {
         </div>
         <Button variant="ghost" size="icon" onClick={() => go(1)} disabled={idx === original.length - 1} aria-label="Next card"><ChevronRight /></Button>
       </div>
-      <p className="mt-4 text-center text-xs text-subtle">Keyboard: Space to flip · ← → to move</p>
+      <p className="mt-4 text-center text-xs text-subtle">Press Space to flip, and the arrow keys to move</p>
       {done === original.length && (
         <div className="mt-6 rounded-2xl border border-line bg-surface p-5 text-center">
           <p className="font-medium">Deck complete — {know} known, {learning} still learning.</p>
