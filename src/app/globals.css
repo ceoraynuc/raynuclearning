@@ -1,38 +1,249 @@
 @import "tailwindcss";
+@import "katex/dist/katex.min.css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+   Raynuc design tokens (v3, "bright and friendly")
+   Airy near-white page, white surfaces, one signature colour: Nucleus cobalt.
+   Sunflower is the reward colour (streaks, celebrations) and nothing else.
+   Raynuc (the AI) is the only thing that gets the cobalt→violet blend.
+   Green / red / amber are reserved for right, wrong and warnings.
+   See DESIGN.md.
+   ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #111111;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f0f2f8;
+  --surface-3: #e3e7f0;
+  --fg: #141a2e;
+  --fg-muted: #535b72;
+  --fg-subtle: #7e869a;
+  --border: #e2e6ef;
+  --border-strong: #c9cfdc;
+  --ink: #101318;           /* dark panels and secondary emphasis */
+  --ink-fg: #ffffff;
+  --brand: #2251ff;         /* Nucleus cobalt: primary actions, focus, progress */
+  --brand-hover: #1a43e6;
+  --brand-fg: #ffffff;
+  --brand-soft: #e8edff;
+  --brand-press: #1534b8;   /* the "pressed" lip under primary buttons */
+  --reward: #ffb21f;        /* sunflower: streaks and celebrations only */
+  --reward-soft: #fff4d6;
+  --panel: #18236b;         /* deep cobalt feature panels (events, countdowns) */
+  --ai: #7b4dff;            /* Raynuc violet, only in the AI blend */
+  --ring: #2251ff;
+  --success: #0f8a4a;
+  --success-bg: #e7f6ee;
+  --danger: #d9363e;
+  --danger-bg: #fdecec;
+  --warn: #b86e00;
+  --warn-bg: #fff4dc;
+  --chart-1: #2251ff;
+  --chart-2: #9aa3b2;
+  --chart-grid: #eceef2;
+  --shadow-sm: 0 1px 2px rgb(16 19 24 / 0.05);
+  --shadow: 0 1px 2px rgb(16 19 24 / 0.04), 0 4px 12px -2px rgb(16 19 24 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(16 19 24 / 0.04), 0 24px 48px -16px rgb(16 19 24 / 0.18);
+  --sidebar: #ffffff;
+  /* Planner / habit colours: soft fill, strong edge, ink text (contrast >= 4.5:1 on the fill). */
+  --pl-blue: #3b6cff; --pl-blue-soft: #e9efff; --pl-blue-ink: #1a3fb8;
+  --pl-green: #1fa463; --pl-green-soft: #e3f6ec; --pl-green-ink: #0f6b3e;
+  --pl-orange: #f08a24; --pl-orange-soft: #fff0e0; --pl-orange-ink: #8f4a05;
+  --pl-pink: #e0508f; --pl-pink-soft: #fde8f1; --pl-pink-ink: #9b1f57;
+  --pl-purple: #8c5cf0; --pl-purple-soft: #f1ebff; --pl-purple-ink: #5a2fbf;
+  --pl-teal: #12a3a8; --pl-teal-soft: #e0f6f6; --pl-teal-ink: #0b6a6d;
+  --pl-yellow: #e9b10b; --pl-yellow-soft: #fff7d6; --pl-yellow-ink: #7a5900;
+  --pl-gray: #8a93a3; --pl-gray-soft: #eef0f4; --pl-gray-ink: #444c5a;
+}
+
+.dark {
+  --bg: #0b0e17;
+  --surface: #131826;
+  --surface-2: #1b2132;
+  --surface-3: #252c40;
+  --fg: #f2f4f7;
+  --fg-muted: #a0a7b4;
+  --fg-subtle: #6d7482;
+  --border: #232a3b;
+  --border-strong: #343d53;
+  --ink: #f2f4f7;
+  --ink-fg: #0a0c10;
+  --brand: #4d74ff;
+  --brand-hover: #6688ff;
+  --brand-fg: #ffffff;
+  --brand-soft: #16204a;
+  --brand-press: #2a45c9;
+  --reward: #ffc64d;
+  --reward-soft: #2d2410;
+  --panel: #151c3f;
+  --ai: #9a78ff;
+  --ring: #6688ff;
+  --success: #3ccf7f;
+  --success-bg: #0e2a1b;
+  --danger: #ff6369;
+  --danger-bg: #2f1214;
+  --warn: #ffb224;
+  --warn-bg: #2c2210;
+  --chart-1: #6688ff;
+  --chart-2: #5b6372;
+  --chart-grid: #1d2129;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px -12px rgb(0 0 0 / 0.7);
+  --sidebar: #0f1320;
+  --pl-blue: #6f91ff; --pl-blue-soft: #18234a; --pl-blue-ink: #c7d4ff;
+  --pl-green: #3fcf86; --pl-green-soft: #10291d; --pl-green-ink: #b5efd0;
+  --pl-orange: #ffa14d; --pl-orange-soft: #2e1d0c; --pl-orange-ink: #ffd6ad;
+  --pl-pink: #ff7ab3; --pl-pink-soft: #2e1220; --pl-pink-ink: #ffc6de;
+  --pl-purple: #ad8bff; --pl-purple-soft: #21183d; --pl-purple-ink: #ddd0ff;
+  --pl-teal: #3fd0d4; --pl-teal-soft: #0d2a2b; --pl-teal-ink: #b3f0f1;
+  --pl-yellow: #ffd24d; --pl-yellow-soft: #2b2410; --pl-yellow-ink: #ffe9a6;
+  --pl-gray: #8a93a3; --pl-gray-soft: #1c2028; --pl-gray-ink: #d3d8e0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-subtle: var(--fg-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-fg: var(--brand-fg);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-press: var(--brand-press);
+  --color-reward: var(--reward);
+  --color-reward-soft: var(--reward-soft);
+  --color-panel: var(--panel);
+  --color-ai: var(--ai);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-sidebar: var(--sidebar);
+  --color-pl-blue: var(--pl-blue);
+  --color-pl-blue-soft: var(--pl-blue-soft);
+  --color-pl-blue-ink: var(--pl-blue-ink);
+  --color-pl-green: var(--pl-green);
+  --color-pl-green-soft: var(--pl-green-soft);
+  --color-pl-green-ink: var(--pl-green-ink);
+  --color-pl-orange: var(--pl-orange);
+  --color-pl-orange-soft: var(--pl-orange-soft);
+  --color-pl-orange-ink: var(--pl-orange-ink);
+  --color-pl-pink: var(--pl-pink);
+  --color-pl-pink-soft: var(--pl-pink-soft);
+  --color-pl-pink-ink: var(--pl-pink-ink);
+  --color-pl-purple: var(--pl-purple);
+  --color-pl-purple-soft: var(--pl-purple-soft);
+  --color-pl-purple-ink: var(--pl-purple-ink);
+  --color-pl-teal: var(--pl-teal);
+  --color-pl-teal-soft: var(--pl-teal-soft);
+  --color-pl-teal-ink: var(--pl-teal-ink);
+  --color-pl-yellow: var(--pl-yellow);
+  --color-pl-yellow-soft: var(--pl-yellow-soft);
+  --color-pl-yellow-ink: var(--pl-yellow-ink);
+  --color-pl-gray: var(--pl-gray);
+  --color-pl-gray-soft: var(--pl-gray-soft);
+  --color-pl-gray-ink: var(--pl-gray-ink);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --shadow-sm: var(--shadow-sm);
+  --shadow-soft: var(--shadow);
+  --shadow-lift: var(--shadow-lg);
+  --radius-card: 24px;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
 }
 
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  margin: 0;
-  min-height: 100vh;
-  background: #ffffff;
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-* {
-  box-sizing: border-box;
+::selection {
+  background: var(--brand);
+  color: var(--brand-fg);
 }
 
-img {
-  max-width: 100%;
-  display: block;
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
-a {
-  text-decoration: none;
+/* Display type: Figtree ExtraBold. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+}
+
+/* The Raynuc blend — reserved for the AI. */
+.bg-raynuc {
+  background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
+}
+.text-raynuc {
+  background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.prose-raynuc {
+  line-height: 1.7;
+}
+.prose-raynuc h1, .prose-raynuc h2, .prose-raynuc h3 {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 1.4em 0 0.5em;
+}
+.prose-raynuc h1 { font-size: 1.6rem; }
+.prose-raynuc h2 { font-size: 1.3rem; }
+.prose-raynuc h3 { font-size: 1.1rem; }
+.prose-raynuc p { margin: 0.7em 0; }
+.prose-raynuc ul { list-style: disc; padding-left: 1.3em; margin: 0.6em 0; }
+.prose-raynuc ol { list-style: decimal; padding-left: 1.3em; margin: 0.6em 0; }
+.prose-raynuc li { margin: 0.25em 0; }
+.prose-raynuc table { width: 100%; border-collapse: collapse; margin: 1em 0; font-size: 0.95em; display: block; overflow-x: auto; }
+.prose-raynuc th, .prose-raynuc td { border-bottom: 1px solid var(--border); padding: 0.6em 0.9em; text-align: left; }
+.prose-raynuc th { font-weight: 600; color: var(--fg-muted); font-size: 0.85em; }
+.prose-raynuc code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 6px; }
+.prose-raynuc strong { font-weight: 600; }
+.prose-raynuc a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+.prose-raynuc .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25em 0; }
+
+.katex { font-size: 1.05em; }
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
