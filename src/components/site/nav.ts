@@ -30,6 +30,7 @@ export const footerNav = [
   {
     title: "Company",
     links: [
+      { label: "Get the app", href: "/download" },
       { label: "About", href: "/about" },
       { label: "Team", href: "/team" },
       { label: "FAQs", href: "/faqs" },

@@ -8,7 +8,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
-    "", "/tests", "/practice", "/mocks", "/events", "/library", "/raynuc-ai", "/aggregate-calculator",
+    "", "/tests", "/practice", "/mocks", "/events", "/library", "/raynuc-ai", "/aggregate-calculator", "/download",
     "/pricing", "/about", "/team", "/faqs", "/contact", "/privacy", "/terms", "/signup", "/login",
     "/sprint", "/topics", "/formula-sheets", "/raynuc", "/study-plan", "/progress", "/history", "/merit-calculator",
   ];

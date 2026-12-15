@@ -69,7 +69,7 @@ export function Header() {
             className="overflow-hidden border-t border-line lg:hidden"
           >
             <div className="mx-auto grid max-w-6xl gap-0.5 px-4 py-3 sm:px-6">
-              {[...mainNav, { label: "Aggregate calculator", href: "/aggregate-calculator" }].map((i) => (
+              {[...mainNav, { label: "Aggregate calculator", href: "/aggregate-calculator" }, { label: "Get the app", href: "/download" }].map((i) => (
                 <Link key={i.href} href={i.href} className={cn("rounded-xl px-3 py-3 text-[17px] font-semibold tracking-[-0.01em]", isActive(i.href) ? "text-fg" : "text-muted")}>
                   {i.label}
                 </Link>
