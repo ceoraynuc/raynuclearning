@@ -15,8 +15,8 @@ export function OrbitArt({ className }: { className?: string }) {
         <circle cx="100" cy="100" r="20" fill="#fff" />
         <defs>
           <linearGradient id="orbit-g" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#6688ff" />
-            <stop offset="1" stopColor="#2251ff" />
+            <stop offset="0" stopColor="#a6e0ce" />
+            <stop offset="1" stopColor="#2d6b5b" />
           </linearGradient>
         </defs>
       </svg>

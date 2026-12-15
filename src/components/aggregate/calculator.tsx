@@ -144,7 +144,7 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
                       <span className="shrink-0 font-semibold tabular-nums">{b.contribution.toFixed(2)} <span className="font-normal opacity-50">of {b.weight}</span></span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10 dark:bg-surface-3">
-                      <div className="h-full rounded-full bg-[#6688ff]" style={{ width: `${(b.contribution / Math.max(1, b.weight)) * 100}%` }} />
+                      <div className="h-full rounded-full bg-[#a6e0ce]" style={{ width: `${(b.contribution / Math.max(1, b.weight)) * 100}%` }} />
                     </div>
                   </li>
                 ))}

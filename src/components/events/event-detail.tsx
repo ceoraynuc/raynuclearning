@@ -171,7 +171,7 @@ function ActionPanel({ event: e }: { event: EventItem }) {
 
   return (
     <Card variant="ink" className="relative overflow-hidden p-6 sm:p-8">
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#2251ff] opacity-25 blur-[100px]" />
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#3e9a80] opacity-25 blur-[100px]" />
       <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-[13px] font-medium text-white/55">

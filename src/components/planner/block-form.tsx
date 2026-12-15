@@ -220,7 +220,7 @@ function BlockForm({ block, draft, onDone }: { block: PlannerOccurrence | null; 
                   type="button"
                   aria-pressed={days.includes(d)}
                   onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))}
-                  className={cn("size-10 rounded-full text-[12px] font-bold transition", days.includes(d) ? "bg-brand text-white" : "bg-surface-2 text-muted hover:text-fg")}
+                  className={cn("size-10 rounded-full text-[12px] font-bold transition", days.includes(d) ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:text-fg")}
                 >
                   {WEEKDAYS[d].slice(0, 2)}
                 </button>

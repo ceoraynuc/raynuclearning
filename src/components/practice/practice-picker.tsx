@@ -33,7 +33,7 @@ function Chip({ active, onClick, children, className, disabled }: { active: bool
       disabled={disabled}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition disabled:opacity-40",
-        active ? "bg-brand text-white shadow-sm" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
+        active ? "bg-brand text-brand-fg shadow-sm" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
         className,
       )}
     >
@@ -83,7 +83,7 @@ function SubjectRow({ s, active, topicId, onSubject, onTopic }: { s: Subject; ac
   return (
     <div className={cn("rounded-[20px] bg-surface shadow-sm ring-1 transition", active ? "ring-2 ring-brand" : "ring-line")}>
       <button type="button" aria-expanded={active} onClick={onSubject} className="flex w-full items-center gap-4 p-4 text-left sm:p-5">
-        <span className={cn("grid size-6 shrink-0 place-items-center rounded-full ring-1", active ? "bg-brand text-white ring-brand" : "ring-line-strong")}>
+        <span className={cn("grid size-6 shrink-0 place-items-center rounded-full ring-1", active ? "bg-brand text-brand-fg ring-brand" : "ring-line-strong")}>
           {active && <Check className="size-3.5" strokeWidth={3} />}
         </span>
         <span className="min-w-0 flex-1">
@@ -182,7 +182,7 @@ export function PracticePicker() {
     <div className={cn("space-y-8", (test || subject) && "pb-20 lg:pb-0")}>
       {/* Quick starts */}
       <div className="grid gap-3 sm:grid-cols-3">
-        <Link href="/sprint" className="group relative flex items-center gap-4 overflow-hidden rounded-[20px] bg-brand p-5 text-white shadow-soft transition hover:bg-brand-hover">
+        <Link href="/sprint" className="group relative flex items-center gap-4 overflow-hidden rounded-[20px] bg-brand p-5 text-brand-fg shadow-soft transition hover:bg-brand-hover">
           <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15"><Zap className="size-5" /></span>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">Timed sprint</span>

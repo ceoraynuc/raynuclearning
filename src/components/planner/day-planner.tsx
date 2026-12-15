@@ -134,7 +134,7 @@ export function DayPlanner() {
               aria-label={dt.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
               className={cn(
                 "flex flex-col items-center rounded-2xl py-2 transition",
-                on ? "bg-brand text-white shadow-soft" : s === today ? "bg-brand-soft text-brand" : "bg-surface text-fg ring-1 ring-line hover:bg-surface-2",
+                on ? "bg-brand text-brand-fg shadow-soft" : s === today ? "bg-brand-soft text-brand" : "bg-surface text-fg ring-1 ring-line hover:bg-surface-2",
               )}
             >
               <span className={cn("text-[11px] font-semibold", on ? "text-white/80" : "text-muted")}>{dt.toLocaleDateString("en-GB", { weekday: "short" })}</span>

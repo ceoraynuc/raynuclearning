@@ -88,7 +88,7 @@ export function AdaptiveStart() {
                     onClick={() => setSubjectIds((ids) => (on ? ids.filter((x) => x !== s.id) : [...ids, s.id]))}
                     className={cn(
                       "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition",
-                      on ? "bg-brand text-white" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
+                      on ? "bg-brand text-brand-fg" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
                     )}
                   >
                     {on && <Check className="size-3.5" strokeWidth={3} />}

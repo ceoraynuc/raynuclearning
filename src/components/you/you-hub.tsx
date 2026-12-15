@@ -36,7 +36,7 @@ export function YouHub() {
   return (
     <div className="space-y-5">
       <Card className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
-        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand text-[22px] font-bold text-white">{initials(user.name)}</span>
+        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand text-[22px] font-bold text-brand-fg">{initials(user.name)}</span>
         <div className="min-w-0 flex-1">
           <p className="text-[22px] font-bold">{user.name}</p>
           <p className="truncate text-[14px] text-muted">{user.email}</p>

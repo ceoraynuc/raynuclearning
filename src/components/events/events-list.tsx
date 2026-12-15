@@ -24,7 +24,7 @@ function Featured({ e }: { e: EventItem }) {
   const live = e.status === "live";
   return (
     <Card variant="ink" className="relative overflow-hidden p-6 sm:p-8">
-      <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 size-80 rounded-full bg-[#2251ff] opacity-25 blur-[100px]" />
+      <div aria-hidden className="pointer-events-none absolute -left-20 -top-28 size-80 rounded-full bg-[#3e9a80] opacity-25 blur-[100px]" />
       <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
         <div>
           <div className="flex flex-wrap gap-1.5">

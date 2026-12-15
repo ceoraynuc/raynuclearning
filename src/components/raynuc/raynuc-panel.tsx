@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api/client";
 import type { AiUsage } from "@/lib/api/types";
 import { RaynucOrb, TypeOut } from "./type-out";
+import { TypingDots } from "./reactions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -274,7 +275,7 @@ export function RaynucPanel({
                     <div
                       className={cn(
                         "max-w-[86%] text-[14px] leading-relaxed",
-                        m.role === "user" ? "rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-white" : "pt-0.5 text-fg",
+                        m.role === "user" ? "rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-brand-fg" : "pt-0.5 text-fg",
                         m.error && "rounded-2xl bg-danger-bg px-3.5 py-2.5",
                       )}
                     >
@@ -295,18 +296,9 @@ export function RaynucPanel({
                 ))
               )}
               {pending && (
-                <div className="flex items-center gap-2.5" aria-label="Raynuc is thinking">
+                <div className="flex items-end gap-2.5">
                   <RaynucOrb className="size-6" />
-                  <div className="flex gap-1">
-                    {[0, 1, 2].map((i) => (
-                      <motion.span
-                        key={i}
-                        className="size-1.5 rounded-full bg-ai"
-                        animate={{ opacity: [0.25, 1, 0.25] }}
-                        transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
-                      />
-                    ))}
-                  </div>
+                  <TypingDots />
                 </div>
               )}
             </div>

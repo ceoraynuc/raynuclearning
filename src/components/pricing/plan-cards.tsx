@@ -39,7 +39,7 @@ export function PlanCards({ plans, className }: { plans: Plan[]; className?: str
             <ul className="mt-7 flex-1 space-y-3 text-[14px]">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-3">
-                  <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full", pro ? "bg-brand text-white" : "bg-surface-2 text-fg")}>
+                  <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full", pro ? "bg-brand text-brand-fg" : "bg-surface-2 text-fg")}>
                     <Check className="size-3" strokeWidth={3} />
                   </span>
                   {f}

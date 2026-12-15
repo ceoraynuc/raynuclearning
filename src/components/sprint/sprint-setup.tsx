@@ -128,7 +128,7 @@ export function SprintSetup() {
                       <span className="block text-[15px] font-semibold">{s.name}</span>
                       <span className="mt-0.5 block text-[13px] text-muted">{nf.format(s.questions_count)} questions</span>
                     </span>
-                    <span className={cn("grid size-6 place-items-center rounded-full", on ? "bg-brand text-white" : "ring-1 ring-line-strong")}>{on && <Check className="size-3.5" strokeWidth={3} />}</span>
+                    <span className={cn("grid size-6 place-items-center rounded-full", on ? "bg-brand text-brand-fg" : "ring-1 ring-line-strong")}>{on && <Check className="size-3.5" strokeWidth={3} />}</span>
                   </button>
                 );
               })}

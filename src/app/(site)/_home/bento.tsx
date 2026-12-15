@@ -15,7 +15,7 @@ function Tile({ className, title, text, icon: Icon, href, children, tone = "defa
         "group relative flex flex-col overflow-hidden rounded-[28px] p-6 transition-shadow sm:p-7",
         tone === "default" && "bg-surface shadow-sm ring-1 ring-line hover:shadow-soft",
         tone === "ink" && "bg-[#0f1218] text-white ring-1 ring-white/5 dark:bg-surface-2 dark:ring-line",
-        tone === "brand" && "bg-brand text-white",
+        tone === "brand" && "bg-panel text-white",
         className,
       )}
     >

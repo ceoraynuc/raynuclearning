@@ -60,7 +60,7 @@ export function DigitCountdown({ to, tone = "ink", size = "lg", className }: { t
                 "display grid place-items-center rounded-2xl font-bold tabular-nums",
                 size === "lg" ? "h-[58px] w-[50px] text-[28px] sm:h-[78px] sm:w-[70px] sm:text-[40px]" : "h-12 w-11 text-2xl",
                 tone === "ink" ? "bg-white/[0.08] text-white ring-1 ring-white/10" : "bg-surface-2 text-fg ring-1 ring-line",
-                i === 3 && tone === "ink" && "text-[#8aa4ff]",
+                i === 3 && tone === "ink" && "text-[#a6e0ce]",
                 i === 3 && tone === "surface" && "text-brand",
               )}
             >

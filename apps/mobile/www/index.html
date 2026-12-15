@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Raynuc Learning</title>
+<style>
+  :root { --bg:#f3f4ef; --fg:#1d2621; --muted:#56635c; --brand:#2d6b5b; --brand-fg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111614; --fg:#e7ece9; --muted:#96a39c; --brand:#71c3ab; --brand-fg:#0d1f19; } }
+  html,body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; box-sizing:border-box; }
+  h1 { font-size:26px; margin:22px 0 4px; letter-spacing:-.02em; }
+  p { color:var(--muted); margin:0 0 22px; max-width:320px; }
+  button { background:var(--brand); color:var(--brand-fg); border:0; border-radius:999px; padding:12px 22px; font:600 15px system-ui,sans-serif; cursor:pointer; }
+  #state { min-height:24px; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+  <raynuc-logo size="150" autoplay="3"></raynuc-logo>
+  <h1>Raynuc Learning</h1>
+  <div id="state"><p id="msg">Opening your study space…</p></div>
+  <button id="retry" class="hide" type="button">Try again</button>
+  <script src="raynuc-logo.js"></script>
+  <script>
+    // The app shows the live Raynuc site. This page is the splash, and the screen you see with no internet.
+    var SITE = (window.RAYNUC_SITE || 'https://raynuclearning.vercel.app') + '/dashboard';
+    var msg = document.getElementById('msg'), retry = document.getElementById('retry');
+    function offline() {
+      msg.textContent = "You're offline. Connect to the internet and Raynuc will pick up where you left off.";
+      retry.classList.remove('hide');
+    }
+    function go() {
+      if (!navigator.onLine) return offline();
+      msg.textContent = 'Opening your study space…';
+      retry.classList.add('hide');
+      setTimeout(function () { location.replace(SITE); }, 1400);
+    }
+    retry.addEventListener('click', go);
+    window.addEventListener('online', go);
+    go();
+  </script>
+</body>
+</html>
