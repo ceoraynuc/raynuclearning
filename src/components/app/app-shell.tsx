@@ -111,7 +111,7 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
           <Dropdown>
             <DropdownTrigger asChild>
               <button className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition hover:bg-surface-2", collapsed && "justify-center")} aria-label="Account menu">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[12px] font-bold text-white">{initials(user.name)}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[12px] font-bold text-brand-fg">{initials(user.name)}</span>
                 {!collapsed && (
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate text-[13px] font-semibold">{user.name}</span>
@@ -195,7 +195,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh lg:flex" style={{ ["--sidebar-w" as string]: collapsed ? "68px" : "252px" }}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-brand-fg">Skip to content</a>
 
       {/* Desktop sidebar */}
       <aside

@@ -37,7 +37,7 @@ function PaperCard({ m, detail, index }: { m: Mock; detail: EntryTestDetail | un
       <div className="flex items-start gap-4">
         <span className={cn("relative grid h-14 w-11 shrink-0 place-items-center rounded-lg ring-1", m.locked ? "bg-surface-2 ring-line" : "bg-brand-soft ring-brand/20")}>
           <FileText className={cn("size-5", m.locked ? "text-subtle" : "text-brand")} />
-          <span className={cn("absolute -bottom-1.5 -right-1.5 grid size-5 place-items-center rounded-full text-[10px] font-bold ring-2 ring-surface", m.locked ? "bg-surface-3 text-muted" : "bg-brand text-white")}>{index + 1}</span>
+          <span className={cn("absolute -bottom-1.5 -right-1.5 grid size-5 place-items-center rounded-full text-[10px] font-bold ring-2 ring-surface", m.locked ? "bg-surface-3 text-muted" : "bg-brand text-brand-fg")}>{index + 1}</span>
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">

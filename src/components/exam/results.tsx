@@ -30,7 +30,7 @@ const modeLabel: Record<Attempt["mode"], string> = {
   practice: "Practice",
 };
 
-/** Score arc: a 270° sweep in cobalt. */
+/** Score arc: a 270° sweep in sage. */
 function ScoreArc({ value }: { value: number }) {
   const v = Math.max(0, Math.min(100, value));
   const r = 80;

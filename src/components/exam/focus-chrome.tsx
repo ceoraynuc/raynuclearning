@@ -132,7 +132,7 @@ export function Palette({
                   aria-current={i === current ? "step" : undefined}
                   className={cn(
                     "relative aspect-square rounded-[9px] text-[12px] font-semibold tabular-nums transition",
-                    a.selected ? "bg-brand text-white" : "bg-surface-2 text-muted hover:bg-surface-3 hover:text-fg",
+                    a.selected ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:bg-surface-3 hover:text-fg",
                     i === current && "ring-2 ring-fg ring-offset-2 ring-offset-surface",
                   )}
                 >

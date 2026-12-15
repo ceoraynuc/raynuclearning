@@ -54,7 +54,7 @@ export default async function Home() {
           <div className="max-w-[560px]">
             {nextEvent && (
               <Link href={`/events/${nextEvent.slug}`} className="mb-7 inline-flex items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 text-[13px] font-medium shadow-sm ring-1 ring-line transition hover:ring-line-strong">
-                <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">{nextEvent.type === "mockathon" ? "Mockathon" : "Prepathon"}</span>
+                <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-fg">{nextEvent.type === "mockathon" ? "Mockathon" : "Prepathon"}</span>
                 Registration is open
                 <ArrowRight className="size-3.5 text-muted" />
               </Link>
@@ -156,7 +156,7 @@ export default async function Home() {
             <div className="absolute left-0 right-0 top-[15px] hidden h-px bg-line md:block" aria-hidden />
             {adaptiveSteps.map((st, i) => (
               <li key={st.title} className="relative">
-                <span className="relative grid size-[30px] place-items-center rounded-full bg-brand text-[13px] font-bold text-white ring-[6px] ring-surface">{i + 1}</span>
+                <span className="relative grid size-[30px] place-items-center rounded-full bg-brand text-[13px] font-bold text-brand-fg ring-[6px] ring-surface">{i + 1}</span>
                 <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.01em]">{st.title}</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{st.text}</p>
               </li>
@@ -200,7 +200,7 @@ export default async function Home() {
                   You chose <MathText text="$2x\cos x$" />
                 </div>
                 <p className="ml-auto mt-5 w-fit rounded-2xl rounded-br-md bg-white/12 px-3.5 py-2 text-[14px]">Why is that wrong?</p>
-                <div className="mt-3 rounded-2xl rounded-bl-md bg-gradient-to-br from-[#2251ff]/30 to-[#7b4dff]/30 p-4 text-[14px] leading-relaxed ring-1 ring-white/10">
+                <div className="mt-3 rounded-2xl rounded-bl-md bg-gradient-to-br from-[#3e9a80]/35 to-[#a6e0ce]/20 p-4 text-[14px] leading-relaxed ring-1 ring-white/10">
                   <p className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-white/80"><Sparkles className="size-3.5" /> Raynuc</p>
                   <ol className="list-decimal space-y-1.5 pl-4 text-white/90">
                     <li>This is a product of two functions, so use the product rule.</li>
@@ -243,7 +243,7 @@ export default async function Home() {
       {/* Closing CTA */}
       <section className="pt-24 sm:pt-28">
         <Container>
-          <div className="relative overflow-hidden rounded-[36px] bg-brand px-8 py-14 text-white sm:px-14 sm:py-20">
+          <div className="relative overflow-hidden rounded-[36px] bg-panel px-8 py-14 text-white sm:px-14 sm:py-20">
             <div className="pointer-events-none absolute -right-24 -top-24 size-[380px] rounded-full border-[28px] border-white/10" aria-hidden />
             <div className="pointer-events-none absolute -right-6 top-24 size-16 rounded-full bg-white/15" aria-hidden />
             <h2 className="display relative max-w-xl text-[36px] font-bold text-balance sm:text-[52px]">Start your first topic tonight.</h2>

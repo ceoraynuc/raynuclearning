@@ -140,7 +140,7 @@ export default async function TestDetailPage(props: PageProps<"/tests/[slug]">) 
               </ul>
             )}
           </section>
-          <section className="rounded-[24px] bg-brand p-6 text-white">
+          <section className="rounded-[24px] bg-panel p-6 text-white">
             <h2 className="text-[15px] font-semibold">Adaptive test</h2>
             <p className="mt-1 text-[14px] text-white/80">A short test weighted toward the {t.short_name} topics you miss most.</p>
             <Button asChild size="sm" className="mt-4 bg-white text-brand shadow-none hover:bg-white/90"><Link href={`/adaptive?test=${t.id}`}>Start adaptive test</Link></Button>

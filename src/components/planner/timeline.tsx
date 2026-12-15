@@ -164,7 +164,7 @@ export function Timeline({
                     <div className={cn("flex min-w-0 items-start gap-1", tiny ? "items-center" : "")}>
                       {b.status === "done" ? <Check className="mt-0.5 size-3.5 shrink-0" strokeWidth={3} /> : !compact && <M.icon className="mt-0.5 size-3.5 shrink-0 opacity-80" />}
                       <p className={cn("min-w-0 truncate text-[13px] font-bold leading-tight", b.status === "done" && "line-through decoration-2", compact && "text-[12px]")}>{b.title}</p>
-                      {current && !compact && <span className="ml-auto shrink-0 rounded-full bg-brand px-1.5 text-[10px] font-bold leading-4 text-white">Now</span>}
+                      {current && !compact && <span className="ml-auto shrink-0 rounded-full bg-brand px-1.5 text-[10px] font-bold leading-4 text-brand-fg">Now</span>}
                     </div>
                     {!tiny && (
                       <p className="mt-0.5 truncate text-[11.5px] font-medium opacity-80">

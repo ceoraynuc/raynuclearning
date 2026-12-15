@@ -106,7 +106,7 @@ export function Onboarding() {
                       on ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-line-strong",
                     )}
                   >
-                    <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border-2", on ? "border-brand bg-brand text-white" : "border-line-strong")}>{on && <Check className="size-4" strokeWidth={3} />}</span>
+                    <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border-2", on ? "border-brand bg-brand text-brand-fg" : "border-line-strong")}>{on && <Check className="size-4" strokeWidth={3} />}</span>
                     <span className="min-w-0">
                       <span className="block font-bold">{t.short_name}</span>
                       <span className="block truncate text-[12.5px] text-muted">{t.university}</span>

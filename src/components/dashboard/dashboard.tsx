@@ -71,7 +71,7 @@ function EventTile({ events, loading }: { events: EventItem[] | undefined; loadi
 
   return (
     <Card variant="ink" className="relative overflow-hidden p-6 sm:p-7 lg:col-span-8">
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[#2251ff] opacity-30 blur-[90px]" />
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-[#3e9a80] opacity-30 blur-[90px]" />
       {next ? (
         <div className="relative flex h-full flex-col gap-6">
           <div className="flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ function EventTile({ events, loading }: { events: EventItem[] | undefined; loadi
               <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/80">{eventTypeLabel[next.type]}</span>
             )}
             {next.entry_test && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/80">{next.entry_test.short_name} pattern</span>}
-            {next.registered && <span className="inline-flex items-center gap-1 rounded-md bg-[#2251ff] px-1.5 py-0.5 text-[11px] font-semibold text-white"><CheckCircle2 className="size-3" /> Registered</span>}
+            {next.registered && <span className="inline-flex items-center gap-1 rounded-md bg-[#3e9a80] px-1.5 py-0.5 text-[11px] font-semibold text-white"><CheckCircle2 className="size-3" /> Registered</span>}
           </div>
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-sm">
@@ -146,7 +146,7 @@ function StreakTile({ current, longest, daily }: { current: number; longest: num
             <span
               className={cn(
                 "grid size-7 place-items-center rounded-full transition",
-                d.active ? "bg-brand text-white" : "bg-surface-2 ring-1 ring-line",
+                d.active ? "bg-brand text-brand-fg" : "bg-surface-2 ring-1 ring-line",
                 d.today && !d.active && "ring-2 ring-brand/40",
               )}
             >
@@ -216,7 +216,7 @@ function PrimaryAction({ isNew }: { isNew: boolean }) {
   }
 
   return (
-    <section aria-label="Start studying" className="relative overflow-hidden rounded-[28px] bg-brand p-6 text-white shadow-soft sm:p-8 lg:col-span-7">
+    <section aria-label="Start studying" className="relative overflow-hidden rounded-[28px] bg-panel p-6 text-white shadow-soft sm:p-8 lg:col-span-7">
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full border-[28px] border-white/10" />
       <div aria-hidden className="pointer-events-none absolute -bottom-20 right-24 size-40 rounded-full bg-white/10" />
       {loading ? (

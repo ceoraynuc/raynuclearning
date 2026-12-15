@@ -15,7 +15,7 @@ export default function TeamPage() {
       <PageHeader eyebrow="Team" title="A small team, on purpose." description="Raynuc is founder-led. We'd rather say that plainly than fill this page with names." />
       <div className="grid gap-6 py-12 md:grid-cols-[1fr_1.4fr]">
         <article className="rounded-[28px] bg-surface p-8 shadow-sm ring-1 ring-line">
-          <div className="grid size-20 place-items-center rounded-full bg-brand text-[28px] font-bold text-white" aria-hidden>R</div>
+          <div className="grid size-20 place-items-center rounded-full bg-brand text-[28px] font-bold text-brand-fg" aria-hidden>R</div>
           <h2 className="display mt-6 text-[28px] font-bold">Rayyan</h2>
           <p className="text-[14px] text-muted">Founder, FAST-NUCES student</p>
           <p className="mt-4 text-sm leading-relaxed text-muted">

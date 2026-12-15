@@ -299,7 +299,7 @@ export function HabitForm({ habit, onDone, compact }: { habit: Habit | null; onD
         {frequency === "days" && (
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Days">
             {WEEK_ORDER.map((d) => (
-              <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))} className={cn("size-10 rounded-full text-[12px] font-bold transition", days.includes(d) ? "bg-brand text-white" : "bg-surface-2 text-muted hover:text-fg")}>{WEEKDAYS[d].slice(0, 2)}</button>
+              <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))} className={cn("size-10 rounded-full text-[12px] font-bold transition", days.includes(d) ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:text-fg")}>{WEEKDAYS[d].slice(0, 2)}</button>
             ))}
             {errors.days && <p className="w-full text-xs text-danger" role="alert">{errors.days}</p>}
           </div>

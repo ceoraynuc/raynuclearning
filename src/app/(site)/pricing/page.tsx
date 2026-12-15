@@ -89,7 +89,7 @@ export default async function PricingPage() {
                 { t: "We switch on Pro", d: "Our team checks the payment and activates Pro for 30 days. Follow the status on your billing page." },
               ].map((st, i) => (
                 <li key={st.t} className="rounded-[20px] bg-surface-2 p-6">
-                  <span className="grid size-8 place-items-center rounded-full bg-brand text-[13px] font-bold text-white">{i + 1}</span>
+                  <span className="grid size-8 place-items-center rounded-full bg-brand text-[13px] font-bold text-brand-fg">{i + 1}</span>
                   <p className="mt-4 text-[15px] font-semibold">{st.t}</p>
                   <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{st.d}</p>
                 </li>

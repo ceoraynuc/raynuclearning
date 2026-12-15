@@ -11,11 +11,13 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RaynucOrb, TypeOut } from "./type-out";
+import { raynucReaction, ReactionBadge, ReactionPicker, TypingDots } from "./reactions";
 
 /** Wall-clock time for chat ordering (event handlers only). */
 const timestamp = () => Date.now();
 
-type Msg = { role: "user" | "assistant"; content: string; error?: "limit" | "other"; fresh?: boolean };
+/** reaction: Raynuc's reaction on a student message, or the student's on a Raynuc reply. */
+type Msg = { role: "user" | "assistant"; content: string; error?: "limit" | "other"; fresh?: boolean; reaction?: string };
 type Chat = { id: string; title: string; updatedAt: number; messages: Msg[] };
 
 const STORE = "raynuc.chats";
@@ -96,13 +98,21 @@ function ChatInner() {
     }
     setInput("");
     setPending(true);
+    // Raynuc notices the message straight away, like a friend reading it.
+    const sentAt = active ? active.messages.length : 0;
+    const react = (emoji: string) => patchChat(id!, (c) => ({ ...c, messages: c.messages.map((m, j) => (j === sentAt && m.role === "user" ? { ...m, reaction: emoji } : m)) }));
+    const first = raynucReaction(message);
+    const noticed = window.setTimeout(() => react(first === "👍" ? "👀" : first), 450);
     try {
       const r = await api.ask({ message, history });
+      window.clearTimeout(noticed);
+      react(first);
       patchChat(id!, (c) => ({ ...c, updatedAt: timestamp(), messages: [...c.messages, { role: "assistant", content: r.reply, fresh: true }] }));
       qc.setQueryData<AiUsage>(["ai-usage"], (old) =>
         old ? { ...old, today: { ...old.today, limit: r.usage.limit, remaining: r.usage.remaining, used: r.usage.limit !== null && r.usage.remaining !== null ? r.usage.limit - r.usage.remaining : old.today.used } } : old,
       );
     } catch (e) {
+      window.clearTimeout(noticed);
       const err = e instanceof ApiError ? e : null;
       const msg: Msg =
         err?.code === "plan_limit_reached"
@@ -207,24 +217,31 @@ function ChatInner() {
                   {m.role === "assistant" && <RaynucOrb className="mt-0.5 size-7" />}
                   <div
                     className={cn(
-                      "max-w-[85%] text-[15px] leading-relaxed",
-                      m.role === "user" ? "rounded-[20px] rounded-br-md bg-brand px-4 py-2.5 text-white" : "pt-0.5",
+                      "relative max-w-[85%] text-[15px] leading-relaxed",
+                      m.role === "user" ? "rounded-[20px] rounded-br-md bg-brand px-4 py-2.5 text-brand-fg" : "pt-0.5",
                       m.error && "rounded-2xl bg-danger-bg px-4 py-3",
                     )}
                   >
+                    {m.role === "user" && <ReactionBadge emoji={m.reaction} side="left" label={`Raynuc reacted ${m.reaction ?? ""}`} />}
                     {m.role === "assistant" && !m.error ? (
                       <TypeOut text={m.content} animate={!!m.fresh} onDone={() => patchChat(active.id, (c) => ({ ...c, messages: c.messages.map((x, j) => (j === i ? { ...x, fresh: false } : x)) }))} />
                     ) : (
                       <span className="whitespace-pre-line">{m.content}</span>
                     )}
                     {m.error === "limit" && <Link href="/billing?upgrade=pro" className="mt-2 block text-[13px] font-semibold text-brand">See Pro</Link>}
+                    {m.role === "assistant" && !m.error && !m.fresh && (
+                      <ReactionPicker
+                        value={m.reaction}
+                        onChange={(emoji) => patchChat(active.id, (c) => ({ ...c, messages: c.messages.map((x, j) => (j === i ? { ...x, reaction: emoji } : x)) }))}
+                      />
+                    )}
                   </div>
                 </div>
               ))}
               {pending && (
-                <div className="flex items-center gap-3" aria-label="Raynuc is thinking">
+                <div className="flex items-end gap-3">
                   <RaynucOrb className="size-7" />
-                  <Loader2 className="size-4 animate-spin text-ai" />
+                  <TypingDots />
                 </div>
               )}
             </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MathText } from "@/components/ui/math-text";
+import { LiveLogo } from "@/components/site/live-logo";
 
 /** Reveals a finished reply word by word so long explanations read like a live stream. */
 export function TypeOut({ text, animate, onDone }: { text: string; animate: boolean; onDone?: () => void }) {
@@ -35,15 +36,7 @@ export function TypeOut({ text, animate, onDone }: { text: string; animate: bool
   );
 }
 
-/** Raynuc's avatar: the orbit glyph on the cobalt→violet blend. */
+/** Raynuc's avatar: the live scribble logo, so Raynuc feels alive while it talks. */
 export function RaynucOrb({ className }: { className?: string }) {
-  return (
-    <span className={`grid shrink-0 place-items-center rounded-full bg-raynuc text-white ${className ?? "size-8"}`} aria-hidden>
-      <svg viewBox="0 0 64 64" className="size-[62%]">
-        <path d="M45.02 21.07 A17 17 0 1 1 29.05 15.26" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="32" cy="32" r="7" fill="currentColor" />
-        <circle cx="37.8" cy="16" r="4.6" fill="currentColor" />
-      </svg>
-    </span>
-  );
+  return <LiveLogo className={className ?? "size-8"} label="Raynuc" />;
 }

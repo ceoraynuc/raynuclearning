@@ -42,7 +42,7 @@ export function HeroVisual({ question, event, questionCount }: { question: Quest
                   i === 2 ? "bg-brand-soft ring-brand" : "bg-surface ring-line",
                 )}
               >
-                <span className={cn("grid size-7 place-items-center rounded-full text-[13px] font-semibold", i === 2 ? "bg-brand text-white" : "bg-surface-2 text-muted")}>{o.key}</span>
+                <span className={cn("grid size-7 place-items-center rounded-full text-[13px] font-semibold", i === 2 ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted")}>{o.key}</span>
                 <MathText text={o.text} />
               </li>
             ))}
@@ -58,7 +58,7 @@ export function HeroVisual({ question, event, questionCount }: { question: Quest
             <span className="text-[13px] font-semibold">Raynuc</span>
             <span className="ml-auto rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-muted">Hint only</span>
           </div>
-          <p className="ml-auto mt-3 w-fit rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-[13.5px] text-white">Can I get a hint without the answer?</p>
+          <p className="ml-auto mt-3 w-fit rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-[13.5px] text-brand-fg">Can I get a hint without the answer?</p>
           <p className="mt-2 w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-3.5 py-2.5 text-[13.5px] leading-relaxed">
             {isTrig ? (
               <MathText text={"Notice that $35^\\circ + 55^\\circ = 90^\\circ$. Which identity turns $\\sin 55^\\circ$ into something about $35^\\circ$?"} />

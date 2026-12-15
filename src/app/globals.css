@@ -4,44 +4,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   Raynuc design tokens (v3, "bright and friendly")
-   Airy near-white page, white surfaces, one signature colour: Nucleus cobalt.
-   Sunflower is the reward colour (streaks, celebrations) and nothing else.
-   Raynuc (the AI) is the only thing that gets the cobalt→violet blend.
+   Raynuc design tokens (v4, "Sage Study")
+   Soft green-grey paper, white surfaces, one signature colour: deep sage.
+   Warm amber is the reward colour (streaks, celebrations) and nothing else.
+   Raynuc (the AI) is the only thing that gets the sage→mint blend.
    Green / red / amber are reserved for right, wrong and warnings.
    See DESIGN.md.
    ------------------------------------------------------------------ */
 :root {
-  --bg: #f6f7fb;
+  --bg: #f3f4ef;
   --surface: #ffffff;
-  --surface-2: #f0f2f8;
-  --surface-3: #e3e7f0;
-  --fg: #141a2e;
-  --fg-muted: #535b72;
-  --fg-subtle: #7e869a;
-  --border: #e2e6ef;
-  --border-strong: #c9cfdc;
-  --ink: #101318;           /* dark panels and secondary emphasis */
+  --surface-2: #eaece5;
+  --surface-3: #dee2d8;
+  --fg: #1d2621;
+  --fg-muted: #56635c;
+  --fg-subtle: #7a867f;
+  --border: #dee2d8;
+  --border-strong: #c6cdc0;
+  --ink: #1d2621;           /* dark panels and secondary emphasis */
   --ink-fg: #ffffff;
-  --brand: #2251ff;         /* Nucleus cobalt: primary actions, focus, progress */
-  --brand-hover: #1a43e6;
+  --brand: #2d6b5b;         /* Sage: primary actions, focus, progress */
+  --brand-hover: #275e50;
   --brand-fg: #ffffff;
-  --brand-soft: #e8edff;
-  --brand-press: #1534b8;   /* the "pressed" lip under primary buttons */
-  --reward: #ffb21f;        /* sunflower: streaks and celebrations only */
-  --reward-soft: #fff4d6;
-  --panel: #18236b;         /* deep cobalt feature panels (events, countdowns) */
-  --ai: #7b4dff;            /* Raynuc violet, only in the AI blend */
-  --ring: #2251ff;
-  --success: #0f8a4a;
-  --success-bg: #e7f6ee;
-  --danger: #d9363e;
-  --danger-bg: #fdecec;
-  --warn: #b86e00;
-  --warn-bg: #fff4dc;
-  --chart-1: #2251ff;
-  --chart-2: #9aa3b2;
-  --chart-grid: #eceef2;
+  --brand-soft: #e0ede7;
+  --brand-press: #1e4b3f;   /* the "pressed" lip under primary buttons */
+  --reward: #e9a93a;        /* sunflower: streaks and celebrations only */
+  --reward-soft: #fbf0d9;
+  --panel: #1f4a3f;         /* deep sage feature panels (events, countdowns) */
+  --ai: #3e9a80;            /* Raynuc mint, only in the AI blend */
+  --ring: #2d6b5b;
+  --success: #1f7a3e;
+  --success-bg: #e4f3e8;
+  --danger: #b23b34;
+  --danger-bg: #f9e9e7;
+  --warn: #9a6a10;
+  --warn-bg: #fbf1dc;
+  --chart-1: #2d6b5b;
+  --chart-2: #a3ada5;
+  --chart-grid: #e6e9e1;
   --shadow-sm: 0 1px 2px rgb(16 19 24 / 0.05);
   --shadow: 0 1px 2px rgb(16 19 24 / 0.04), 0 4px 12px -2px rgb(16 19 24 / 0.06);
   --shadow-lg: 0 2px 6px rgb(16 19 24 / 0.04), 0 24px 48px -16px rgb(16 19 24 / 0.18);
@@ -58,40 +58,40 @@
 }
 
 .dark {
-  --bg: #0b0e17;
-  --surface: #131826;
-  --surface-2: #1b2132;
-  --surface-3: #252c40;
-  --fg: #f2f4f7;
-  --fg-muted: #a0a7b4;
-  --fg-subtle: #6d7482;
-  --border: #232a3b;
-  --border-strong: #343d53;
-  --ink: #f2f4f7;
-  --ink-fg: #0a0c10;
-  --brand: #4d74ff;
-  --brand-hover: #6688ff;
-  --brand-fg: #ffffff;
-  --brand-soft: #16204a;
-  --brand-press: #2a45c9;
-  --reward: #ffc64d;
-  --reward-soft: #2d2410;
-  --panel: #151c3f;
-  --ai: #9a78ff;
-  --ring: #6688ff;
-  --success: #3ccf7f;
-  --success-bg: #0e2a1b;
-  --danger: #ff6369;
-  --danger-bg: #2f1214;
-  --warn: #ffb224;
-  --warn-bg: #2c2210;
-  --chart-1: #6688ff;
-  --chart-2: #5b6372;
-  --chart-grid: #1d2129;
+  --bg: #111614;
+  --surface: #19201d;
+  --surface-2: #202925;
+  --surface-3: #29332f;
+  --fg: #e7ece9;
+  --fg-muted: #96a39c;
+  --fg-subtle: #6b7871;
+  --border: #29332f;
+  --border-strong: #37433e;
+  --ink: #e7ece9;
+  --ink-fg: #0d110f;
+  --brand: #71c3ab;
+  --brand-hover: #86cfb9;
+  --brand-fg: #0d1f19;
+  --brand-soft: #1d342d;
+  --brand-press: #4f9c86;
+  --reward: #f0bd5c;
+  --reward-soft: #2c2414;
+  --panel: #16312a;
+  --ai: #a6e0ce;
+  --ring: #86cfb9;
+  --success: #4fcf7f;
+  --success-bg: #11281b;
+  --danger: #ff7068;
+  --danger-bg: #2f1513;
+  --warn: #f0b44a;
+  --warn-bg: #2b2312;
+  --chart-1: #71c3ab;
+  --chart-2: #5b6862;
+  --chart-grid: #202925;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px -12px rgb(0 0 0 / 0.7);
-  --sidebar: #0f1320;
+  --sidebar: #141a17;
   --pl-blue: #6f91ff; --pl-blue-soft: #18234a; --pl-blue-ink: #c7d4ff;
   --pl-green: #3fcf86; --pl-green-soft: #10291d; --pl-green-ink: #b5efd0;
   --pl-orange: #ffa14d; --pl-orange-soft: #2e1d0c; --pl-orange-ink: #ffd6ad;
@@ -201,7 +201,7 @@ body {
 
 /* The Raynuc blend — reserved for the AI. */
 .bg-raynuc {
-  background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
+  background-image: linear-gradient(135deg, #2d6b5b 0%, #3e9a80 100%);
 }
 .text-raynuc {
   background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
@@ -246,4 +246,11 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The live logo before its script loads: a plain sage badge, so nothing jumps. */
+raynuc-logo:not(:defined) {
+  display: inline-block;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #33735f, #28614f);
 }

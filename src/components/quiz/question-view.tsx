@@ -103,7 +103,7 @@ export function QuestionView({
                 className={cn(
                   "grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors",
                   "border-2 border-line-strong text-muted group-hover:text-fg",
-                  isSel && !reveal && "border-brand bg-brand text-white",
+                  isSel && !reveal && "border-brand bg-brand text-brand-fg",
                   isCorrect && "border-success bg-success text-white",
                   isWrongPick && "border-danger bg-danger text-white",
                 )}

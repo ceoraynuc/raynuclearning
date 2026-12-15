@@ -53,7 +53,7 @@ export default async function RaynucAiPage() {
             </div>
             <p className="mt-4 text-[15px]"><MathText text={"A car accelerates uniformly from rest to $20\\,\\text{m/s}$ in $5\\,\\text{s}$. How far does it travel?"} /></p>
             <p className="ml-auto mt-4 w-fit rounded-2xl rounded-br-md bg-white/12 px-3.5 py-2 text-[14px]">I got 100 m. What did I miss?</p>
-            <div className="mt-3 rounded-2xl rounded-bl-md bg-gradient-to-br from-[#2251ff]/30 to-[#7b4dff]/30 p-4 text-[14px] leading-relaxed ring-1 ring-white/10">
+            <div className="mt-3 rounded-2xl rounded-bl-md bg-gradient-to-br from-[#3e9a80]/35 to-[#a6e0ce]/20 p-4 text-[14px] leading-relaxed ring-1 ring-white/10">
               <ol className="list-decimal space-y-1.5 pl-4 text-white/90">
                 <li><MathText text={"The car starts at rest, so its speed rises from $0$ to $20\\,\\text{m/s}$."} /></li>
                 <li><MathText text={"Distance is average speed times time: $\\frac{0+20}{2} \\times 5 = 50\\,\\text{m}$."} /></li>
