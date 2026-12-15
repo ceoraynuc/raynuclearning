@@ -119,6 +119,15 @@ export function PracticeSession({ id }: { id: number }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input, textarea, [role=dialog], aside")) return;
+      // 1–4 or A–D picks an option (then Enter checks it).
+      if (!state && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const n = "1234".indexOf(e.key);
+        const letter = n >= 0 ? "ABCD"[n] : /^[a-dA-D]$/.test(e.key) ? e.key.toUpperCase() : null;
+        if (letter) {
+          choose(letter);
+          return;
+        }
+      }
       if (e.key === "Enter" && !state && pending) {
         e.preventDefault();
         void select(pending);
@@ -129,7 +138,7 @@ export function PracticeSession({ id }: { id: number }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, state, pending, select]);
+  }, [go, state, pending, select, choose]);
 
   if (q.isLoading || index === null) {
     if (q.isError) return <AppPage><ErrorState error={q.error} onRetry={() => q.refetch()} /></AppPage>;

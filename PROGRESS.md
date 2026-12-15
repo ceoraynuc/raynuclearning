@@ -1,21 +1,63 @@
 # PROGRESS — Raynuc Learning frontend
 
-_Last updated: 14 Dec 2026. Branch `claude/platform` → PR #1 into `main`._
-Backend: [`ceoraynuc/backendatraynuc`](https://github.com/ceoraynuc/backendatraynuc) (Laravel API, see its `PROGRESS.md`).
+_Last updated: 15 Dec 2026. Branch `claude/platform` → PR #1 into `main` (not merged; Vercel deploys `main`)._
+Backend: [`ceoraynuc/backendatraynuc`](https://github.com/ceoraynuc/backendatraynuc) (Laravel API, see its `PROGRESS.md`). Snapshots of earlier versions: branches `claude/platform-v2-snapshot`, `claude/platform-v3-snapshot`.
 
 Legend: ✅ done and exercised in a browser · 🚧 works but partly done / needs owner input · ⬜ not started
 
-**Checks:** `npm run lint` ✅ · `npx tsc --noEmit` ✅ · `npm run build` ✅ (44 routes, built in demo mode as Vercel does) · Playwright run of the main flow in demo mode with 0 console errors ✅ (an earlier run of the v1 screens against the real Laravel API also passed).
-**Media:** [`media/screenshots/`](media/screenshots/) (desktop 1440×900, mobile 390×844) and [`media/raynuc-main-flow.mp4`](media/raynuc-main-flow.mp4) (60 s). Not served by the site.
+**Checks (15 Dec):** `npm run lint` ✅ · `npx tsc --noEmit` ✅ · `NEXT_PUBLIC_API_MODE=demo npm run build` ✅ · Playwright run of the **full main flow in demo mode at 1440×900 and 390×844 with 0 console errors** ✅: home → demo login → onboarding → Today → add 3 time blocks (4–5 PM Physics practice with notes, 5–5:15 break, 5:15–6 Chemistry revision) → edit one and repeat it on weekdays → mark one done → week view → add 2 habits and check one in (streak shows) → start practice from the study block → wrong answer → Explain with Raynuc → timed sprint → grand test → results → progress → billing upgrade with receipt → "Approve as admin (demo)". Backend: `php artisan test` 61 tests ✅, CI green on `main` (48fe0c6).
+**Media:** [`media/screenshots/desktop`](media/screenshots/desktop) and [`media/screenshots/mobile`](media/screenshots/mobile) (26 screens each, incl. planner day/week, block editor, habits) and [`media/video/raynuc-main-flow.mp4`](media/video/raynuc-main-flow.mp4) (55 s, real capture of the flow above). Not served by the site.
 
-## What changed in the redesign (v2)
+## What changed in v3 (design reset, 14–15 Dec)
 
-The owner called v1 "third class". v2 is a rebuild of the visual layer and app structure:
+The owner reviewed v2 and said the UI, theme and flow were bad. v3 resets all three; the audit and the reasons are in [`DESIGN.md`](DESIGN.md).
 
-- **Brand:** new Raynuc mark (a nucleus in an open orbit, electron in the gap; `src/components/site/logo.tsx`, `src/app/icon.svg`, `src/app/apple-icon.png`, `public/raynuc-mark.png`), Nucleus cobalt `#2251ff` as the one brand colour, a cobalt→violet blend reserved for Raynuc AI, Bricolage Grotesque for display, Geist for UI. Rules in [`DESIGN.md`](DESIGN.md).
-- **App shell** (`src/components/app/app-shell.tsx`): logged-in pages live in a sidebar app (Home, Practice, Grand tests, Events, Raynuc / Study: Topic mastery, Formula sheets, Library, Study plan, Progress, Test history, Bookmarks, Merit calculator), today's usage meters (practice questions, adaptive tests, Raynuc questions), Go Pro, account menu with appearance toggle. Collapsible on desktop; bottom tab bar on phones.
-- **Route groups:** `(site)` marketing with top nav, `(app)` the shell, `(focus)` exam and sprint runners with no chrome, `(auth)` split-screen sign in/up.
-- **Features added** (ideas from the owner's AceMax recording; Raynuc's own design, no copied text or assets): timed sprints with a real easy/medium/hard mix, grand tests as paper cards with section bars, past-event replay, topic mastery, formula sheets, a 7-day study plan, a progress page, test history, a merit calculator inside the app, a full-page Raynuc chat with saved conversations, dashboard live-event countdown + streak week.
+- **Flow:** 13 sidebar items → **six places**: Today, Practice, Tests, Plan, Raynuc, You (sub-pages as section tabs). First-run **onboarding** at `/welcome` (target tests → test date → optional first plan → optional habits), saved to the profile (`test_date`, `onboarded_at`). **Today** has one primary action (the next study block in your plan, or your weakest topic) and reaches the first question in two taps.
+- **Theme:** bright airy page, navy ink, cobalt actions with a pressable lip, sunflower only for streaks/rewards, Figtree type (replacing tight Bricolage), light demo strip instead of a black bar, usage meters moved from the sidebar into the account menu.
+- **Exercise screen:** Khan-style one question at a time, progress strip, bottom Check/Next bar that turns green or red, friendly feedback, hints, "How to solve it", Explain with Raynuc on wrong answers, keys 1–4 / A–D + Enter.
+- **Landing:** real screenshots of Today, the planner and the exercise screen captured from demo mode, live counts from the API.
+- **New: day planner + habits** (frontend, demo mode and Laravel backend, contract in [`docs/planner-api.md`](docs/planner-api.md)).
+
+## Day planner + habits
+
+| Feature | Status | Notes |
+|---|---|---|
+| Day view | ✅ | Hour timeline, red now line, current block ringed "Now", overlap warning, click an empty hour to add, planned vs done hours (breaks not counted). |
+| Add / edit blocks | ✅ | Start → end, title, type (study, practice, test, revision, break, class, prayer, other), subject + topic from the real catalogue, notes, colour, repeat (once, daily, weekdays, chosen days, until), reminder. |
+| Move / resize / duplicate / delete | ✅ | Drag and resize on desktop; earlier/later/shorter/longer/next-day buttons on phones; delete one day or every day of a repeating block. |
+| Copy yesterday | ✅ | Copies the one-off blocks of the previous day. |
+| Done / skipped | ✅ | Per day, per occurrence. |
+| Start practice from a block | ✅ | Study/practice/revision blocks with a subject or topic start a 10-question set in one tap. |
+| Week view | ✅ | 7-day grid with planned vs done per day. |
+| Reminders | 🚧 | In-app toast, or a browser notification when permission is given, while Raynuc is open in a tab. No push service, so nothing fires when every tab is closed. |
+| Habits | ✅ | Daily / chosen days / X times a week, target count + unit, time of day; one-tap check-in from Today and the planner; current and best streak, 15-week heatmap, gentle messages; edit, pause, archive, delete. |
+| Demo mode | ✅ | `src/lib/api/demo/planner.ts`, same rules as Laravel. The Pro demo account comes with a sample week and habit history; the Free account starts empty. |
+| Backend | ✅ | Migrations, models, ownership scoping (404 for other students' rows), REST under `/api/v1/planner/*` and `/api/v1/habits/*`, 23 feature tests, OpenAPI. |
+
+## Pages (v3)
+
+| Page | Route | Status | Notes |
+|---|---|---|---|
+| Landing | `/` | ✅ | Hero with a real bank question, real app screenshots, live counts. |
+| Auth + demo logins | `/login`, `/signup`, … | ✅ / 🚧 | Reset link not clicked end to end with real email. |
+| Onboarding | `/welcome` | ✅ | Skippable. |
+| Today | `/dashboard` | ✅ | Next action, today's plan, habits, test countdown, streak, live event. |
+| Plan: day, week, habits, suggested | `/plan`, `/plan/week`, `/plan/habits`, `/study-plan` | ✅ | |
+| Practice: by topic, sprint, adaptive, formula sheets, library | `/practice`, `/sprint`, `/adaptive`, `/formula-sheets`, `/library` | ✅ | |
+| Exercise | `/practice/session/[id]` | ✅ | |
+| Sprint and grand test runners, results | `/sprint/[id]`, `/exam/[id]`, `/results/[id]` | ✅ | Restyled with the new tokens; layouts kept (they tested well). |
+| Tests: grand tests, events, merit calculator | `/mocks`, `/events`, `/merit-calculator` | ✅ | |
+| Raynuc chat + side panel | `/raynuc` | ✅ / 🚧 | Saved chats are per device. Demo replies come from stored explanations (not an AI) and say so. |
+| You: overview, progress, topic mastery, history, bookmarks, billing, profile | `/you`, … | ✅ | |
+| Marketing pages (pricing, Raynuc AI, about, team, FAQs, contact, privacy, terms, entry tests) | | ✅ | Restyled through the shared tokens; layouts unchanged. |
+
+## Known gaps / next
+
+1. **Backend not deployed** — the Vercel preview runs in demo mode until `NEXT_PUBLIC_API_URL` is set. After deploying: allow the preview origin in CORS, keep `SANCTUM_STATEFUL_DOMAINS` empty (Bearer tokens), and merge backend branch `claude/frontend-token-auth` (`replay_mock` for past events).
+2. Planner reminders only fire while a tab is open (needs a service worker + push to go further).
+3. Raynuc chats and the suggested study plan are stored per device.
+4. Marketing sub-pages and the sprint/exam runners got the new tokens but not a new layout.
+5. Not run against the live Laravel API since v3 (demo engine mirrors the same contract, and backend tests cover the planner endpoints).
 
 ## Demo mode (try every feature without a backend)
 
@@ -29,37 +71,11 @@ When `NEXT_PUBLIC_API_URL` is **not** set (or `NEXT_PUBLIC_API_MODE=demo`), the 
 - A dark "Demo mode" bar sits on top of every page with a **Reset** link that wipes the browser's demo data. Nothing is sent to a server.
 - Switching to real data: set `NEXT_PUBLIC_API_URL` in Vercel (and redeploy). `NEXT_PUBLIC_API_MODE=live` forces the real API even without a URL.
 
-## Pages
+## Loop log (plan → execute → test → re-plan)
 
-| Page | Route | Status | Notes |
-|---|---|---|---|
-| Home | `/` | ✅ | Live counts, a real bank question in the hero with a Raynuc hint bubble, bento of features, adaptive steps, Raynuc panel, plans, FAQ. |
-| Entry tests / detail | `/tests`, `/tests/[slug]` | ✅ | Pattern bars, marking, confidence + sources, papers, formulas. |
-| Pricing, Raynuc AI, Merit calculator (public), About, Team, FAQs, Contact, Privacy, Terms | | ✅ | Team lists only Rayyan + contributors welcome. Privacy/Terms are a first draft. |
-| Auth: sign up, log in, verify email, forgot/reset | `(auth)` | ✅ / 🚧 | Reset link not clicked end to end with real email. |
-| Home (app) | `/dashboard` | ✅ | Greeting, live/next event countdown, start-here/continue tile, streak week, stats, charts, weak topics, study next. |
-| Practice | `/practice` | ✅ | By university / by subject, topic chips, session setup, quick links to sprint/adaptive/grand tests. |
-| Practice session | `/practice/session/[id]` | ✅ | Instant feedback, explanation, bookmark, report error, Raynuc side panel. |
-| Timed sprint | `/sprint`, `/sprint/[id]` | ✅ | Presets 10/20/30 Q, real difficulty mix, no feedback until submit, answers survive reload. |
-| Adaptive test | `/adaptive` | ✅ | |
-| Grand tests | `/mocks`, `/mocks/[slug]` | ✅ | Segmented by test, paper cards with section bars, Pro locks. |
-| Exam runner + results | `/exam/[id]`, `/results/[id]` | ✅ | Server-synced timer, sections, palette, flags, autosave; results with percentile, section bars, review, Explain with Raynuc. |
-| Events | `/events`, `/events/[slug]` | ✅ | Live / upcoming / past, register, start, live leaderboard, past-paper replay (`replay_mock`, added to the backend on branch `claude/frontend-token-auth`). |
-| Topic mastery | `/topics` | ✅ | Subject rail, mastery per topic, Practise / Sprint per topic. |
-| Formula sheets | `/formula-sheets` | ✅ | Numbered chapter rows, formula meter, rendered math, Pro lock. |
-| Study plan | `/study-plan` | ✅ | 7 days built in the browser from study-next + topic stats. Not saved server-side. |
-| Progress | `/progress` | ✅ | Score history, daily accuracy, volume, time per question, subject accuracy, mastery bands. |
-| Test history | `/history` | ✅ | Filter by type, pagination, resume or review. |
-| Raynuc chat | `/raynuc` | ✅ / 🚧 | Suggestions by subject, usage, saved chats **on this device only** (localStorage). |
-| Library, flashcards, bookmarks, billing, profile | | ✅ | Billing upgrade with receipt upload and status. |
-
-## Known gaps / next
-
-1. **Backend env (important for real mode):** `SANCTUM_STATEFUL_DOMAINS` must be empty or every POST from the site fails with 419. Fixed in `.env.example` on backend branch `claude/frontend-token-auth` (with `replay_mock` and a test); merge it and set the same on the server.
-2. **Backend not deployed** — until it is, the Vercel preview runs in demo mode. After deploying: set `NEXT_PUBLIC_API_URL`, add the preview origin to the backend's CORS settings.
-3. Raynuc replies are revealed word by word on the client; true token streaming needs an SSE endpoint in the backend. Raynuc chats and the study plan are stored per device; server storage would need new endpoints.
-4. Reference sites couldn't be fetched by the agent; the owner's screen recording of AceMax was used for feature ideas only.
-5. Not exercised against the real API since the redesign: the new pages use the same endpoints as before, but a run against Laravel after deployment is still worth doing.
+1. **14 Dec, 21:00 UTC:** audit of v2 (screens at both sizes, findings in DESIGN.md). Planner/habits API contract written; Laravel backend built and pushed (61 tests, CI green).
+2. **15 Dec, 01:37 / 08:48 UTC (check-up runs):** planner + habits UI and demo engine, six-place navigation, onboarding, Today, bright tokens, Khan-style exercise screen, landing with real screens.
+3. **15 Dec, 09:10 UTC:** reviewed every page at both sizes. Fixed: tight display type (→ Figtree), heavy black demo bar, usage meters crowding the sidebar, onboarding test date only on the device (→ profile API), empty planner on the Pro demo (→ sample week + habit history), no keyboard answer keys. Full Playwright flow at both sizes: first runs failed only on script selectors (radio options, two-step sprint start); final runs pass with 0 console errors. Lint, types and the demo build pass.
 
 ## Local development
 

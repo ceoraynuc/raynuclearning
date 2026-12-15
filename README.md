@@ -5,7 +5,7 @@ AI-powered preparation for Pakistani university entry tests (NUST NET, FAST, NED
 This repo is the student-facing Next.js site. The API and admin panel live in [`ceoraynuc/backendatraynuc`](https://github.com/ceoraynuc/backendatraynuc).
 
 - **Status:** [`PROGRESS.md`](PROGRESS.md) — what works, what's left
-- **Screens:** [`media/screenshots/`](media/screenshots/) (desktop + mobile) and [`media/raynuc-main-flow.mp4`](media/raynuc-main-flow.mp4)
+- **Screens:** [`media/screenshots/`](media/screenshots/) (desktop + mobile) and [`media/video/raynuc-main-flow.mp4`](media/video/raynuc-main-flow.mp4)
 
 ## Stack
 
