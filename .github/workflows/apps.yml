@@ -3,8 +3,8 @@
 #   Windows  -> Raynuc-Learning-Setup.exe and Raynuc-Learning-Portable.exe
 #   iOS/iPad -> a simulator build that proves the Xcode project compiles
 # It runs on pull requests too. Each run keeps the files under the run's "Artifacts".
-# Pushing a tag like v1.1.0 also publishes them on a GitHub Release, which the
-# website's "Get the app" links download from.
+# Publishing a release like v1.1.0 (or pushing that tag) also attaches them to the
+# GitHub Release, which the website's "Get the app" links download from.
 name: Apps
 
 on:
@@ -86,7 +86,15 @@ jobs:
         with: { path: out, merge-multiple: true }
       - env:
           GH_TOKEN: ${{ github.token }}
+        # Works both for a tag pushed with git and for a release published on
+        # GitHub's website (which creates the tag): if the release already
+        # exists, the files are added to it instead.
         run: |
-          gh release create "$GITHUB_REF_NAME" out/*.apk out/*.exe \
-            --repo "$GITHUB_REPOSITORY" --title "Raynuc Learning apps $GITHUB_REF_NAME" \
-            --notes "Android app (APK) and Windows installer and portable app."
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" out/*.apk out/*.exe \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" out/*.apk out/*.exe \
+              --repo "$GITHUB_REPOSITORY" --title "Raynuc Learning apps $GITHUB_REF_NAME" \
+              --notes "Android app (APK) and Windows installer and portable app."
+          fi
