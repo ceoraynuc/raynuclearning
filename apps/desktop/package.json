@@ -1,0 +1,39 @@
+{
+  "name": "raynuc-learning-desktop",
+  "productName": "Raynuc Learning",
+  "version": "1.1.0",
+  "description": "Raynuc Learning for Windows",
+  "author": "Raynuc Learning",
+  "main": "app/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage"
+  },
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.raynuc.learning",
+    "productName": "Raynuc Learning",
+    "files": ["app/**/*"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "artifactName": "Raynuc-Learning-${os}-${version}-${arch}.${ext}",
+    "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Raynuc Learning",
+      "artifactName": "Raynuc-Learning-Setup-${version}.${ext}"
+    },
+    "portable": { "artifactName": "Raynuc-Learning-Portable-${version}.${ext}" },
+    "mac": { "icon": "build/icon.png", "category": "public.app-category.education" },
+    "linux": { "icon": "build/icon.png", "category": "Education" }
+  }
+}

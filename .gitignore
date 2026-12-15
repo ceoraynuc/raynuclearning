@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# native app shells (apps/)
+/apps/*/node_modules
+/apps/desktop/dist
