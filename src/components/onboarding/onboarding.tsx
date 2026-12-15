@@ -71,7 +71,7 @@ export function Onboarding() {
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pb-10 pt-5 sm:pt-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pb-28 pt-5 sm:pt-8">
       <div className="mb-8 flex items-center justify-between">
         <Logo href="/dashboard" short />
         <button type="button" className="text-[14px] font-semibold text-muted hover:text-fg" onClick={() => finish(false, false)} disabled={saving}>Skip setup</button>
@@ -90,7 +90,7 @@ export function Onboarding() {
           <section aria-labelledby="ob-0">
             <h1 id="ob-0" className="display text-[30px] font-bold sm:text-[36px]">Hi {user.name.split(" ")[0]}! Which tests are you preparing for?</h1>
             <p className="mt-3 text-[15px] text-muted">Pick one or more. We&apos;ll use their patterns for your practice and grand tests.</p>
-            <div className="mt-6 grid gap-2.5 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {tests.isPending && Array.from({ length: 6 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-2xl bg-surface-2" />)}
               {tests.data?.map((t) => {
                 const on = picked.includes(t.short_name);
@@ -101,7 +101,7 @@ export function Onboarding() {
                     aria-pressed={on}
                     onClick={() => setPicked((p) => (on ? p.filter((x) => x !== t.short_name) : [...p, t.short_name]))}
                     className={cn(
-                      "flex items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition",
+                      "flex min-w-0 items-center gap-3 rounded-2xl border-2 p-3.5 text-left transition",
                       on ? "border-brand bg-brand-soft" : "border-line bg-surface hover:border-line-strong",
                     )}
                   >
@@ -201,7 +201,7 @@ export function Onboarding() {
         )}
       </div>
 
-      <div className="sticky bottom-0 mt-10 flex items-center gap-3 bg-bg/90 py-3 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-bg/95 backdrop-blur"><div className="mx-auto flex w-full max-w-xl items-center gap-3 px-4 py-3">
         {step > 0 && <Button variant="ghost" size="lg" onClick={() => setStep((s) => s - 1)} disabled={saving}><ArrowLeft /> Back</Button>}
         <div className="ml-auto flex gap-2">
           {step === 2 && <Button variant="secondary" size="lg" onClick={next}>Not now</Button>}
@@ -210,7 +210,7 @@ export function Onboarding() {
           {step === 2 && <Button size="lg" onClick={() => { setPlanChosen(true); next(); }} disabled={!rows.some((r) => r.on)}>Add to today <ArrowRight /></Button>}
           {step === 3 && <Button size="lg" onClick={() => finish(planChosen, true)} disabled={habits.length === 0} loading={saving}>Finish <ArrowRight /></Button>}
         </div>
-      </div>
+      </div></div>
     </div>
   );
 }

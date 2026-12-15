@@ -12,6 +12,7 @@ import { PlanCards } from "@/components/pricing/plan-cards";
 import { nf } from "@/lib/utils";
 import { HeroVisual } from "./_home/hero-visual";
 import { Bento } from "./_home/bento";
+import { Screens } from "./_home/screens";
 
 export const metadata: Metadata = {
   title: { absolute: "Raynuc Learning — AI-powered entry test preparation" },
@@ -136,6 +137,17 @@ export default async function Home() {
         </Container>
       </section>
 
+      {/* Real screens */}
+      <section className="border-t border-line bg-surface py-24 sm:py-32" aria-labelledby="screens-title">
+        <Container>
+          <div className="mb-14 max-w-2xl">
+            <h2 id="screens-title" className="display text-[34px] font-bold sm:text-[44px]">See what a study day looks like</h2>
+            <p className="mt-3 text-[17px] text-muted">Plan it, practise it, and watch the streak grow. These are real screens, not mock-ups.</p>
+          </div>
+          <Screens />
+        </Container>
+      </section>
+
       {/* How adaptive works */}
       <section className="border-y border-line bg-surface py-24 sm:py-28">
         <Container>
@@ -156,7 +168,7 @@ export default async function Home() {
       {/* Raynuc */}
       <section className="py-24 sm:py-32">
         <Container>
-          <div className="relative overflow-hidden rounded-[36px] bg-[#0b0e14] px-6 py-14 text-white sm:px-14 sm:py-20">
+          <div className="relative overflow-hidden rounded-[36px] bg-panel px-6 py-14 text-white sm:px-14 sm:py-20">
             <div className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(123_77_255/0.35),transparent_65%)]" aria-hidden />
             <div className="pointer-events-none absolute -bottom-48 left-10 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(34_81_255/0.3),transparent_65%)]" aria-hidden />
             <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">

@@ -13,12 +13,12 @@ export function DialogContent({ className, children, title, description, ...p }:
       <D.Overlay className="fixed inset-0 z-[60] bg-black/40 backdrop-blur-[2px]" />
       <D.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-[61] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-surface p-6 shadow-lift ring-1 ring-line focus:outline-none",
+          "fixed left-1/2 top-1/2 z-[61] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-[28px] bg-surface p-6 shadow-lift sm:p-7 ring-1 ring-line focus:outline-none",
           className,
         )}
         {...p}
       >
-        <D.Title className="text-lg font-semibold tracking-tight">{title}</D.Title>
+        <D.Title className="pr-8 text-[20px] font-bold tracking-tight">{title}</D.Title>
         {description ? <D.Description className="mt-1 text-sm text-muted">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
         <div className="mt-5">{children}</div>
         <D.Close className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close">

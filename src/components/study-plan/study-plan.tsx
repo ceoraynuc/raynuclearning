@@ -81,7 +81,7 @@ export function StudyPlan() {
       <ol className="space-y-3">
         {plan.map(({ date, tasks }, i) => (
           <li key={i}>
-            <Card className={cn("grid gap-4 p-4 sm:grid-cols-[120px_1fr] sm:p-5", i === 0 && "ring-2 ring-brand/40")}>
+            <Card className={cn("grid grid-cols-1 gap-4 p-4 sm:grid-cols-[120px_1fr] sm:p-5 [&>*]:min-w-0", i === 0 && "ring-2 ring-brand/40")}>
               <div>
                 <p className="text-[15px] font-semibold">{i === 0 ? "Today" : i === 1 ? "Tomorrow" : date.toLocaleDateString("en-GB", { weekday: "long" })}</p>
                 <p className="text-[13px] text-muted">{date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>

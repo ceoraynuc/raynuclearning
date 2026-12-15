@@ -194,7 +194,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const tabs = primaryNav;
 
   return (
-    <div className="min-h-dvh lg:flex">
+    <div className="min-h-dvh lg:flex" style={{ ["--sidebar-w" as string]: collapsed ? "68px" : "252px" }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
 
       {/* Desktop sidebar */}

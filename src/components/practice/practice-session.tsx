@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, Sparkles, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lightbulb, Sparkles, X, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +19,9 @@ import { ErrorState } from "@/components/ui/states";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppPage } from "@/components/app/app-shell";
 import { cn } from "@/lib/utils";
+
+const RIGHT = ["Nice work!", "That's right!", "Spot on.", "Correct. Keep it going!", "You got it."];
+const WRONG = ["Not quite.", "Close, but not this one.", "Not this time."];
 
 type Feedback = { is_correct: boolean; correct_option: string; explanation: string | null };
 
@@ -38,6 +41,8 @@ export function PracticeSession({ id }: { id: number }) {
   const [finishing, setFinishing] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [explainNonce, setExplainNonce] = useState(0);
+  const [hintNonce, setHintNonce] = useState(0);
+  const [pending, setPending] = useState<string | null>(null);
   const shownAt = useRef<number>(0);
 
   const attempt = q.data as Attempt | undefined;
@@ -67,6 +72,10 @@ export function PracticeSession({ id }: { id: number }) {
   const answeredCount = Object.keys(answers).length;
   const correctCount = Object.values(answers).filter((a) => a.feedback?.is_correct).length;
 
+  const choose = useCallback((key: string) => {
+    if (!state && !saving) setPending(key);
+  }, [state, saving]);
+
   const select = useCallback(
     async (key: string) => {
       if (!item || state || saving) return;
@@ -79,6 +88,7 @@ export function PracticeSession({ id }: { id: number }) {
           time_spent_seconds: Math.round((Date.now() - shownAt.current) / 1000),
         });
         setAnswers((a) => ({ ...a, [item.question.id]: { selected: key, feedback: r.feedback } }));
+        setPending(null);
       } catch (e) {
         if (e instanceof ApiError && e.code === "plan_limit_reached") setLimitError(e);
         else toast.error(e instanceof ApiError ? e.message : "Couldn't save your answer");
@@ -101,17 +111,25 @@ export function PracticeSession({ id }: { id: number }) {
     }
   }, [id, qc, router]);
 
-  const go = useCallback((d: number) => setIndex((i) => (i === null ? i : Math.min(items.length - 1, Math.max(0, i + d)))), [items.length]);
+  const go = useCallback((d: number) => {
+    setPending(null);
+    setIndex((i) => (i === null ? i : Math.min(items.length - 1, Math.max(0, i + d))));
+  }, [items.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest("input, textarea, [role=dialog], aside")) return;
+      if (e.key === "Enter" && !state && pending) {
+        e.preventDefault();
+        void select(pending);
+        return;
+      }
       if (e.key === "ArrowRight" || (e.key === "Enter" && state)) go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, state]);
+  }, [go, state, pending, select]);
 
   if (q.isLoading || index === null) {
     if (q.isError) return <AppPage><ErrorState error={q.error} onRetry={() => q.refetch()} /></AppPage>;
@@ -140,66 +158,76 @@ export function PracticeSession({ id }: { id: number }) {
     wrong: !!fb && !fb.is_correct,
   };
 
+  // run of right answers ending at the latest answered question
+  let run = 0;
+  for (let i = items.length - 1; i >= 0; i--) {
+    const a = answers[items[i].question.id];
+    if (!a) continue;
+    if (a.feedback?.is_correct) run++;
+    else break;
+  }
+  const praise = fb ? (fb.is_correct ? RIGHT[index % RIGHT.length] : WRONG[index % WRONG.length]) : "";
+
   return (
     <div className={cn("transition-[padding] duration-300", panelOpen && "sm:pr-[400px]")}>
-      <AppPage className="max-w-[780px] pb-32">
-        <div className="flex items-center justify-between gap-3">
-          <Link href={attempt.mode === "adaptive" ? "/adaptive" : "/practice"} className="flex items-center gap-1 text-sm font-medium text-muted hover:text-fg">
-            <ChevronLeft className="size-4" /> {attempt.mode === "adaptive" ? "Adaptive test" : "Practice"}
+      <AppPage className="max-w-[760px] pb-40 pt-4 sm:pt-6">
+        {/* top bar: close, progress, count */}
+        <div className="flex items-center gap-3 sm:gap-4">
+          <Link href={attempt.mode === "adaptive" ? "/adaptive" : "/practice"} aria-label="Leave session" className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-surface-2 hover:text-fg">
+            <X className="size-5" />
           </Link>
-          <div className="flex items-center gap-3">
-            <p className="hidden text-[13px] tabular-nums text-muted sm:block">
-              <span className="font-semibold text-fg">{answeredCount}</span> of {items.length} answered
-              <span className="ml-3 text-success">{correctCount} right</span>
-            </p>
-            <Button variant="secondary" size="sm" onClick={finish} loading={finishing}>
-              {answeredCount === items.length ? "See results" : "End session"}
-            </Button>
-          </div>
+          <nav aria-label="Questions" className="flex flex-1 gap-1">
+            {items.map((it, i) => {
+              const a = answers[it.question.id];
+              return (
+                <button
+                  key={it.question.id}
+                  onClick={() => { setPending(null); setIndex(i); }}
+                  aria-label={`Question ${i + 1}${a ? (a.feedback?.is_correct ? ", right" : ", wrong") : ""}`}
+                  aria-current={i === index ? "step" : undefined}
+                  className="group flex h-7 flex-1 items-center"
+                >
+                  <span
+                    className={cn(
+                      "h-3 w-full rounded-full transition-all",
+                      !a && "bg-surface-3",
+                      a?.feedback?.is_correct && "bg-success",
+                      a && a.feedback && !a.feedback.is_correct && "bg-danger",
+                      i === index && !a && "bg-brand/40 ring-2 ring-brand",
+                      i === index && a && "ring-2 ring-fg/30",
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </nav>
+          <p className="shrink-0 text-[14px] font-bold tabular-nums text-muted">{index + 1}/{items.length}</p>
         </div>
-
-        {/* One segment per question, coloured by result */}
-        <nav aria-label="Questions" className="mt-5 flex gap-1">
-          {items.map((it, i) => {
-            const a = answers[it.question.id];
-            return (
-              <button
-                key={it.question.id}
-                onClick={() => setIndex(i)}
-                aria-label={`Question ${i + 1}${a ? (a.feedback?.is_correct ? ", right" : ", wrong") : ""}`}
-                aria-current={i === index ? "step" : undefined}
-                className="group flex h-6 flex-1 items-center"
-              >
-                <span
-                  className={cn(
-                    "h-1.5 w-full rounded-full transition-all group-hover:h-2",
-                    !a && "bg-surface-3",
-                    a?.feedback?.is_correct && "bg-success",
-                    a && a.feedback && !a.feedback.is_correct && "bg-danger",
-                    i === index && "h-2 ring-2 ring-brand/30",
-                    i === index && !a && "bg-brand",
-                  )}
-                />
-              </button>
-            );
-          })}
-        </nav>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <p className="font-semibold text-muted">
+            {attempt.mode === "adaptive" ? "Adaptive test" : item.question.topic?.name ?? "Practice"}
+            {run >= 2 && <span className="ml-2 rounded-full bg-reward-soft px-2.5 py-0.5 font-bold text-fg">{run} right in a row</span>}
+          </p>
+          <Button variant="ghost" size="sm" onClick={finish} loading={finishing}>
+            {answeredCount === items.length ? "See results" : `End session (${correctCount}/${answeredCount} right)`}
+          </Button>
+        </div>
 
         <AnimatePresence mode="wait">
           <motion.div
             key={item.question.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
+            initial={{ opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
             transition={{ duration: 0.18 }}
-            className="mt-8"
+            className="mt-6"
           >
             <QuestionView
               question={item.question}
               number={index + 1}
               total={items.length}
-              selected={state?.selected ?? null}
-              onSelect={select}
+              selected={state?.selected ?? pending}
+              onSelect={choose}
               disabled={!!state || saving}
               reveal={fb ? { correct: fb.correct_option, selected: state!.selected } : null}
               size="lg"
@@ -213,59 +241,58 @@ export function PracticeSession({ id }: { id: number }) {
 
             {limitError ? <div className="mt-6"><LimitNotice error={limitError} /></div> : null}
 
-            {fb && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 overflow-hidden rounded-[20px] bg-surface shadow-sm ring-1 ring-line"
-                role="status"
-              >
-                <div className={cn("flex flex-wrap items-center gap-3 px-5 py-4", fb.is_correct ? "bg-success-bg" : "bg-danger-bg")}>
-                  {fb.is_correct ? <CheckCircle2 className="size-5 text-success" /> : <XCircle className="size-5 text-danger" />}
-                  <p className={cn("text-[15px] font-semibold", fb.is_correct ? "text-success" : "text-danger")}>
-                    {fb.is_correct ? "Right answer" : `Not this one. The answer is ${fb.correct_option}.`}
-                  </p>
-                  {!fb.is_correct && (
-                    <Button
-                      size="sm"
-                      variant="raynuc"
-                      className="ml-auto"
-                      onClick={() => {
-                        setPanelOpen(true);
-                        setExplainNonce((n) => n + 1);
-                      }}
-                    >
-                      <Sparkles /> Explain with Raynuc
-                    </Button>
-                  )}
-                </div>
-                {fb.explanation && (
-                  <div className="px-5 py-4">
-                    <p className="mb-1.5 text-[13px] font-semibold text-muted">Explanation</p>
-                    <MathText as="div" text={fb.explanation} className="text-[15px] leading-relaxed" />
-                  </div>
-                )}
+            {fb?.explanation && (
+              <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-[24px] bg-surface p-5 ring-1 ring-line sm:p-6">
+                <p className="mb-2 text-[14px] font-bold text-muted">How to solve it</p>
+                <MathText as="div" text={fb.explanation} className="text-[15.5px] leading-relaxed" />
               </motion.div>
             )}
           </motion.div>
         </AnimatePresence>
-
-        <div className="mt-8 flex items-center justify-between gap-3">
-          <Button variant="ghost" onClick={() => go(-1)} disabled={index === 0}>
-            <ArrowLeft /> Previous
-          </Button>
-          <p className="hidden text-[12px] text-subtle md:block">Keys 1 to 4 or A to D answer, arrows move</p>
-          {isLast ? (
-            <Button onClick={finish} loading={finishing}>See results <ArrowRight /></Button>
-          ) : (
-            <Button variant={state ? "primary" : "secondary"} onClick={() => go(1)}>
-              {state ? "Next question" : "Skip"} <ArrowRight />
-            </Button>
-          )}
-        </div>
       </AppPage>
 
-      <RaynucPanel context={ctx} open={panelOpen} onOpenChange={setPanelOpen} explainNonce={explainNonce} />
+      {/* bottom action bar */}
+      <div className={cn("fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t-2 lg:bottom-0 lg:left-[var(--sidebar-w,0px)]", fb ? (fb.is_correct ? "border-success/30 bg-success-bg" : "border-danger/30 bg-danger-bg") : "border-line bg-surface", panelOpen && "sm:right-[400px]")} role={fb ? "status" : undefined}>
+        <div className="mx-auto flex max-w-[760px] flex-wrap items-center gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
+          {fb ? (
+            <>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-white", fb.is_correct ? "bg-success" : "bg-danger")}>
+                  {fb.is_correct ? <CheckCircle2 className="size-6" /> : <XCircle className="size-6" />}
+                </span>
+                <div className="min-w-0">
+                  <p className={cn("text-[17px] font-bold", fb.is_correct ? "text-success" : "text-danger")}>{praise}</p>
+                  <p className="text-[13.5px] text-fg/80">{fb.is_correct ? (run >= 3 ? `${run} in a row. You're on a roll.` : "Read the solution below if you guessed.") : `The answer is ${fb.correct_option}. Mistakes are where the learning happens.`}</p>
+                </div>
+              </div>
+              {!fb.is_correct && (
+                <Button variant="raynuc" onClick={() => { setPanelOpen(true); setExplainNonce((n) => n + 1); }}>
+                  <Sparkles /> Explain with Raynuc
+                </Button>
+              )}
+              {isLast ? (
+                <Button size="lg" onClick={finish} loading={finishing}>See results <ArrowRight /></Button>
+              ) : (
+                <Button size="lg" onClick={() => go(1)}>Next <ArrowRight /></Button>
+              )}
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => { setPanelOpen(true); setHintNonce((n) => n + 1); }}>
+                <Lightbulb /> Get a hint
+              </Button>
+              <div className="ml-auto flex items-center gap-2">
+                {!isLast && <Button variant="secondary" onClick={() => go(1)}>Skip</Button>}
+                <Button size="lg" onClick={() => pending && select(pending)} disabled={!pending} loading={saving} className="min-w-[120px]">
+                  Check
+                </Button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      <RaynucPanel context={ctx} open={panelOpen} onOpenChange={setPanelOpen} explainNonce={explainNonce} hintNonce={hintNonce} launcherClassName="bottom-[calc(140px+env(safe-area-inset-bottom))] lg:bottom-24" />
     </div>
   );
 }

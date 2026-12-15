@@ -90,22 +90,22 @@ export function QuestionView({
               disabled={disabled}
               onClick={() => onSelect?.(o.key)}
               className={cn(
-                "group flex w-full items-center gap-4 rounded-2xl bg-surface px-4 py-3.5 text-left text-[15px] shadow-sm ring-1 ring-line transition-all duration-150 sm:px-5 sm:py-4 sm:text-base",
-                !disabled && "hover:ring-line-strong hover:shadow-soft",
-                isSel && !reveal && "bg-brand-soft/50 ring-2 ring-brand",
-                isCorrect && "bg-success-bg ring-2 ring-success",
-                isWrongPick && "bg-danger-bg ring-2 ring-danger",
+                "group flex w-full items-center gap-4 rounded-2xl border-2 border-line bg-surface px-4 py-3.5 text-left text-[15px] shadow-[0_2px_0_var(--border)] transition-all duration-150 sm:px-5 sm:py-4 sm:text-base",
+                !disabled && "hover:border-line-strong hover:bg-surface-2/50",
+                isSel && !reveal && "border-brand bg-brand-soft/60 shadow-[0_2px_0_var(--brand)]",
+                isCorrect && "border-success bg-success-bg shadow-[0_2px_0_var(--success)]",
+                isWrongPick && "border-danger bg-danger-bg shadow-[0_2px_0_var(--danger)]",
                 dim && "opacity-55",
                 disabled && "cursor-default",
               )}
             >
               <span
                 className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-[10px] text-[13px] font-semibold transition-colors",
-                  "bg-surface-2 text-muted group-hover:text-fg",
-                  isSel && !reveal && "bg-brand text-white",
-                  isCorrect && "bg-success text-white",
-                  isWrongPick && "bg-danger text-white",
+                  "grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors",
+                  "border-2 border-line-strong text-muted group-hover:text-fg",
+                  isSel && !reveal && "border-brand bg-brand text-white",
+                  isCorrect && "border-success bg-success text-white",
+                  isWrongPick && "border-danger bg-danger text-white",
                 )}
               >
                 {isCorrect ? <Check className="size-4" strokeWidth={2.6} /> : isWrongPick ? <X className="size-4" strokeWidth={2.6} /> : o.key}

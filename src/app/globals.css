@@ -4,27 +4,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   Raynuc design tokens
-   Cool paper, true ink, one signature colour: Nucleus cobalt.
+   Raynuc design tokens (v3, "bright and friendly")
+   Airy near-white page, white surfaces, one signature colour: Nucleus cobalt.
+   Sunflower is the reward colour (streaks, celebrations) and nothing else.
    Raynuc (the AI) is the only thing that gets the cobalt→violet blend.
    Green / red / amber are reserved for right, wrong and warnings.
+   See DESIGN.md.
    ------------------------------------------------------------------ */
 :root {
-  --bg: #f4f5f7;
+  --bg: #f6f7fb;
   --surface: #ffffff;
-  --surface-2: #eef0f3;
-  --surface-3: #e4e7ec;
-  --fg: #101318;
-  --fg-muted: #5a6170;
-  --fg-subtle: #8a909c;
-  --border: #e3e6eb;
-  --border-strong: #cdd2da;
+  --surface-2: #f0f2f8;
+  --surface-3: #e3e7f0;
+  --fg: #141a2e;
+  --fg-muted: #535b72;
+  --fg-subtle: #7e869a;
+  --border: #e2e6ef;
+  --border-strong: #c9cfdc;
   --ink: #101318;           /* dark panels and secondary emphasis */
   --ink-fg: #ffffff;
   --brand: #2251ff;         /* Nucleus cobalt: primary actions, focus, progress */
   --brand-hover: #1a43e6;
   --brand-fg: #ffffff;
   --brand-soft: #e8edff;
+  --brand-press: #1534b8;   /* the "pressed" lip under primary buttons */
+  --reward: #ffb21f;        /* sunflower: streaks and celebrations only */
+  --reward-soft: #fff4d6;
+  --panel: #18236b;         /* deep cobalt feature panels (events, countdowns) */
   --ai: #7b4dff;            /* Raynuc violet, only in the AI blend */
   --ring: #2251ff;
   --success: #0f8a4a;
@@ -39,7 +45,7 @@
   --shadow-sm: 0 1px 2px rgb(16 19 24 / 0.05);
   --shadow: 0 1px 2px rgb(16 19 24 / 0.04), 0 4px 12px -2px rgb(16 19 24 / 0.06);
   --shadow-lg: 0 2px 6px rgb(16 19 24 / 0.04), 0 24px 48px -16px rgb(16 19 24 / 0.18);
-  --sidebar: #fbfbfc;
+  --sidebar: #ffffff;
   /* Planner / habit colours: soft fill, strong edge, ink text (contrast >= 4.5:1 on the fill). */
   --pl-blue: #3b6cff; --pl-blue-soft: #e9efff; --pl-blue-ink: #1a3fb8;
   --pl-green: #1fa463; --pl-green-soft: #e3f6ec; --pl-green-ink: #0f6b3e;
@@ -52,21 +58,25 @@
 }
 
 .dark {
-  --bg: #0a0c10;
-  --surface: #12151b;
-  --surface-2: #1a1e26;
-  --surface-3: #232833;
+  --bg: #0b0e17;
+  --surface: #131826;
+  --surface-2: #1b2132;
+  --surface-3: #252c40;
   --fg: #f2f4f7;
   --fg-muted: #a0a7b4;
   --fg-subtle: #6d7482;
-  --border: #222730;
-  --border-strong: #323946;
+  --border: #232a3b;
+  --border-strong: #343d53;
   --ink: #f2f4f7;
   --ink-fg: #0a0c10;
   --brand: #4d74ff;
   --brand-hover: #6688ff;
   --brand-fg: #ffffff;
   --brand-soft: #16204a;
+  --brand-press: #2a45c9;
+  --reward: #ffc64d;
+  --reward-soft: #2d2410;
+  --panel: #151c3f;
   --ai: #9a78ff;
   --ring: #6688ff;
   --success: #3ccf7f;
@@ -81,7 +91,7 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px -12px rgb(0 0 0 / 0.7);
-  --sidebar: #0d1015;
+  --sidebar: #0f1320;
   --pl-blue: #6f91ff; --pl-blue-soft: #18234a; --pl-blue-ink: #c7d4ff;
   --pl-green: #3fcf86; --pl-green-soft: #10291d; --pl-green-ink: #b5efd0;
   --pl-orange: #ffa14d; --pl-orange-soft: #2e1d0c; --pl-orange-ink: #ffd6ad;
@@ -108,6 +118,10 @@
   --color-brand-hover: var(--brand-hover);
   --color-brand-fg: var(--brand-fg);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-press: var(--brand-press);
+  --color-reward: var(--reward);
+  --color-reward-soft: var(--reward-soft);
+  --color-panel: var(--panel);
   --color-ai: var(--ai);
   --color-ring: var(--ring);
   --color-success: var(--success);
@@ -147,7 +161,7 @@
   --shadow-sm: var(--shadow-sm);
   --shadow-soft: var(--shadow);
   --shadow-lift: var(--shadow-lg);
-  --radius-card: 20px;
+  --radius-card: 24px;
   --animate-shimmer: shimmer 1.6s linear infinite;
   @keyframes shimmer {
     0% { background-position: -400px 0; }
@@ -181,8 +195,8 @@ body {
 .display {
   font-family: var(--font-display);
   font-variation-settings: "opsz" 96;
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 /* The Raynuc blend — reserved for the AI. */

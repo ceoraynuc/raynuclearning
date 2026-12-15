@@ -24,7 +24,7 @@ export type RaynucContext = {
 type Msg = { id: string; role: "user" | "assistant"; content: string; error?: "limit" | "locked" | "other"; fresh?: boolean };
 
 export function RaynucPanel({
-  context, locked, lockedReason, open, onOpenChange, explainNonce, launcherClassName,
+  context, locked, lockedReason, open, onOpenChange, explainNonce, hintNonce, launcherClassName,
 }: {
   /** Extra classes for the floating launcher (e.g. lift it above a bottom dock). */
   launcherClassName?: string;
@@ -36,6 +36,8 @@ export function RaynucPanel({
   onOpenChange: (o: boolean) => void;
   /** Increment to open the panel and request "Explain with Raynuc" for the current question. */
   explainNonce?: number;
+  /** Increment to ask Raynuc for a hint (never the answer) on the current question. */
+  hintNonce?: number;
 }) {
   const qc = useQueryClient();
   const usageQ = useQuery({ queryKey: ["ai-usage"], queryFn: api.aiUsage, staleTime: 60_000 });
@@ -116,6 +118,19 @@ export function RaynucPanel({
       void explain();
     }
   }, [explainNonce, explain]);
+
+  // External "Get a hint" trigger.
+  const askRef = useRef<(t: string) => void>(() => {});
+  useEffect(() => {
+    askRef.current = (t: string) => void ask(t);
+  });
+  const lastHint = useRef(hintNonce ?? 0);
+  useEffect(() => {
+    if (hintNonce && hintNonce !== lastHint.current) {
+      lastHint.current = hintNonce;
+      askRef.current("Give me a hint, not the answer");
+    }
+  }, [hintNonce]);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });

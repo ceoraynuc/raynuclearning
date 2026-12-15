@@ -67,7 +67,7 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
   const shades = ["bg-brand", "bg-brand/60", "bg-brand/35", "bg-brand/20"];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_1fr] [&>*]:min-w-0">
       <Card>
         <CardContent className="sm:p-7">
           <form onSubmit={submit} noValidate className="space-y-6">
@@ -172,7 +172,7 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
 /** Every formula at a glance: university, programme and the weight of each part. */
 export function FormulaTable({ formulas }: { formulas: AggregateFormula[] }) {
   return (
-    <div className="overflow-x-auto rounded-[24px] bg-surface shadow-sm ring-1 ring-line">
+    <div className="relative overflow-x-auto rounded-[24px] bg-surface ring-1 ring-line">
       <table className="w-full min-w-[640px] text-[14px]">
         <thead>
           <tr className="text-left text-[13px] text-muted">

@@ -144,10 +144,9 @@ export function HabitsPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[20px] font-bold tracking-tight sm:text-[22px]">Habits</h2>
-          {due.length > 0 && <p className="text-[14px] text-muted">{doneToday} of {due.length} done today{doneToday === due.length ? ". All done, well played!" : ""}</p>}
-        </div>
+        <p className="text-[16px] font-bold" aria-live="polite">
+          {due.length > 0 ? `${doneToday} of ${due.length} done today${doneToday === due.length ? ". All done, well played!" : ""}` : list.length ? "Nothing due today." : ""}
+        </p>
         <div className="flex gap-2">
           <Button variant="ghost" size="sm" onClick={() => setShowAll((x) => !x)}>{showAll ? "Hide paused and archived" : "Show paused and archived"}</Button>
           <Button size="sm" onClick={() => setEditing("new")}><Plus /> New habit</Button>

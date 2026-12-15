@@ -107,7 +107,7 @@ export function TodayHabitsCard({ className }: { className?: string }) {
           <Button asChild size="sm" variant="secondary"><Link href="/plan/habits">Add a habit</Link></Button>
         </div>
       ) : (
-        <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {(due.length ? due : list).map((h) => (
             <li key={h.id} className="flex items-center gap-3 rounded-2xl bg-surface-2/60 p-3" data-habit={h.name}>
               <CheckInButton habit={h} />

@@ -7,9 +7,9 @@ export function EmptyState({
   icon: Icon = Inbox, title, description, action, className,
 }: { icon?: React.ElementType; title: string; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-2xl border border-dashed border-line px-6 py-14 text-center", className)}>
-      <div className="mb-4 grid size-11 place-items-center rounded-full border border-line bg-surface"><Icon className="size-5 text-muted" /></div>
-      <p className="font-medium">{title}</p>
+    <div className={cn("flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-line bg-surface/60 px-6 py-14 text-center", className)}>
+      <div className="mb-4 grid size-14 place-items-center rounded-full bg-brand-soft"><Icon className="size-7 text-brand" /></div>
+      <p className="text-[17px] font-bold">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-muted">{description}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
