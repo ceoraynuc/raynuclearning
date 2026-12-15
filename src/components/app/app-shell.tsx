@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparator, DropdownTrigger } from "@/components/ui/dropdown";
 import { Tooltip } from "@/components/ui/tooltip";
-import { isActive, primaryNav, studyNav, type NavItem } from "./nav";
+import { isActive, primaryNav, sectionFor, type NavItem } from "./nav";
+import { PlannerReminders } from "@/components/planner/reminders";
 
 const COLLAPSE_KEY = "raynuc.sidebar.collapsed";
 
@@ -46,12 +47,12 @@ function NavLink({ item, pathname, collapsed, onNavigate }: { item: NavItem; pat
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex h-9 items-center gap-3 rounded-[10px] px-2.5 text-[14px] font-medium transition-colors",
-        active ? "bg-surface text-fg shadow-sm ring-1 ring-line" : "text-muted hover:bg-surface-2 hover:text-fg",
+        "group flex h-11 items-center gap-3 rounded-2xl px-3 text-[15px] font-bold transition-colors",
+        active ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-fg",
         collapsed && "justify-center px-0",
       )}
     >
-      <item.icon className={cn("size-[18px] shrink-0", active ? (item.href === "/raynuc" ? "text-ai" : "text-brand") : "")} strokeWidth={active ? 2.2 : 1.8} />
+      <item.icon className={cn("size-5 shrink-0", active ? (item.href === "/raynuc" ? "text-ai" : "text-brand") : "")} strokeWidth={active ? 2.4 : 2} />
       {!collapsed && <span className="truncate">{item.label}</span>}
     </Link>
   );
@@ -69,13 +70,33 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
   return (
     <div className="flex h-full flex-col">
       <nav aria-label="App" className="flex-1 space-y-6 overflow-y-auto px-3 pb-4">
-        <div className="space-y-0.5">
-          {primaryNav.map((i) => <NavLink key={i.href} item={i} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />)}
-        </div>
-        <div className="space-y-0.5">
-          {!collapsed && <p className="px-2.5 pb-1.5 text-[12px] font-medium text-subtle">Study</p>}
-          {collapsed && <div className="mx-2 mb-2 h-px bg-line" />}
-          {studyNav.map((i) => <NavLink key={i.href} item={i} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />)}
+        <div className="space-y-1">
+          {primaryNav.map((i) => {
+            const open = !collapsed && i.sub.length > 0 && isActive(pathname, i);
+            return (
+              <div key={i.href}>
+                <NavLink item={i} pathname={pathname} collapsed={collapsed} onNavigate={onNavigate} />
+                {open && (
+                  <div className="mb-2 ml-[21px] mt-1 space-y-0.5 border-l-2 border-line pl-3">
+                    {i.sub.map((s) => {
+                      const on = isActive(pathname, s);
+                      return (
+                        <Link
+                          key={s.href}
+                          href={s.href}
+                          onClick={onNavigate}
+                          aria-current={on ? "page" : undefined}
+                          className={cn("block rounded-lg px-2.5 py-1.5 text-[13.5px] font-semibold transition", on ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-fg")}
+                        >
+                          {s.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </nav>
 
@@ -226,17 +247,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      <main id="main" className="min-w-0 flex-1 pb-24 lg:pb-0">{children}</main>
+      <main id="main" className="min-w-0 flex-1 pb-24 lg:pb-0">
+        <SectionTabs pathname={pathname} />
+        {children}
+      </main>
+      <AuthedExtras />
 
       {/* Mobile tab bar */}
       <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {tabs.map((t) => {
             const active = isActive(pathname, t);
             return (
-              <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-1 py-2 text-[10.5px] font-medium", active ? (t.href === "/raynuc" ? "text-ai" : "text-brand") : "text-subtle")}>
-                <t.icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.7} />
-                {t.label === "Grand tests" ? "Tests" : t.label}
+              <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold", active ? (t.href === "/raynuc" ? "text-ai" : "text-brand") : "text-subtle")}>
+                <span className={cn("grid h-7 w-11 place-items-center rounded-full transition", active && (t.href === "/raynuc" ? "bg-ai/10" : "bg-brand-soft"))}>
+                  <t.icon className="size-[21px]" strokeWidth={active ? 2.4 : 1.9} />
+                </span>
+                {t.label}
               </Link>
             );
           })}
@@ -244,6 +271,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
     </div>
   );
+}
+
+/** Sibling pages of the current section, shown on section landing pages (not inside sessions). */
+function SectionTabs({ pathname }: { pathname: string }) {
+  const section = sectionFor(pathname);
+  if (!section || section.sub.length === 0 || section.href === "/plan" || !section.sub.some((s) => s.href === pathname)) return null;
+  return (
+    <nav aria-label={`${section.label} pages`} className="mx-auto w-full max-w-[1120px] px-4 pt-4 sm:px-8 sm:pt-6 lg:hidden">
+      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        {section.sub.map((s) => {
+          const on = isActive(pathname, s);
+          return (
+            <Link
+              key={s.href}
+              href={s.href}
+              aria-current={on ? "page" : undefined}
+              className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-bold transition", on ? "bg-fg text-bg" : "bg-surface text-muted ring-1 ring-line hover:text-fg")}
+            >
+              {s.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+function AuthedExtras() {
+  const { status } = useAuth();
+  return status === "authenticated" ? <PlannerReminders /> : null;
 }
 
 /** Standard page wrapper inside the app shell. */

@@ -5,6 +5,7 @@
 // does is stored in this browser's localStorage only. Used when no API URL is configured.
 
 import data from "./data.json";
+import { plannerRoute, type PlannerStore } from "./planner";
 
 const D = data as any;
 const STORE_KEY = "raynuc.demo.v1";
@@ -55,7 +56,7 @@ type Store = {
   payments: { id: number; userId: number; plan: string; amount: number; currency: string; method: string; reference: string; status: string; admin_note: string | null; created_at: string; reviewed_at: string | null }[];
   ai: Record<string, number>; // `${userId}:${date}` → requests
   regs: { userId: number; slug: string; attempt_id: number | null; score: number | null; rank: number | null; duration_seconds: number | null }[];
-};
+} & PlannerStore;
 
 let memory: Store | null = null;
 const hasWindow = () => typeof window !== "undefined";
@@ -892,6 +893,14 @@ function route({ method, path, query, body, token }: Req, st: Store): any {
     return { data: { id: p.id, status: p.status } };
   }
   if (is("POST", "billing/checkout")) return fail(503, "Online checkout is not available yet. Please pay manually and upload your receipt.", "gateway_unavailable");
+
+  // ---- day planner + habits (src/lib/api/demo/planner.ts)
+  if (seg[0] === "planner" || seg[0] === "habits") {
+    const out = plannerRoute({
+      is, query, body, st, userId: () => auth(token).id, nid, subjects: D.catalog.subjects, fail, invalid,
+    });
+    if (out !== undefined) return out;
+  }
 
   // ---- site
   if (is("GET", "faqs")) return { data: D.catalog.faqs };

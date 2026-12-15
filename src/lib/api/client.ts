@@ -7,6 +7,7 @@ import type {
   EntryTest, EntryTestDetail, EventItem, Faq, Flashcard, FlashcardDeck, History, Leaderboard, LibraryItem,
   LoggedIn, Mock, MockDetail, Overview, Paginated, Payment, PaymentMethods, Plan, Quote, Settings, Stats,
   StudyNext, Subject, SubjectStat, Subscription, TopicStat, User, ApiErrorBody, Question,
+  BlockStatus, Habit, HabitInput, HabitStatus, PlannerBlock, PlannerBlockInput, PlannerOccurrence, PlannerStats,
 } from "./types";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
@@ -223,6 +224,28 @@ export const api = {
   demoApprovePayment: (id: number) => request<unknown>(`/demo/payments/${id}/approve`, { method: "POST" }),
   checkout: (plan: string, coupon?: string) =>
     unwrap(request<D<{ redirect_url: string; reference: string; payment_id: number }>>("/billing/checkout", { method: "POST", body: { plan, coupon } })),
+
+  // Day planner (dates are the student's local YYYY-MM-DD)
+  plannerBlocks: (from: string, to: string) => unwrap(request<D<PlannerOccurrence[]>>("/planner/blocks", { query: { from, to } })),
+  createBlock: (b: PlannerBlockInput) => unwrap(request<D<PlannerBlock>>("/planner/blocks", { method: "POST", body: b })),
+  updateBlock: (id: number, b: Partial<PlannerBlockInput>) => unwrap(request<D<PlannerBlock>>(`/planner/blocks/${id}`, { method: "PUT", body: b })),
+  /** With `date` on a repeating block only that day is removed; otherwise the whole block. */
+  deleteBlock: (id: number, date?: string) => request<void>(`/planner/blocks/${id}`, { method: "DELETE", query: { date } }),
+  setBlockStatus: (id: number, date: string, status: BlockStatus) =>
+    unwrap(request<D<{ block_id: number; date: string; status: BlockStatus }>>(`/planner/blocks/${id}/status`, { method: "POST", body: { date, status } })),
+  copyDay: (from_date: string, to_date: string) =>
+    unwrap(request<D<{ copied: number }>>("/planner/copy", { method: "POST", body: { from_date, to_date } })),
+  plannerStats: (from: string, to: string) => unwrap(request<D<PlannerStats>>("/planner/stats", { query: { from, to } })),
+
+  // Habits (`today` = the client's local date, used for streaks)
+  habits: (today: string, status: HabitStatus | "all" = "active") => unwrap(request<D<Habit[]>>("/habits", { query: { today, status } })),
+  createHabit: (b: HabitInput, today: string) => unwrap(request<D<Habit>>("/habits", { method: "POST", body: { ...b, today } })),
+  updateHabit: (id: number, b: Partial<HabitInput>, today: string) => unwrap(request<D<Habit>>(`/habits/${id}`, { method: "PUT", body: { ...b, today } })),
+  deleteHabit: (id: number) => request<void>(`/habits/${id}`, { method: "DELETE" }),
+  checkIn: (id: number, b: { date?: string; count?: number; set?: boolean }, today: string) =>
+    unwrap(request<D<Habit>>(`/habits/${id}/checkins`, { method: "POST", body: { ...b, today } })),
+  undoCheckIn: (id: number, date: string, today: string) =>
+    unwrap(request<D<Habit>>(`/habits/${id}/checkins/${date}`, { method: "DELETE", query: { today } })),
 
   // Site
   faqs: () => unwrap(request<D<Faq[]>>("/faqs")),

@@ -40,6 +40,15 @@
   --shadow: 0 1px 2px rgb(16 19 24 / 0.04), 0 4px 12px -2px rgb(16 19 24 / 0.06);
   --shadow-lg: 0 2px 6px rgb(16 19 24 / 0.04), 0 24px 48px -16px rgb(16 19 24 / 0.18);
   --sidebar: #fbfbfc;
+  /* Planner / habit colours: soft fill, strong edge, ink text (contrast >= 4.5:1 on the fill). */
+  --pl-blue: #3b6cff; --pl-blue-soft: #e9efff; --pl-blue-ink: #1a3fb8;
+  --pl-green: #1fa463; --pl-green-soft: #e3f6ec; --pl-green-ink: #0f6b3e;
+  --pl-orange: #f08a24; --pl-orange-soft: #fff0e0; --pl-orange-ink: #8f4a05;
+  --pl-pink: #e0508f; --pl-pink-soft: #fde8f1; --pl-pink-ink: #9b1f57;
+  --pl-purple: #8c5cf0; --pl-purple-soft: #f1ebff; --pl-purple-ink: #5a2fbf;
+  --pl-teal: #12a3a8; --pl-teal-soft: #e0f6f6; --pl-teal-ink: #0b6a6d;
+  --pl-yellow: #e9b10b; --pl-yellow-soft: #fff7d6; --pl-yellow-ink: #7a5900;
+  --pl-gray: #8a93a3; --pl-gray-soft: #eef0f4; --pl-gray-ink: #444c5a;
 }
 
 .dark {
@@ -73,6 +82,14 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 16px -4px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 24px 56px -12px rgb(0 0 0 / 0.7);
   --sidebar: #0d1015;
+  --pl-blue: #6f91ff; --pl-blue-soft: #18234a; --pl-blue-ink: #c7d4ff;
+  --pl-green: #3fcf86; --pl-green-soft: #10291d; --pl-green-ink: #b5efd0;
+  --pl-orange: #ffa14d; --pl-orange-soft: #2e1d0c; --pl-orange-ink: #ffd6ad;
+  --pl-pink: #ff7ab3; --pl-pink-soft: #2e1220; --pl-pink-ink: #ffc6de;
+  --pl-purple: #ad8bff; --pl-purple-soft: #21183d; --pl-purple-ink: #ddd0ff;
+  --pl-teal: #3fd0d4; --pl-teal-soft: #0d2a2b; --pl-teal-ink: #b3f0f1;
+  --pl-yellow: #ffd24d; --pl-yellow-soft: #2b2410; --pl-yellow-ink: #ffe9a6;
+  --pl-gray: #8a93a3; --pl-gray-soft: #1c2028; --pl-gray-ink: #d3d8e0;
 }
 
 @theme inline {
@@ -100,6 +117,30 @@
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
   --color-sidebar: var(--sidebar);
+  --color-pl-blue: var(--pl-blue);
+  --color-pl-blue-soft: var(--pl-blue-soft);
+  --color-pl-blue-ink: var(--pl-blue-ink);
+  --color-pl-green: var(--pl-green);
+  --color-pl-green-soft: var(--pl-green-soft);
+  --color-pl-green-ink: var(--pl-green-ink);
+  --color-pl-orange: var(--pl-orange);
+  --color-pl-orange-soft: var(--pl-orange-soft);
+  --color-pl-orange-ink: var(--pl-orange-ink);
+  --color-pl-pink: var(--pl-pink);
+  --color-pl-pink-soft: var(--pl-pink-soft);
+  --color-pl-pink-ink: var(--pl-pink-ink);
+  --color-pl-purple: var(--pl-purple);
+  --color-pl-purple-soft: var(--pl-purple-soft);
+  --color-pl-purple-ink: var(--pl-purple-ink);
+  --color-pl-teal: var(--pl-teal);
+  --color-pl-teal-soft: var(--pl-teal-soft);
+  --color-pl-teal-ink: var(--pl-teal-ink);
+  --color-pl-yellow: var(--pl-yellow);
+  --color-pl-yellow-soft: var(--pl-yellow-soft);
+  --color-pl-yellow-ink: var(--pl-yellow-ink);
+  --color-pl-gray: var(--pl-gray);
+  --color-pl-gray-soft: var(--pl-gray-soft);
+  --color-pl-gray-ink: var(--pl-gray-ink);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-display: var(--font-display), var(--font-geist-sans), ui-sans-serif, sans-serif;

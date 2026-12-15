@@ -376,3 +376,90 @@ export type AiUsage = { enabled: boolean; driver: string; today: LimitUsage };
 export type Bookmark = { id: number; question: Question; note: string | null; created_at: string };
 
 export type ApiErrorBody = { message: string; error?: { code: string; details?: Record<string, unknown> } };
+
+// ---------------------------------------------------------------- Day planner + habits
+// Contract: backendatraynuc PlannerController / HabitController (docs/openapi.yaml, tags Planner + Habits).
+// Dates are the student's local "YYYY-MM-DD", times "HH:MM", weekdays 0..6 with 0 = Sunday.
+
+export const BLOCK_TYPES = ["study", "practice", "test", "revision", "break", "class", "prayer", "other"] as const;
+export type BlockType = (typeof BLOCK_TYPES)[number];
+export const BLOCK_COLORS = ["blue", "green", "orange", "pink", "purple", "teal", "yellow", "gray"] as const;
+export type BlockColor = (typeof BLOCK_COLORS)[number];
+export type BlockRepeat = "none" | "daily" | "weekdays" | "custom";
+export type BlockStatus = "planned" | "done" | "skipped";
+
+export type PlannerBlock = {
+  id: number;
+  title: string;
+  type: BlockType;
+  start_date: string;
+  start_time: string;
+  end_time: string;
+  subject: Ref | null;
+  topic: Ref | null;
+  description: string | null;
+  color: BlockColor | null;
+  repeat: BlockRepeat;
+  repeat_days: number[];
+  repeat_until: string | null;
+  reminder_minutes: number | null;
+  created_at: string | null;
+};
+export type PlannerOccurrence = PlannerBlock & { date: string; status: BlockStatus; minutes: number };
+export type PlannerBlockInput = {
+  title: string;
+  type: BlockType;
+  start_date: string;
+  start_time: string;
+  end_time: string;
+  subject_id?: number | null;
+  topic_id?: number | null;
+  description?: string | null;
+  color?: BlockColor | null;
+  repeat?: BlockRepeat;
+  repeat_days?: number[];
+  repeat_until?: string | null;
+  reminder_minutes?: number | null;
+};
+export type PlannerDayStat = { date: string; planned_minutes: number; done_minutes: number; blocks: number; done_blocks: number };
+export type PlannerStats = { planned_minutes: number; done_minutes: number; blocks: number; done_blocks: number; days: PlannerDayStat[] };
+
+export type HabitFrequency = "daily" | "days" | "weekly";
+export type HabitStatus = "active" | "paused" | "archived";
+export type Habit = {
+  id: number;
+  name: string;
+  icon: string | null;
+  color: BlockColor | null;
+  frequency: HabitFrequency;
+  days: number[];
+  times_per_week: number | null;
+  target_count: number;
+  unit: string | null;
+  time_of_day: string | null;
+  status: HabitStatus;
+  created_at: string | null;
+  stats: {
+    current_streak: number;
+    best_streak: number;
+    streak_unit: "day" | "week";
+    total_days: number;
+    today_count: number;
+    today_done: boolean;
+    due_today: boolean;
+    week_done: number;
+  };
+  recent: { date: string; count: number }[];
+};
+export type HabitInput = {
+  name: string;
+  icon?: string | null;
+  color?: BlockColor | null;
+  frequency: HabitFrequency;
+  days?: number[];
+  times_per_week?: number | null;
+  target_count?: number;
+  unit?: string | null;
+  time_of_day?: string | null;
+  status?: HabitStatus;
+};
