@@ -7,6 +7,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { EmptyState, ErrorState } from "@/components/ui/states";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/faqs" },
   title: "FAQs",
   description: "Answers about practice, adaptive tests, mocks, Raynuc AI, plans and payments.",
 };

@@ -5,6 +5,7 @@ import { Container, PageHeader } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/team" },
   title: "Team",
   description: "The people behind Raynuc Learning — and how to contribute questions, notes or code.",
 };

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container, PageHeader } from "@/components/ui/section";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms of use",
   description: "The rules for using Raynuc Learning, its plans and payments.",
 };

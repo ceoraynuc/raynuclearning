@@ -6,7 +6,7 @@ Backend: [`ceoraynuc/backendatraynuc`](https://github.com/ceoraynuc/backendatray
 Legend: ✅ done and exercised in a browser · 🚧 works but partly done / needs owner input · ⬜ not started
 
 **Checks (15 Dec):** `npm run lint` ✅ · `npx tsc --noEmit` ✅ · `NEXT_PUBLIC_API_MODE=demo npm run build` ✅ · Playwright run of the **full main flow in demo mode at 1440×900 and 390×844 with 0 console errors** ✅: home → demo login → onboarding → Today → add 3 time blocks (4–5 PM Physics practice with notes, 5–5:15 break, 5:15–6 Chemistry revision) → edit one and repeat it on weekdays → mark one done → week view → add 2 habits and check one in (streak shows) → start practice from the study block → wrong answer → Explain with Raynuc → timed sprint → grand test → results → progress → billing upgrade with receipt → "Approve as admin (demo)". Backend: `php artisan test` 61 tests ✅, CI green on `main` (48fe0c6).
-**Media:** [`media/screenshots/desktop`](media/screenshots/desktop) and [`media/screenshots/mobile`](media/screenshots/mobile) (26 screens each, incl. planner day/week, block editor, habits) and [`media/video/raynuc-main-flow.mp4`](media/video/raynuc-main-flow.mp4) (55 s, real capture of the flow above). Not served by the site.
+**Media:** [`media/screenshots/desktop`](media/screenshots/desktop) and [`media/screenshots/mobile`](media/screenshots/mobile) (26 screens each in the Sage design, incl. planner day/week, block editor, habits; phones show the app-style tab bar) and [`media/video/raynuc-main-flow.mp4`](media/video/raynuc-main-flow.mp4) (55 s, real capture of the flow above). Not served by the site.
 
 ## What changed in v3 (design reset, 14–15 Dec)
 

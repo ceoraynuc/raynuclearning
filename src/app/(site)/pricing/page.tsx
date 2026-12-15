@@ -8,6 +8,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { ErrorState } from "@/components/ui/states";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Pricing",
   description: "Start free. Raynuc Pro is Rs 399 per month: unlimited practice and adaptive tests, every university mock, the full library and more Raynuc AI.",
 };

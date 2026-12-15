@@ -48,3 +48,28 @@ export function SheetContent({ className, children, title, ...p }: React.Compone
     </D.Portal>
   );
 }
+
+/** Phone-style bottom sheet: slides up from the bottom edge, with a grab handle. */
+export function BottomSheetContent({ className, children, title, onOpenAutoFocus, ...p }: React.ComponentProps<typeof D.Content> & { title: string }) {
+  return (
+    <D.Portal>
+      <D.Overlay className="sheet-overlay fixed inset-0 z-[60] bg-black/40" />
+      <D.Content
+        className={cn(
+          "sheet fixed inset-x-0 bottom-0 mx-auto max-w-xl z-[61] flex max-h-[88dvh] flex-col rounded-t-[28px] bg-surface pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lift ring-1 ring-line focus:outline-none",
+          className,
+        )}
+        // Like a native sheet: don't jump focus (and a focus ring) onto the first row when it opens.
+        onOpenAutoFocus={onOpenAutoFocus ?? ((e) => e.preventDefault())}
+        {...p}
+      >
+        <div className="flex justify-center pb-1 pt-2.5" aria-hidden>
+          <span className="h-1.5 w-10 rounded-full bg-line-strong" />
+        </div>
+        <D.Title className="sr-only">{title}</D.Title>
+        <D.Description className="sr-only">{title}</D.Description>
+        {children}
+      </D.Content>
+    </D.Portal>
+  );
+}

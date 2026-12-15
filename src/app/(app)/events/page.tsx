@@ -3,6 +3,7 @@ import { AppPage, AppTitle } from "@/components/app/app-shell";
 import { EventsList } from "@/components/events/events-list";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/events" },
   title: "Events: Prepathon and Mockathon",
   description: "Scheduled Prepathon and Mockathon papers on real entry-test patterns with a live leaderboard. Replay past papers any time.",
 };

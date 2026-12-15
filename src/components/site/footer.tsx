@@ -4,9 +4,9 @@ import { footerNav } from "./nav";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:px-8">
-        <div>
+    <footer className="mt-16 border-t border-line bg-surface lg:mt-24">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-9 px-4 py-10 sm:px-6 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:gap-10 lg:py-14 lg:px-8">
+        <div className="col-span-2 lg:col-span-1">
           <Logo />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
             Practice, adaptive tests and university-pattern papers for Pakistani entry tests, with Raynuc to explain every mistake.

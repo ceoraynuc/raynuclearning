@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MocksList } from "@/components/mocks/mocks-list";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/mocks" },
   title: "Grand tests",
   description: "Full-length timed papers that follow each entry test's pattern: NUST NET, FAST, NED, GIKI, ECAT, IBA, LUMS and more, with percentile results.",
 };

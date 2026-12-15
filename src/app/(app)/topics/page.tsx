@@ -5,6 +5,7 @@ import { TopicMastery } from "@/components/topics/topic-mastery";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/topics" },
   title: "Topic mastery",
   description: "Every topic in the bank with your mastery, accuracy and a one-tap practice link.",
 };

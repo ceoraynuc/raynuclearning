@@ -1,14 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "motion/react";
-import { CreditCard, LogIn, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, User as UserIcon, X } from "lucide-react";
+import { CreditCard, LogIn, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Sun, User as UserIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api/client";
-import type { LimitUsage } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth";
 import { cn, initials } from "@/lib/utils";
 import { Logo, RaynucMark } from "@/components/site/logo";
@@ -18,26 +16,9 @@ import { Dropdown, DropdownContent, DropdownItem, DropdownLabel, DropdownSeparat
 import { Tooltip } from "@/components/ui/tooltip";
 import { isActive, primaryNav, sectionFor, type NavItem } from "./nav";
 import { PlannerReminders } from "@/components/planner/reminders";
+import { Meter, MobileTabBar, MobileTopBar } from "./mobile-chrome";
 
 const COLLAPSE_KEY = "raynuc.sidebar.collapsed";
-
-function Meter({ label, u }: { label: string; u: LimitUsage }) {
-  const unlimited = u.limit === null;
-  const pct = unlimited ? 0 : Math.min(100, (u.used / Math.max(1, u.limit ?? 1)) * 100);
-  return (
-    <div>
-      <div className="flex items-center justify-between text-[12px]">
-        <span className="text-muted">{label}</span>
-        <span className="font-medium tabular-nums">{unlimited ? "Unlimited" : `${u.used} / ${u.limit}`}</span>
-      </div>
-      {!unlimited && (
-        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-3">
-          <div className={cn("h-full rounded-full", pct >= 100 ? "bg-danger" : "bg-brand")} style={{ width: `${pct}%` }} />
-        </div>
-      )}
-    </div>
-  );
-}
 
 function NavLink({ item, pathname, collapsed, onNavigate }: { item: NavItem; pathname: string; collapsed: boolean; onNavigate?: () => void }) {
   const active = isActive(pathname, item);
@@ -165,12 +146,6 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [lastPath, setLastPath] = useState(pathname);
-  if (lastPath !== pathname) {
-    setLastPath(pathname);
-    setMobileOpen(false);
-  }
 
   useEffect(() => {
     try {
@@ -190,8 +165,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       return !c;
     });
   };
-
-  const tabs = primaryNav;
 
   return (
     <div className="min-h-dvh lg:flex" style={{ ["--sidebar-w" as string]: collapsed ? "68px" : "252px" }}>
@@ -218,57 +191,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SidebarBody collapsed={collapsed} />
       </aside>
 
-      {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-bg/80 px-4 backdrop-blur-xl lg:hidden">
-        <Logo href="/dashboard" short />
-        <Button variant="ghost" size="icon" aria-label="Open menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu /></Button>
-      </header>
+      <MobileTopBar />
 
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <motion.div className="fixed inset-0 z-[60] bg-black/40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)} />
-            <motion.aside
-              role="dialog"
-              aria-label="Menu"
-              className="fixed inset-y-0 left-0 z-[61] flex w-[84vw] max-w-[320px] flex-col bg-sidebar shadow-lift lg:hidden"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 420, damping: 40 }}
-            >
-              <div className="flex h-14 items-center justify-between px-4">
-                <Logo href="/dashboard" short />
-                <Button variant="ghost" size="icon" aria-label="Close menu" onClick={() => setMobileOpen(false)}><X /></Button>
-              </div>
-              <SidebarBody collapsed={false} onNavigate={() => setMobileOpen(false)} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
-      <main id="main" className="min-w-0 flex-1 pb-24 lg:pb-0">
+      <main id="main" className="min-w-0 flex-1 pb-[var(--tabbar-h)] lg:pb-0">
         <SectionTabs pathname={pathname} />
         {children}
       </main>
       <AuthedExtras />
 
-      {/* Mobile tab bar */}
-      <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-        <div className="grid grid-cols-6">
-          {tabs.map((t) => {
-            const active = isActive(pathname, t);
-            return (
-              <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-bold", active ? (t.href === "/raynuc" ? "text-ai" : "text-brand") : "text-subtle")}>
-                <span className={cn("grid h-7 w-11 place-items-center rounded-full transition", active && (t.href === "/raynuc" ? "bg-ai/10" : "bg-brand-soft"))}>
-                  <t.icon className="size-[21px]" strokeWidth={active ? 2.4 : 1.9} />
-                </span>
-                {t.label}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      <MobileTabBar />
     </div>
   );
 }
@@ -278,8 +209,8 @@ function SectionTabs({ pathname }: { pathname: string }) {
   const section = sectionFor(pathname);
   if (!section || section.sub.length === 0 || section.href === "/plan" || !section.sub.some((s) => s.href === pathname)) return null;
   return (
-    <nav aria-label={`${section.label} pages`} className="mx-auto w-full max-w-[1120px] px-4 pt-4 sm:px-8 sm:pt-6 lg:hidden">
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+    <nav aria-label={`${section.label} pages`} className="sticky top-[var(--app-header-h)] z-30 -mb-2 bg-bg/95 backdrop-blur-xl lg:hidden">
+      <div className="no-scrollbar mx-auto flex w-full max-w-[1120px] gap-2 overflow-x-auto px-4 py-2.5 sm:px-8">
         {section.sub.map((s) => {
           const on = isActive(pathname, s);
           return (
@@ -287,7 +218,7 @@ function SectionTabs({ pathname }: { pathname: string }) {
               key={s.href}
               href={s.href}
               aria-current={on ? "page" : undefined}
-              className={cn("shrink-0 rounded-full px-4 py-2 text-[13.5px] font-bold transition", on ? "bg-fg text-bg" : "bg-surface text-muted ring-1 ring-line hover:text-fg")}
+              className={cn("press shrink-0 rounded-full px-4 py-2 text-[14px] font-bold transition", on ? "bg-fg text-bg" : "bg-surface text-muted ring-1 ring-line hover:text-fg")}
             >
               {s.label}
             </Link>
@@ -305,16 +236,16 @@ function AuthedExtras() {
 
 /** Standard page wrapper inside the app shell. */
 export function AppPage({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("mx-auto w-full max-w-[1120px] px-4 pb-16 pt-6 sm:px-8 sm:pt-10", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-[1120px] px-4 pb-10 pt-4 sm:px-8 sm:pb-16 sm:pt-10", className)}>{children}</div>;
 }
 
 /** Title row for app pages. */
 export function AppTitle({ title, description, actions, className }: { title: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="max-w-2xl">
         <h1 className="display text-[30px] font-bold sm:text-[38px]">{title}</h1>
-        {description && <p className="mt-2 text-[15px] leading-relaxed text-muted text-pretty">{description}</p>}
+        {description && <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted text-pretty sm:mt-2 sm:text-[15px]">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>

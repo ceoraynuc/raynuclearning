@@ -12,7 +12,7 @@ function Tile({ className, title, text, icon: Icon, href, children, tone = "defa
     <Link
       href={href}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[28px] p-6 transition-shadow sm:p-7",
+        "press-soft group relative flex w-[84vw] max-w-[360px] shrink-0 snap-center flex-col overflow-hidden rounded-[28px] p-6 transition-shadow sm:p-7 md:w-auto md:max-w-none md:shrink",
         tone === "default" && "bg-surface shadow-sm ring-1 ring-line hover:shadow-soft",
         tone === "ink" && "bg-[#0f1218] text-white ring-1 ring-white/5 dark:bg-surface-2 dark:ring-line",
         tone === "brand" && "bg-panel text-white",
@@ -39,7 +39,7 @@ export function Bento({
   const totalMcq = sections.reduce((a, s) => a + s.mcq_count, 0) || 1;
 
   return (
-    <div className="grid gap-4 md:grid-cols-6">
+    <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-6 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
       {/* Practice */}
       <Tile className="md:col-span-4" icon={Check} title="Practice with instant feedback" href="/practice"
         text="Pick a test, subject and topic. Every answer is marked on the spot, with a worked explanation underneath.">

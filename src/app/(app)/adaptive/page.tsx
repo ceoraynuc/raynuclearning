@@ -5,6 +5,7 @@ import { AdaptiveStart } from "@/components/practice/adaptive-start";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/adaptive" },
   title: "Adaptive test",
   description: "An adaptive MCQ test built around your weakest topics, weighted by accuracy, recency and difficulty.",
 };

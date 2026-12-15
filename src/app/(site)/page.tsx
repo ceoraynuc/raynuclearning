@@ -15,6 +15,7 @@ import { Bento } from "./_home/bento";
 import { Screens } from "./_home/screens";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: { absolute: "Raynuc Learning — AI-powered entry test preparation" },
   description:
     "Topic-wise MCQs, adaptive tests that target your weak topics, grand tests on each university's pattern, timed sprints and Raynuc, an AI study partner — for NUST, FAST, NED, GIKI, ECAT, IBA, LUMS and more.",
@@ -50,24 +51,24 @@ export default async function Home() {
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <Container className="grid items-center gap-16 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1fr_1.02fr] lg:gap-10 lg:pb-28 lg:pt-24">
+        <Container className="grid items-center gap-10 pb-14 pt-8 sm:gap-16 sm:pb-20 sm:pt-20 lg:grid-cols-[1fr_1.02fr] lg:gap-10 lg:pb-28 lg:pt-24">
           <div className="max-w-[560px]">
             {nextEvent && (
-              <Link href={`/events/${nextEvent.slug}`} className="mb-7 inline-flex items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 text-[13px] font-medium shadow-sm ring-1 ring-line transition hover:ring-line-strong">
+              <Link href={`/events/${nextEvent.slug}`} className="mb-5 inline-flex sm:mb-7 items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-3 text-[13px] font-medium shadow-sm ring-1 ring-line transition hover:ring-line-strong">
                 <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-fg">{nextEvent.type === "mockathon" ? "Mockathon" : "Prepathon"}</span>
                 Registration is open
                 <ArrowRight className="size-3.5 text-muted" />
               </Link>
             )}
-            <h1 className="display text-[44px] font-extrabold text-balance sm:text-[64px] lg:text-[72px]">
+            <h1 className="display text-[38px] font-extrabold text-balance sm:text-[64px] lg:text-[72px]">
               Walk into your entry test already knowing the paper.
             </h1>
-            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-muted text-pretty sm:text-[19px]">
+            <p className="mt-4 max-w-[34rem] text-[16.5px] leading-relaxed text-muted text-pretty sm:mt-6 sm:text-[19px]">
               Practise every topic, sit full papers on each university&apos;s real pattern, and let Raynuc explain every question you get wrong.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Button asChild size="xl"><Link href="/signup">Start free</Link></Button>
-              <Button asChild size="xl" variant="secondary"><Link href="/tests">Find your entry test</Link></Button>
+            <div className="mt-7 grid grid-cols-2 gap-2.5 sm:mt-9 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <Button asChild size="xl" className="press h-13 px-4 text-[15.5px] sm:h-15 sm:px-8 sm:text-[17px]"><Link href="/signup">Start free</Link></Button>
+              <Button asChild size="xl" variant="secondary" className="press h-13 px-4 text-[15.5px] sm:h-15 sm:px-8 sm:text-[17px]"><Link href="/tests"><span className="sm:hidden">Find your test</span><span className="hidden sm:inline">Find your entry test</span></Link></Button>
             </div>
             {free && pro && (
               <p className="mt-5 text-[13px] text-subtle">Free plan with daily practice. Pro is Rs {nf.format(pro.price)} a month when you want everything.</p>
@@ -99,7 +100,7 @@ export default async function Home() {
 
       {/* Entry tests */}
       {tests.data && tests.data.length > 0 && (
-        <section aria-labelledby="tests-title" className="pt-20 sm:pt-24">
+        <section aria-labelledby="tests-title" className="pt-14 sm:pt-24">
           <Container className="flex items-end justify-between gap-4">
             <h2 id="tests-title" className="text-[15px] font-semibold">Built for the tests you&apos;re sitting</h2>
             <Link href="/tests" className="text-[14px] font-medium text-brand hover:underline">All entry tests</Link>
@@ -125,20 +126,20 @@ export default async function Home() {
       )}
 
       {/* Features */}
-      <section className="py-24 sm:py-32">
+      <section className="py-16 sm:py-32">
         <Container>
           <SectionTitle
             title="Everything between today and test day."
             description="Practice, full papers, timed sprints, events, formulas and a merit calculator, all in one place and all built around your own mistakes."
           />
-          <div className="mt-12">
+          <div className="mt-8 sm:mt-12">
             <Bento nust={nust.data} subjects={subjects.data} formula={nustFormula} event={nextEvent} />
           </div>
         </Container>
       </section>
 
       {/* Real screens */}
-      <section className="border-t border-line bg-surface py-24 sm:py-32" aria-labelledby="screens-title">
+      <section className="border-t border-line bg-surface py-16 sm:py-32" aria-labelledby="screens-title">
         <Container>
           <div className="mb-14 max-w-2xl">
             <h2 id="screens-title" className="display text-[34px] font-bold sm:text-[44px]">See what a study day looks like</h2>
@@ -149,7 +150,7 @@ export default async function Home() {
       </section>
 
       {/* How adaptive works */}
-      <section className="border-y border-line bg-surface py-24 sm:py-28">
+      <section className="border-y border-line bg-surface py-16 sm:py-28">
         <Container>
           <SectionTitle title="How an adaptive test chooses your questions" description="There's no fixed order. Each test is picked for you from the whole bank, and it changes as you improve." />
           <ol className="relative mt-14 grid gap-10 md:grid-cols-4 md:gap-6">
@@ -166,7 +167,7 @@ export default async function Home() {
       </section>
 
       {/* Raynuc */}
-      <section className="py-24 sm:py-32">
+      <section className="py-16 sm:py-32">
         <Container>
           <div className="relative overflow-hidden rounded-[36px] bg-panel px-6 py-14 text-white sm:px-14 sm:py-20">
             <div className="pointer-events-none absolute -right-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,rgb(123_77_255/0.35),transparent_65%)]" aria-hidden />
@@ -216,7 +217,7 @@ export default async function Home() {
       </section>
 
       {/* Plans */}
-      <section className="pb-24 sm:pb-32">
+      <section className="pb-16 sm:pb-32">
         <Container>
           <SectionTitle align="center" title="Start free. Go Pro when it counts." description="Pay a month at a time. No contracts and no card." />
           {plans.data && plans.data.length > 0 ? (
@@ -229,7 +230,7 @@ export default async function Home() {
 
       {/* FAQ */}
       {faqs.data && faqs.data.length > 0 && (
-        <section className="border-t border-line bg-surface py-24 sm:py-28">
+        <section className="border-t border-line bg-surface py-16 sm:py-28">
           <Container className="grid gap-10 lg:grid-cols-[1fr_1.5fr]">
             <div>
               <h2 className="display text-[32px] font-bold sm:text-[40px]">Questions students ask</h2>
@@ -241,7 +242,7 @@ export default async function Home() {
       )}
 
       {/* Closing CTA */}
-      <section className="pt-24 sm:pt-28">
+      <section className="pt-16 sm:pt-28">
         <Container>
           <div className="relative overflow-hidden rounded-[36px] bg-panel px-8 py-14 text-white sm:px-14 sm:py-20">
             <div className="pointer-events-none absolute -right-24 -top-24 size-[380px] rounded-full border-[28px] border-white/10" aria-hidden />

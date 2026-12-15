@@ -7,6 +7,12 @@ This repo is the student-facing Next.js site. The API and admin panel live in [`
 - **Status:** [`PROGRESS.md`](PROGRESS.md) — what works, what's left
 - **Screens:** [`media/screenshots/`](media/screenshots/) (desktop + mobile) and [`media/video/raynuc-main-flow.mp4`](media/video/raynuc-main-flow.mp4)
 
+<p>
+  <img src="media/screenshots/desktop/03-today.png" alt="Today on desktop" width="58%">
+  <img src="media/screenshots/mobile/03-today.png" alt="Today on a phone" width="19%">
+  <img src="media/screenshots/mobile/20-exercise.png" alt="A practice question on a phone" width="19%">
+</p>
+
 ## Stack
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Radix UI · motion · Recharts · KaTeX · TanStack Query. Design system in [`DESIGN.md`](DESIGN.md), with light and dark themes.
