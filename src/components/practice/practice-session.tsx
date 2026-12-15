@@ -265,8 +265,8 @@ export function PracticeSession({ id }: { id: number }) {
         <div className="mx-auto flex max-w-[760px] flex-wrap items-center gap-3 px-4 py-3.5 sm:px-8 sm:py-4">
           {fb ? (
             <>
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                <span className={cn("grid size-11 shrink-0 place-items-center rounded-full text-white", fb.is_correct ? "bg-success" : "bg-danger")}>
+              <div className="flex min-w-0 basis-full items-center gap-3 sm:basis-auto sm:flex-1">
+                <span className={cn("grid size-10 sm:size-11 shrink-0 place-items-center rounded-full text-white", fb.is_correct ? "bg-success" : "bg-danger")}>
                   {fb.is_correct ? <CheckCircle2 className="size-6" /> : <XCircle className="size-6" />}
                 </span>
                 <div className="min-w-0">
@@ -275,14 +275,14 @@ export function PracticeSession({ id }: { id: number }) {
                 </div>
               </div>
               {!fb.is_correct && (
-                <Button variant="raynuc" onClick={() => { setPanelOpen(true); setExplainNonce((n) => n + 1); }}>
+                <Button variant="raynuc" className="max-sm:flex-1" onClick={() => { setPanelOpen(true); setExplainNonce((n) => n + 1); }}>
                   <Sparkles /> Explain with Raynuc
                 </Button>
               )}
               {isLast ? (
-                <Button size="lg" onClick={finish} loading={finishing}>See results <ArrowRight /></Button>
+                <Button size="lg" className="max-sm:flex-1" onClick={finish} loading={finishing}>See results <ArrowRight /></Button>
               ) : (
-                <Button size="lg" onClick={() => go(1)}>Next <ArrowRight /></Button>
+                <Button size="lg" className="max-sm:flex-1" onClick={() => go(1)}>Next <ArrowRight /></Button>
               )}
             </>
           ) : (
@@ -301,7 +301,7 @@ export function PracticeSession({ id }: { id: number }) {
         </div>
       </div>
 
-      <RaynucPanel context={ctx} open={panelOpen} onOpenChange={setPanelOpen} explainNonce={explainNonce} hintNonce={hintNonce} launcherClassName="bottom-[calc(140px+env(safe-area-inset-bottom))] lg:bottom-24" />
+      <RaynucPanel context={ctx} open={panelOpen} onOpenChange={setPanelOpen} explainNonce={explainNonce} hintNonce={hintNonce} launcherClassName={cn("bottom-[calc(140px+env(safe-area-inset-bottom))] lg:bottom-24", fb && "max-sm:hidden")} />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { SprintSetup } from "@/components/sprint/sprint-setup";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/sprint" },
   title: "Timed sprint",
   description: "A short timed paper from one subject or topic. No feedback until the end, scored like the real test.",
 };

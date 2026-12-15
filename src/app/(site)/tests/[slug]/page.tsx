@@ -17,6 +17,7 @@ export async function generateMetadata(props: PageProps<"/tests/[slug]">): Promi
   if (!data) return { title: "Entry test" };
   return {
     title: `${data.short_name} pattern, practice & mocks`,
+    alternates: { canonical: `/tests/${slug}` },
     description: `${data.short_name} (${data.university}): ${data.total_mcqs} MCQs in ${data.duration_minutes} minutes. Section-wise pattern, topic practice and full mocks.`,
   };
 }

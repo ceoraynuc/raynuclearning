@@ -3,6 +3,7 @@ import { Container, PageHeader } from "@/components/ui/section";
 import { InstallOptions } from "@/components/site/install-options";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/download" },
   title: "Get the app",
   description: "Install Raynuc Learning on your Android phone, iPhone, iPad or Windows computer.",
 };

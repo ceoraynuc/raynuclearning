@@ -163,7 +163,7 @@ function ChatInner() {
   );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem-4.25rem)] lg:h-dvh">
+    <div className="flex h-[calc(100dvh-var(--demo-h)-var(--app-header-h)-var(--tabbar-h))] lg:h-[calc(100dvh-var(--demo-h))]">
       {/* Conversation list */}
       <aside className="hidden w-64 shrink-0 border-r border-line bg-sidebar md:block">{list}</aside>
       {listOpen && (
@@ -249,7 +249,7 @@ function ChatInner() {
         </div>
 
         <form
-          className="shrink-0 px-3 pb-3 sm:px-5 sm:pb-5"
+          className="shrink-0 px-3 pb-2 sm:px-5 sm:pb-5"
           onSubmit={(e) => {
             e.preventDefault();
             void send(input);
@@ -276,7 +276,7 @@ function ChatInner() {
                 rows={1}
                 maxLength={2000}
                 disabled={outOfQuota || !!aiOff}
-                placeholder="Ask Raynuc anything about your syllabus"
+                placeholder="Ask Raynuc anything"
                 aria-label="Message Raynuc"
                 className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed"
               />
@@ -284,7 +284,7 @@ function ChatInner() {
                 <ArrowUp />
               </Button>
             </div>
-            <p className="mt-2 text-center text-[11px] text-subtle">Raynuc runs on open models and can be wrong. Check important steps against your notes.</p>
+            <p className="mt-1.5 text-center text-[11px] text-subtle">Raynuc runs on open models and can be wrong. Check important steps against your notes.</p>
           </div>
         </form>
       </section>

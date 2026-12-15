@@ -3,6 +3,7 @@ import { AppPage, AppTitle } from "@/components/app/app-shell";
 import { FormulaSheets } from "@/components/formula-sheets/formula-sheets";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/formula-sheets" },
   title: "Formula sheets",
   description: "Chapter-wise formula sheets for entry-test Maths, Physics and Chemistry, with every formula rendered properly.",
 };

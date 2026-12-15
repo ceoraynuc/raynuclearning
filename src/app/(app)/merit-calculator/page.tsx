@@ -8,6 +8,7 @@ import { serverGet } from "@/lib/api/server";
 import type { AggregateFormula } from "@/lib/api/types";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/merit-calculator" },
   title: "Merit calculator",
   description: "Work out your university aggregate from your entry test, FSc and Matric marks.",
 };

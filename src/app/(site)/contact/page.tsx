@@ -5,6 +5,7 @@ import { Container, PageHeader } from "@/components/ui/section";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description: "Questions about preparation, payments or your account? Send us a message.",
 };

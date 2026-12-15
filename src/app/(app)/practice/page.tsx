@@ -5,6 +5,7 @@ import { PracticePicker } from "@/components/practice/practice-picker";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/practice" },
   title: "Practice MCQs by university, subject and topic",
   description: "Topic-wise MCQ practice for Pakistani entry tests with instant feedback, explanations, bookmarks and Raynuc AI.",
 };

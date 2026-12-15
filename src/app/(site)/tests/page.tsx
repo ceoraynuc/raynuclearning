@@ -8,6 +8,7 @@ import { EmptyState, ErrorState } from "@/components/ui/states";
 import { TestMonogram } from "@/components/site/test-monogram";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/tests" },
   title: "Entry tests",
   description: "Patterns, subjects and grand tests for NUST NET, FAST, NED, GIKI, UET ECAT, IBA, LUMS, PIEAS, COMSATS, Air University, MDCAT and more.",
 };

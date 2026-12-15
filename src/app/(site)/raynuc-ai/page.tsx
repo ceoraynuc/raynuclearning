@@ -10,6 +10,7 @@ import { RaynucMark } from "@/components/site/logo";
 import { AiUsageWidget } from "./usage-widget";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/raynuc-ai" },
   title: "Raynuc AI study partner",
   description: "Raynuc explains any question step by step, sits beside you while you practise, and stays silent during live tests until you submit.",
 };

@@ -9,6 +9,8 @@ const config: CapacitorConfig = {
   appName: "Raynuc Learning",
   webDir: "www",
   backgroundColor: "#f3f4ef",
+  // Lets the site know it is running inside the app (it then opens on Today, app-style).
+  appendUserAgent: "RaynucApp",
   server: {
     androidScheme: "https",
     allowNavigation: ["raynuclearning.vercel.app"],

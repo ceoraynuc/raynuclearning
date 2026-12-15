@@ -2,18 +2,12 @@ import type { Metadata, Viewport } from "next";
 import { Figtree, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { DemoBar } from "@/components/demo/demo";
+import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 // Figtree: friendly, rounded and very readable at small sizes; one family for UI and display.
 const sans = Figtree({ variable: "--font-geist-sans", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-
-const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
-  (process.env.RAILWAY_PUBLIC_DOMAIN && `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`) ||
-  "https://raynuclearning.vercel.app"
-).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -28,13 +22,11 @@ export const metadata: Metadata = {
     "Raynuc Learning", "entry test preparation", "NUST NET", "FAST", "NED", "GIKI", "ECAT", "IBA", "LUMS",
     "MCQs", "mock tests", "adaptive tests", "AI tutor", "Pakistan",
   ],
-  alternates: { canonical: "/" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   openGraph: {
     type: "website",
     siteName: "Raynuc Learning",
     locale: "en_PK",
-    url: "/",
     title: "Raynuc Learning — AI-powered entry test preparation",
     description: "Topic-wise MCQs, adaptive tests, university-pattern mocks and Raynuc, your AI study partner.",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Raynuc Learning home page with a practice question" }],

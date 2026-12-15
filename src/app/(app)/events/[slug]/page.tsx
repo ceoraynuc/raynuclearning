@@ -8,7 +8,7 @@ export async function generateMetadata(props: PageProps<"/events/[slug]">): Prom
   const { slug } = await props.params;
   const { data } = await serverGet<EventItem>(`/events/${slug}`, 60);
   if (!data) return { title: "Event" };
-  return { title: data.title, description: data.description ?? `${data.type} event on Raynuc Learning.` };
+  return { title: data.title, alternates: { canonical: `/events/${slug}` }, description: data.description ?? `${data.type} event on Raynuc Learning.` };
 }
 
 export default async function EventPage(props: PageProps<"/events/[slug]">) {

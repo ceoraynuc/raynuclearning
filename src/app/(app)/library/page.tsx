@@ -5,6 +5,7 @@ import { CardGridSkeleton } from "@/components/ui/skeleton";
 import { LibraryBrowser } from "@/components/library/library-browser";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/library" },
   title: "Library — notes, formula sheets, lectures & flashcards",
   description: "Entry-test notes, formula sheets, slides, lectures, past papers and vocabulary flashcards. Some free, everything with Pro.",
 };

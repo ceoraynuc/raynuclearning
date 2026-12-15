@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AggregateCalculator, FormulaTable } from "@/components/aggregate/calculator";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/aggregate-calculator" },
   title: "Aggregate calculator",
   description: "Calculate your merit aggregate for NUST, FAST, NED, GIKI, UET, PIEAS, COMSATS, Air University, MDCAT and more using each university's published weightage.",
 };

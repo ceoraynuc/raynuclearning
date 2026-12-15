@@ -254,3 +254,52 @@ raynuc-logo:not(:defined) {
   border-radius: 50%;
   background: linear-gradient(135deg, #33735f, #28614f);
 }
+
+/* ------------------------------------------------------------------
+   Phone layout: app chrome sizes, used by the top bar, tab bar and
+   full-height screens (Raynuc chat). --demo-h is set while the demo bar shows.
+   ------------------------------------------------------------------ */
+:root {
+  --demo-h: 0px;
+  --app-header-h: calc(3.5rem + env(safe-area-inset-top));
+  --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
+}
+:root:has(#demo-bar) {
+  --demo-h: 28px;
+}
+
+/* Bottom sheet open/close motion (Radix waits for the close animation). */
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+.sheet[data-state="open"] { animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet[data-state="closed"] { animation: sheet-down 0.22s ease-in; }
+.sheet-overlay[data-state="open"] { animation: fade-in 0.2s ease-out; }
+.sheet-overlay[data-state="closed"] { animation: fade-out 0.2s ease-in; }
+
+/* Below the desktop breakpoint the site behaves like an app: no grey tap flash,
+   no double-tap zoom delay, no zoom-on-focus (16px fields), and no page scrollbar. */
+@media (max-width: 1023px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar { display: none; }
+  input, textarea, select { font-size: max(16px, 1em); }
+  .press { transition: transform 0.12s ease, background-color 0.12s ease; }
+  .press:active { transform: scale(0.96); }
+  .press-soft:active { transform: scale(0.985); }
+}
+@media (max-width: 767px) {
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+}
+
+/* Installed app (home-screen PWA or the Android/iOS app): no rubber-band bounce
+   behind the fixed bars, and labels can't be selected by a long press. */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+  nav, header { -webkit-user-select: none; user-select: none; }
+}

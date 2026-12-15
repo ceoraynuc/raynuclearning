@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Container, PageHeader } from "@/components/ui/section";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy policy",
   description: "What Raynuc Learning collects, why, and how you stay in control of your data.",
 };
