@@ -38,6 +38,9 @@ export type User = {
   plan: { slug: string; name: string; is_pro: boolean };
   subscription: { plan: string; ends_at: string; starts_at?: string; status?: string } | null;
   created_at: string;
+  /** Target entry-test date (YYYY-MM-DD), set in onboarding. */
+  test_date?: string | null;
+  onboarded_at?: string | null;
 };
 
 export type LoggedIn = { user: User; token?: string; token_type?: string };

@@ -100,18 +100,10 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
         </div>
       </nav>
 
-      {!collapsed && status === "authenticated" && limits && (
-        <div className="mx-3 mb-3 space-y-3 rounded-2xl bg-surface p-3.5 shadow-sm ring-1 ring-line">
-          <p className="flex items-center justify-between text-[12px] font-semibold">Today <span className="font-normal text-subtle">Resets at midnight</span></p>
-          <Meter label="Practice questions" u={limits.daily_practice_questions} />
-          <Meter label="Adaptive tests" u={limits.daily_adaptive_tests} />
-          <Meter label="Raynuc questions" u={limits.daily_ai_requests} />
-          {user && !user.plan.is_pro && (
-            <Link href="/billing?upgrade=pro" onClick={onNavigate} className="mt-1 flex items-center justify-between rounded-xl bg-raynuc px-3 py-2 text-[13px] font-semibold text-white transition hover:brightness-110">
-              Go Pro <span className="font-normal opacity-90">Rs 399/mo</span>
-            </Link>
-          )}
-        </div>
+      {!collapsed && status === "authenticated" && user && !user.plan.is_pro && (
+        <Link href="/billing?upgrade=pro" onClick={onNavigate} className="mx-3 mb-3 flex items-center justify-between rounded-2xl bg-reward-soft px-4 py-3 text-[14px] font-extrabold text-fg ring-1 ring-reward/40 transition hover:brightness-95">
+          Go Pro <span className="text-[13px] font-semibold text-muted">Rs 399 / month</span>
+        </Link>
       )}
 
       <div className="border-t border-line p-3">
@@ -128,11 +120,19 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
                 )}
               </button>
             </DropdownTrigger>
-            <DropdownContent side="top" align="start" className="w-60">
+            <DropdownContent side="top" align="start" className="w-72">
               <DropdownLabel>
                 <span className="block truncate text-sm font-medium text-fg">{user.email}</span>
                 <Badge variant={user.plan.is_pro ? "pro" : "default"} className="mt-1">{user.plan.name}</Badge>
               </DropdownLabel>
+              {limits && (
+                <div className="mx-2 my-1.5 space-y-2.5 rounded-xl bg-surface-2 p-3">
+                  <p className="text-[12px] font-bold">Today&apos;s usage <span className="font-normal text-subtle">(resets at midnight)</span></p>
+                  <Meter label="Practice questions" u={limits.daily_practice_questions} />
+                  <Meter label="Adaptive tests" u={limits.daily_adaptive_tests} />
+                  <Meter label="Raynuc questions" u={limits.daily_ai_requests} />
+                </div>
+              )}
               <DropdownSeparator />
               <DropdownItem onSelect={() => router.push("/profile")}><UserIcon /> Profile</DropdownItem>
               <DropdownItem onSelect={() => router.push("/billing")}><CreditCard /> Billing</DropdownItem>

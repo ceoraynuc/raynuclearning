@@ -47,7 +47,8 @@ export function Onboarding() {
     setSaving(true);
     const today = todayYmd();
     try {
-      if (picked.join() !== (user.target_universities ?? []).join()) setUser(await api.updateMe({ target_universities: picked }));
+      // Saved to the profile (test_date / onboarded_at in the API) and on this device as a fallback.
+      setUser(await api.updateMe({ target_universities: picked, test_date: testDate || null, onboarded: true }));
       if (withPlan) {
         for (const r of rows.filter((x) => x.on)) {
           const sub = subjectName(r.subjectId);

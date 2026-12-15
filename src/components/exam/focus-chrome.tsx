@@ -11,7 +11,7 @@ export type SaveState = "idle" | "saving" | "saved" | "offline" | "local";
 export type PaletteAnswer = { selected: string | null; flagged: boolean };
 export type PaletteSection = { name: string; start: number; end: number };
 
-/** Countdown in Bricolage. Turns red in the last five minutes. */
+/** Countdown in display type. Turns red in the last five minutes. */
 export function Timer({ seconds, className }: { seconds: number | null; className?: string }) {
   if (seconds === null) return null;
   const low = seconds < 300;

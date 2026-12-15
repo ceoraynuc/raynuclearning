@@ -5,10 +5,10 @@
 // does is stored in this browser's localStorage only. Used when no API URL is configured.
 
 import data from "./data.json";
-import { plannerRoute, type PlannerStore } from "./planner";
+import { plannerRoute, seedPlannerSample, type PlannerStore } from "./planner";
 
 const D = data as any;
-const STORE_KEY = "raynuc.demo.v1";
+const STORE_KEY = "raynuc.demo.v2"; // v2: planner + habits sample for the Pro account
 const DAY = 86_400_000;
 
 export const DEMO_ACCOUNTS = [
@@ -38,7 +38,7 @@ const invalid = (fields: Record<string, string>) =>
 type User = {
   id: number; name: string; email: string; password: string; plan: "free" | "pro"; email_verified: boolean;
   phone: string | null; city: string | null; class_level: string | null; target_universities: string[];
-  created_at: string; sub_starts_at?: string; sub_ends_at?: string;
+  created_at: string; sub_starts_at?: string; sub_ends_at?: string; test_date?: string | null; onboarded_at?: string | null;
 };
 type Item = {
   qid: number; section: { id: number; name: string; duration_minutes: number | null } | null;
@@ -310,6 +310,9 @@ function seed(): Store {
   st.users.push(free, pro);
   sampleHistory(st, free, 7);
   sampleHistory(st, pro, 11);
+  pro.onboarded_at = created;
+  pro.test_date = new Date(now() + 54 * DAY).toISOString().slice(0, 10);
+  seedPlannerSample(st, pro.id, () => st.nextId++, rng(23));
   return st;
 }
 
@@ -343,6 +346,8 @@ function presentUser(u: User) {
     plan: { slug: p.slug, name: p.name, is_pro: isPro(u) },
     subscription: isPro(u) && u.sub_ends_at ? { plan: "pro", ends_at: u.sub_ends_at } : null,
     created_at: u.created_at,
+    test_date: u.test_date ?? null,
+    onboarded_at: u.onboarded_at ?? null,
   };
 }
 
@@ -498,7 +503,8 @@ function route({ method, path, query, body, token }: Req, st: Store): any {
   if (is("PUT", "auth/me") || is("POST", "auth/me")) {
     const u = auth(token);
     if (!(body instanceof FormData)) {
-      for (const k of ["name", "phone", "city", "class_level", "target_universities"] as const) if (body?.[k] !== undefined) (u as any)[k] = body[k];
+      for (const k of ["name", "phone", "city", "class_level", "target_universities", "test_date"] as const) if (body?.[k] !== undefined) (u as any)[k] = body[k];
+      if (body?.onboarded !== undefined) u.onboarded_at = body.onboarded ? iso(now()) : null;
     }
     return { user: presentUser(u) };
   }

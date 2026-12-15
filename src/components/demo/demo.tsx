@@ -20,10 +20,10 @@ export function DemoBar() {
   const qc = useQueryClient();
   if (!DEMO) return null;
   return (
-    <div className="relative z-[55] flex items-center justify-center gap-2 bg-ink px-4 py-1.5 text-center text-[12.5px] text-ink-fg">
+    <div className="relative z-[55] flex items-center justify-center gap-2 border-b border-reward/30 bg-reward-soft px-4 py-1 text-center text-[12.5px] text-fg">
       <FlaskConical className="size-3.5 shrink-0 opacity-80" aria-hidden />
       <p>
-        <span className="font-semibold">Demo mode.</span> <span className="opacity-80">Real question bank, sample accounts<span className="hidden sm:inline">. Everything you do stays in this browser</span>.</span>
+        <span className="font-semibold">Demo mode.</span> <span className="text-muted"><span className="hidden sm:inline">Real question bank, sample accounts. </span>Everything stays in this browser.</span>
       </p>
       <button
         type="button"

@@ -263,7 +263,10 @@ export function Dashboard() {
 
   useEffect(() => {
     if (!user) return;
-    const o = readOnboarding(user.id);
+    // Onboarded on this device, or on any device (profile has onboarded_at).
+    const o =
+      readOnboarding(user.id) ??
+      (user.onboarded_at ? { done: true, testDate: user.test_date ?? null, tests: user.target_universities, at: user.onboarded_at } : null);
     if (!o) router.replace("/welcome");
     // eslint-disable-next-line react-hooks/set-state-in-effect
     else setOb(o);

@@ -157,7 +157,7 @@
   --color-pl-gray-ink: var(--pl-gray-ink);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-display), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, sans-serif;
   --shadow-sm: var(--shadow-sm);
   --shadow-soft: var(--shadow);
   --shadow-lift: var(--shadow-lg);
@@ -191,12 +191,12 @@ body {
   outline-offset: 2px;
 }
 
-/* Display type: Bricolage Grotesque, set tight. */
+/* Display type: Figtree ExtraBold. */
 .display {
   font-family: var(--font-display);
-  font-variation-settings: "opsz" 96;
-  letter-spacing: -0.02em;
-  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
 }
 
 /* The Raynuc blend — reserved for the AI. */

@@ -396,3 +396,54 @@ export function plannerRoute(c: Ctx): any {
   }
   return undefined;
 }
+
+// ---------------------------------------------------------------- sample plan for the Pro demo account
+
+/** A lived-in sample week (labelled as demo data by the demo bar) so the planner and streaks have something to show. */
+export function seedPlannerSample(st: PlannerStore, userId: number, nid: () => number, r: () => number) {
+  const t = localToday();
+  const start = addDays(t, -21);
+  st.blocks ??= [];
+  st.blockStatus ??= {};
+  st.habits ??= [];
+  const created = new Date(toUtc(start)).toISOString();
+  const add = (b: Partial<DemoBlock>) => {
+    const blk: DemoBlock = {
+      id: nid(), userId, title: "", type: "study", start_date: start, start_time: "16:00", end_time: "17:00", subject_id: null, topic_id: null,
+      description: null, color: null, repeat: "none", repeat_days: [], repeat_until: null, reminder_minutes: null, skip_dates: [], created_at: created, ...b,
+    };
+    st.blocks!.push(blk);
+    return blk;
+  };
+  const daily = [
+    add({ title: "Fajr and quiet revision", type: "prayer", start_time: "05:15", end_time: "05:45", color: "teal", repeat: "daily", description: "Prayer, then 15 minutes with yesterday's mistakes." }),
+    add({ title: "College", type: "class", start_time: "08:00", end_time: "13:30", color: "gray", repeat: "weekdays" }),
+    add({ title: "Physics practice", type: "practice", start_time: "16:00", end_time: "17:00", subject_id: 2, topic_id: 21, color: "blue", repeat: "weekdays", reminder_minutes: 10, description: "20 MCQs on current electricity, then read every explanation I got wrong." }),
+    add({ title: "Tea break", type: "break", start_time: "17:00", end_time: "17:15", color: "yellow", repeat: "weekdays" }),
+    add({ title: "Chemistry revision", type: "revision", start_time: "17:15", end_time: "18:00", subject_id: 3, color: "orange", repeat: "custom", repeat_days: [1, 3, 5], description: "Formula sheet, then flashcards." }),
+  ];
+  add({ title: "Grand test (timed)", type: "test", start_time: "10:00", end_time: "12:00", color: "purple", repeat: "custom", repeat_days: [6], description: "Full paper in one sitting, phone in another room." });
+  for (let d = start; d < t; d = addDays(d, 1)) {
+    for (const b of daily) {
+      if (!occursOn(b, d)) continue;
+      const x = r();
+      if (x < 0.72) st.blockStatus[`${b.id}|${d}`] = "done";
+      else if (x < 0.82) st.blockStatus[`${b.id}|${d}`] = "skipped";
+    }
+  }
+  const habit = (h: Partial<DemoHabit>, rate: number) => {
+    const hb: DemoHabit = {
+      id: nid(), userId, name: "", icon: null, color: null, frequency: "daily", days: [], times_per_week: null, target_count: 1, unit: null,
+      time_of_day: null, status: "active", created_at: new Date(toUtc(addDays(t, -40))).toISOString(), checkins: {}, ...h,
+    };
+    for (let d = addDays(t, -40); d < t; d = addDays(d, 1)) {
+      if (hb.frequency === "days" && !hb.days.includes(dow(d))) continue;
+      if (r() < rate + (diffDays(d, t) <= 6 ? 0.3 : 0)) hb.checkins[d] = hb.target_count;
+    }
+    st.habits!.push(hb);
+  };
+  habit({ name: "Solve 20 MCQs", icon: "pencil", color: "blue", target_count: 20, unit: "MCQs", time_of_day: "16:00" }, 0.7);
+  habit({ name: "Fajr", icon: "sunrise", color: "teal", time_of_day: "05:15" }, 0.8);
+  habit({ name: "Revise formulas", icon: "book", color: "orange", frequency: "days", days: [1, 3, 5] }, 0.65);
+  habit({ name: "Sleep by 11", icon: "moon", color: "purple", time_of_day: "23:00" }, 0.55);
+}
