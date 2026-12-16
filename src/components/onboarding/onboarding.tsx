@@ -240,7 +240,7 @@ export function Onboarding() {
 }
 
 function subjectNames(slugs: string[], list: { slug: string; name: string }[] | undefined) {
-  return slugs.map((s) => list?.find((x) => x.slug === s)?.name ?? s).join(", ");
+  return slugs.map((s) => list?.find((x) => x.slug === s)?.name ?? (s.length <= 3 ? s.toUpperCase() : s[0].toUpperCase() + s.slice(1))).join(", ");
 }
 
 export function fmtDate(ymd: string) {

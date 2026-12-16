@@ -323,8 +323,8 @@ export function PracticePicker() {
       {/* Phone: the session settings live in a compact bar above the tab bar. */}
       <div className="fixed inset-x-0 bottom-[var(--tabbar-h)] z-30 border-t border-line bg-bg/95 px-4 pb-3 pt-2.5 backdrop-blur-xl lg:hidden">
         <div className="mb-2 flex items-center gap-2">
-          <Segmented label="Number of questions" value={String(count)} onChange={(v) => setCount(Number(v))} options={counts.map((c) => ({ value: String(c), label: String(c) }))} className="flex-1 [&>button]:flex-1" />
-          <Segmented label="Difficulty" value={difficulty} onChange={setDifficulty} options={difficulties.map((d) => ({ ...d, label: d.label === "Medium" ? "Med" : d.label }))} className="flex-[1.6] [&>button]:flex-1" />
+          <Segmented label="Number of questions" value={String(count)} onChange={(v) => setCount(Number(v))} options={counts.map((c) => ({ value: String(c), label: String(c) }))} className="w-[7.25rem] shrink-0 [&>button]:flex-1 [&>button]:px-0" />
+          <Segmented label="Difficulty" value={difficulty} onChange={setDifficulty} options={difficulties.map((d) => ({ ...d, label: d.label === "Medium" ? "Med" : d.label }))} className="min-w-0 flex-1 [&>button]:flex-1 [&>button]:px-0" />
         </div>
         <Button className="w-full" size="lg" onClick={start} loading={starting} disabled={available === 0}>
           {status === "authenticated" ? `Start ${count}: ${sessionTitle}` : "Log in to start"}

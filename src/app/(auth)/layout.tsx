@@ -14,7 +14,7 @@ const POINTS = [
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:h-dvh lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
+    <div className="grid min-h-[calc(100dvh-var(--demo-h))] lg:h-[calc(100dvh-var(--demo-h))] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
       <aside className="hidden bg-[#2d6b5b] text-white lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
         <Link href="/" className="flex items-center gap-2.5 text-[1.1875rem] font-bold" aria-label="Raynuc Learning home">
           <RaynucMark />

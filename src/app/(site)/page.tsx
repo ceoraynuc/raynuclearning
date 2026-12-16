@@ -84,8 +84,8 @@ export default async function Home() {
             <p className="text-[0.75rem] font-medium text-subtle">Prepare for</p>
             <ul className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto">
               {tests.data.slice(0, 8).map((t) => (
-                <li key={t.id}>
-                  <Link href={`/tests/${t.slug}`} className="flex items-center gap-2 rounded-xl border border-line bg-surface py-1.5 pl-1.5 pr-3 text-[0.8125rem] font-semibold transition-colors hover:border-line-strong">
+                <li key={t.id} className="shrink-0">
+                  <Link href={`/tests/${t.slug}`} className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-line bg-surface py-1.5 pl-1.5 pr-3 text-[0.8125rem] font-semibold transition-colors hover:border-line-strong">
                     <UniversityLogo test={t} size="xs" />
                     {t.short_name}
                   </Link>
