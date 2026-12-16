@@ -10,15 +10,23 @@ import type {
   BlockStatus, Habit, HabitInput, HabitStatus, PlannerBlock, PlannerBlockInput, PlannerOccurrence, PlannerStats,
 } from "./types";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
+/** The live Raynuc backend on Wasmer. Production builds use it unless NEXT_PUBLIC_API_URL says otherwise. */
+export const LIVE_API_URL = "https://backendatraynuc.wasmer.app/api/v1";
+
+const IS_PRODUCTION_BUILD = process.env.NODE_ENV === "production";
+
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || (IS_PRODUCTION_BUILD ? LIVE_API_URL : "http://localhost:8000/api/v1")
+).replace(/\/$/, "");
 
 /**
  * Demo mode runs the whole site against an in-browser copy of the API (src/lib/api/demo) built from
- * the platform's seeded content. It is on when NEXT_PUBLIC_API_MODE=demo, or when no API URL is set
- * (e.g. a Vercel preview before the backend is deployed). Set NEXT_PUBLIC_API_URL to use the real API.
+ * the platform's seeded content. It is on only when NEXT_PUBLIC_API_MODE=demo, or in local development
+ * when no API URL is set. Production builds (Vercel) talk to the real API by default.
  */
 export const DEMO =
-  process.env.NEXT_PUBLIC_API_MODE === "demo" || (process.env.NEXT_PUBLIC_API_MODE !== "live" && !process.env.NEXT_PUBLIC_API_URL);
+  process.env.NEXT_PUBLIC_API_MODE === "demo" ||
+  (process.env.NEXT_PUBLIC_API_MODE !== "live" && !process.env.NEXT_PUBLIC_API_URL && !IS_PRODUCTION_BUILD);
 
 const TOKEN_KEY = "raynuc.token";
 
