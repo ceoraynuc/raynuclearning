@@ -29,16 +29,16 @@ function Featured({ e }: { e: EventItem }) {
         <div>
           <div className="flex flex-wrap gap-1.5">
             {live ? (
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ff4d55] px-1.5 py-0.5 text-[11px] font-semibold text-white"><span className="size-1.5 animate-pulse rounded-full bg-white" /> Live now</span>
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ff4d55] px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white"><span className="size-1.5 animate-pulse rounded-full bg-white" /> Live now</span>
             ) : (
-              <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/80">Next up</span>
+              <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white/80">Next up</span>
             )}
-            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/80">{eventTypeLabel[e.type]}</span>
-            {e.entry_test && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white/80">{e.entry_test.short_name} pattern</span>}
+            <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white/80">{eventTypeLabel[e.type]}</span>
+            {e.entry_test && <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white/80">{e.entry_test.short_name} pattern</span>}
           </div>
-          <h2 className="display mt-4 max-w-lg text-[30px] font-bold leading-tight text-white sm:text-[36px]">{e.title}</h2>
-          {e.description && <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/60">{e.description}</p>}
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-white/60">
+          <h2 className="display mt-4 max-w-lg text-[1.875rem] font-bold leading-tight text-white sm:text-[2.25rem]">{e.title}</h2>
+          {e.description && <p className="mt-3 max-w-lg text-[0.9375rem] leading-relaxed text-white/60">{e.description}</p>}
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] text-white/60">
             <span className="flex items-center gap-1.5"><CalendarClock className="size-4" /> {formatDateTime(e.starts_at)}</span>
             <span className="flex items-center gap-1.5"><Clock className="size-4" /> {e.duration_minutes} min paper</span>
             <span className="flex items-center gap-1.5"><Users className="size-4" /> {e.registrations_count} registered</span>
@@ -53,7 +53,7 @@ function Featured({ e }: { e: EventItem }) {
           </div>
         </div>
         <div>
-          <p className="mb-2 text-[12px] font-medium text-white/50">{live ? "Closes in" : "Starts in"}</p>
+          <p className="mb-2 text-[0.75rem] font-medium text-white/50">{live ? "Closes in" : "Starts in"}</p>
           <DigitCountdown to={live ? e.ends_at : e.starts_at} />
         </div>
       </div>
@@ -66,8 +66,8 @@ function Row({ e }: { e: EventItem }) {
   return (
     <Link href={`/events/${e.slug}`} className="group flex items-center gap-4 rounded-[20px] bg-surface p-4 shadow-sm ring-1 ring-line transition hover:ring-line-strong sm:p-5">
       <div className="grid w-14 shrink-0 place-items-center rounded-2xl bg-surface-2 py-2 text-center">
-        <span className="text-[11px] font-semibold text-danger">{formatDate(e.starts_at, { month: "short" })}</span>
-        <span className="display text-[22px] font-bold leading-none tabular-nums">{new Date(e.starts_at).getDate()}</span>
+        <span className="text-[0.6875rem] font-semibold text-danger">{formatDate(e.starts_at, { month: "short" })}</span>
+        <span className="display text-[1.375rem] font-bold leading-none tabular-nums">{new Date(e.starts_at).getDate()}</span>
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -76,19 +76,19 @@ function Row({ e }: { e: EventItem }) {
           {e.is_pro_only && <Badge variant="pro">Pro</Badge>}
           {e.registered && !finished && <Badge variant="success"><CheckCircle2 /> Registered</Badge>}
         </div>
-        <p className="mt-1.5 truncate text-[15px] font-semibold">{e.title}</p>
-        <p className="text-[13px] text-muted">
+        <p className="mt-1.5 truncate text-[0.9375rem] font-semibold">{e.title}</p>
+        <p className="text-[0.8125rem] text-muted">
           {e.entry_test ? `${e.entry_test.short_name} pattern, ` : ""}
           {e.duration_minutes} min, {e.registrations_count} registered
         </p>
       </div>
       <div className="hidden shrink-0 text-right sm:block">
         {finished ? (
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-brand"><RotateCcw className="size-4" /> Results and replay</span>
+          <span className="inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-brand"><RotateCcw className="size-4" /> Results and replay</span>
         ) : (
           <>
-            <p className="text-[12px] text-subtle">{e.status === "live" ? "Closes in" : "Starts in"}</p>
-            <Countdown to={e.status === "live" ? e.ends_at : e.starts_at} className="text-[15px] font-semibold" />
+            <p className="text-[0.75rem] text-subtle">{e.status === "live" ? "Closes in" : "Starts in"}</p>
+            <Countdown to={e.status === "live" ? e.ends_at : e.starts_at} className="text-[0.9375rem] font-semibold" />
           </>
         )}
       </div>
@@ -159,11 +159,11 @@ export function EventsList() {
 
       <Card variant="muted" className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
         <div>
-          <p className="text-[15px] font-semibold">Prepathon</p>
+          <p className="text-[0.9375rem] font-semibold">Prepathon</p>
           <p className="mt-1 text-sm text-muted">A topic-focused paper on a set day. Good for checking one area against everyone else preparing.</p>
         </div>
         <div>
-          <p className="text-[15px] font-semibold">Mockathon</p>
+          <p className="text-[0.9375rem] font-semibold">Mockathon</p>
           <p className="mt-1 text-sm text-muted">A full paper on a university&apos;s pattern in a fixed window, ranked on a live leaderboard.</p>
         </div>
       </Card>

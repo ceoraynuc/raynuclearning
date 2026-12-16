@@ -25,8 +25,8 @@ export default function AboutPage() {
         description="Raynuc Learning prepares students for Pakistani university entry tests (NUST, FAST, NED, GIKI, UET, IBA, LUMS, MDCAT and more) with practice that adapts to them."
       />
       <div className="grid gap-12 py-14 lg:grid-cols-[1fr_1.3fr]">
-        <h2 className="display text-[30px] font-bold text-balance sm:text-[40px]">Most students only find their weak topics on result day.</h2>
-        <div className="space-y-5 text-[16px] leading-relaxed text-muted">
+        <h2 className="display text-[1.875rem] font-bold text-balance sm:text-[2.5rem]">Most students only find their weak topics on result day.</h2>
+        <div className="space-y-5 text-[1rem] leading-relaxed text-muted">
           <p>
             Raynuc began with Rayyan&apos;s own preparation. A disappointing first attempt made one thing obvious: studying more hours wasn&apos;t
             the problem; studying the wrong things was. Rebuilding the plan around the topics he kept missing changed the results that followed.
@@ -42,12 +42,12 @@ export default function AboutPage() {
         </div>
       </div>
       <section className="border-t border-line py-16">
-        <h2 className="display text-[30px] font-bold sm:text-[40px]">What we hold ourselves to</h2>
+        <h2 className="display text-[1.875rem] font-bold sm:text-[2.5rem]">What we hold ourselves to</h2>
         <div className="mt-10 grid overflow-hidden rounded-[24px] bg-surface shadow-sm ring-1 ring-line sm:grid-cols-2">
           {principles.map((p, i) => (
             <div key={p.t} className={`p-7 sm:p-8 ${i % 2 ? "sm:border-l" : ""} ${i >= 2 ? "border-t" : i === 1 ? "border-t sm:border-t-0" : ""} border-line`}>
-              <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{p.t}</h3>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{p.d}</p>
+              <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{p.t}</h3>
+              <p className="mt-2 text-[0.9062rem] leading-relaxed text-muted">{p.d}</p>
             </div>
           ))}
         </div>

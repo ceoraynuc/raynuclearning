@@ -84,7 +84,7 @@ function BookmarkCard({ b }: { b: Bookmark }) {
           {!remove.isPending && <BookmarkX />}
         </Button>
       </div>
-      <MathText as="div" text={q.stem} className="mt-4 text-[15px] leading-relaxed" />
+      <MathText as="div" text={q.stem} className="mt-4 text-[0.9375rem] leading-relaxed" />
       {q.image_url && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={q.image_url} alt="Question figure" className="mt-3 max-h-64 rounded-lg border border-line" />

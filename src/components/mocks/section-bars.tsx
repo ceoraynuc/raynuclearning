@@ -10,7 +10,7 @@ export function SectionBars({ sections, questions, className, dense }: { section
   return (
     <ul className={cn(dense ? "space-y-2" : "space-y-2.5", className)}>
       {sections.map((s) => (
-        <li key={s.id} className="grid grid-cols-[minmax(0,9.5rem)_1fr_2.25rem] items-center gap-3 text-[13px]">
+        <li key={s.id} className="grid grid-cols-[minmax(0,9.5rem)_1fr_2.25rem] items-center gap-3 text-[0.8125rem]">
           <span className="truncate text-muted">{s.name}</span>
           <span className="h-1.5 overflow-hidden rounded-full bg-surface-3">
             <span className="block h-full rounded-full bg-brand" style={{ width: `${(s.mcq_count / max) * 100}%` }} />

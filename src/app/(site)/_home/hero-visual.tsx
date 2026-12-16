@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Sparkles, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
+import { RaynucMark } from "@/components/site/logo";
 import { MathText } from "@/components/ui/math-text";
 import { Badge } from "@/components/ui/badge";
 import type { EventItem, Question } from "@/lib/api/types";
@@ -20,29 +21,26 @@ export function HeroVisual({ question, event, questionCount }: { question: Quest
 
   return (
     <div className="relative mx-auto w-full max-w-[540px] lg:mx-0 lg:ml-auto">
-      {/* Glow */}
-      <div className="pointer-events-none absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(60%_50%_at_60%_40%,rgb(34_81_255/0.16),transparent_70%)] dark:bg-[radial-gradient(60%_50%_at_60%_40%,rgb(77_116_255/0.22),transparent_70%)]" aria-hidden />
-
       {/* Question card */}
       {question && (
         <motion.div {...enter(0.05)} className="relative rounded-[28px] bg-surface p-6 shadow-lift ring-1 ring-line/70 sm:p-7">
-          <div className="flex items-center gap-2 text-[13px] text-muted">
+          <div className="flex items-center gap-2 text-[0.8125rem] text-muted">
             <span className="font-semibold text-fg">Question 1</span>
             <span className="text-subtle">of 20</span>
             <span className="ml-1">{question.topic?.name}</span>
             <Badge className="ml-auto capitalize">{question.difficulty}</Badge>
           </div>
-          <MathText as="p" text={question.stem} className="mt-4 text-[19px] font-medium leading-snug tracking-[-0.01em]" />
+          <MathText as="p" text={question.stem} className="mt-4 text-[1.1875rem] font-medium leading-snug tracking-[-0.01em]" />
           <ul className="mt-5 grid gap-2.5">
             {question.options.map((o, i) => (
               <li
                 key={o.key}
                 className={cn(
-                  "flex items-center gap-3 rounded-2xl px-4 py-3 text-[15px] ring-1",
-                  i === 2 ? "bg-brand-soft ring-brand" : "bg-surface ring-line",
+                  "flex items-center gap-3 rounded-xl border px-4 py-3 text-[0.9375rem]",
+                  i === 2 ? "border-brand bg-brand-soft" : "border-line bg-surface",
                 )}
               >
-                <span className={cn("grid size-7 place-items-center rounded-full text-[13px] font-semibold", i === 2 ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted")}>{o.key}</span>
+                <span className={cn("grid size-7 place-items-center rounded-full text-[0.8125rem] font-semibold", i === 2 ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted")}>{o.key}</span>
                 <MathText text={o.text} />
               </li>
             ))}
@@ -54,12 +52,12 @@ export function HeroVisual({ question, event, questionCount }: { question: Quest
       <motion.div {...enter(0.35)} className="relative -mt-12 ml-auto mr-[-8px] w-[86%] max-w-[340px] sm:mr-[-28px]">
         <div className="rounded-[24px] bg-surface p-4 shadow-lift ring-1 ring-line/70">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-7 place-items-center rounded-full bg-raynuc text-white"><Sparkles className="size-3.5" /></span>
-            <span className="text-[13px] font-semibold">Raynuc</span>
-            <span className="ml-auto rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-muted">Hint only</span>
+            <RaynucMark className="size-7" />
+            <span className="text-[0.8125rem] font-semibold">Raynuc</span>
+            <span className="ml-auto rounded-md bg-surface-2 px-1.5 py-0.5 text-[0.6875rem] font-medium text-muted">Hint only</span>
           </div>
-          <p className="ml-auto mt-3 w-fit rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-[13.5px] text-brand-fg">Can I get a hint without the answer?</p>
-          <p className="mt-2 w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-3.5 py-2.5 text-[13.5px] leading-relaxed">
+          <p className="ml-auto mt-3 w-fit rounded-2xl rounded-br-md bg-brand px-3.5 py-2 text-[0.8438rem] text-brand-fg">Can I get a hint without the answer?</p>
+          <p className="mt-2 w-[92%] rounded-2xl rounded-bl-md bg-surface-2 px-3.5 py-2.5 text-[0.8438rem] leading-relaxed">
             {isTrig ? (
               <MathText text={"Notice that $35^\\circ + 55^\\circ = 90^\\circ$. Which identity turns $\\sin 55^\\circ$ into something about $35^\\circ$?"} />
             ) : (
@@ -72,14 +70,14 @@ export function HeroVisual({ question, event, questionCount }: { question: Quest
       {/* Event countdown / live count */}
       <motion.div {...enter(0.55)} className="absolute -left-3 bottom-[-18px] hidden sm:block lg:-left-12">
         {event ? (
-          <div className="rounded-[22px] bg-[#0f1218] p-4 text-white shadow-lift ring-1 ring-white/10">
-            <p className="flex items-center gap-1.5 text-[12px] font-medium text-white/70"><Trophy className="size-3.5" /> {event.type === "mockathon" ? "Mockathon" : "Prepathon"} starts in</p>
+          <div className="rounded-[22px] bg-[#2d6b5b] p-4 text-white shadow-lift">
+            <p className="flex items-center gap-1.5 text-[0.75rem] font-medium text-white/70"><Trophy className="size-3.5" /> {event.type === "mockathon" ? "Mockathon" : "Prepathon"} starts in</p>
             <Countdown to={event.starts_at} size="sm" tone="dark" className="mt-2.5" />
           </div>
         ) : questionCount !== null ? (
-          <div className="rounded-[22px] bg-[#0f1218] px-5 py-4 text-white shadow-lift">
-            <p className="display text-[30px] font-bold tabular-nums">{questionCount.toLocaleString("en-PK")}</p>
-            <p className="text-[12px] text-white/65">questions ready to practise</p>
+          <div className="rounded-[22px] bg-[#2d6b5b] px-5 py-4 text-white shadow-lift">
+            <p className="display text-[1.875rem] font-bold tabular-nums">{questionCount.toLocaleString("en-PK")}</p>
+            <p className="text-[0.75rem] text-white/65">questions ready to practise</p>
           </div>
         ) : null}
       </motion.div>

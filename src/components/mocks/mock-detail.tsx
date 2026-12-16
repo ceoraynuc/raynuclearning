@@ -56,7 +56,7 @@ export function MockDetailView({ slug }: { slug: string }) {
 
   return (
     <div>
-      <Link href={t ? `/mocks?test=${t.slug}` : "/mocks"} className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand hover:underline">
+      <Link href={t ? `/mocks?test=${t.slug}` : "/mocks"} className="inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-brand hover:underline">
         <ArrowLeft className="size-4" /> Grand tests
       </Link>
       <header className="mt-6 flex flex-col gap-6 pb-2 lg:flex-row lg:items-end lg:justify-between">
@@ -65,8 +65,8 @@ export function MockDetailView({ slug }: { slug: string }) {
             {t && <Badge>{t.short_name}</Badge>}
             {m.is_pro ? <Badge variant="pro">{m.locked && <Lock />}Pro</Badge> : <Badge variant="success">Free</Badge>}
           </div>
-          <h1 className="display mt-3 text-[32px] font-bold text-balance sm:text-[40px]">{m.title}</h1>
-          {m.description && <p className="mt-3 text-[15px] leading-relaxed text-muted">{m.description}</p>}
+          <h1 className="display mt-3 text-[2rem] font-bold text-balance sm:text-[2.5rem]">{m.title}</h1>
+          {m.description && <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">{m.description}</p>}
         </div>
         {!m.locked && (
           <Button size="lg" onClick={onStart} loading={start.isPending} className="w-full lg:w-auto">
@@ -89,7 +89,7 @@ export function MockDetailView({ slug }: { slug: string }) {
       <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_340px]">
         <Card className="self-start">
           <CardContent>
-            <h2 className="text-[15px] font-semibold">Paper pattern</h2>
+            <h2 className="text-[0.9375rem] font-semibold">Paper pattern</h2>
             {sections.length === 0 ? (
               <p className="mt-3 text-sm text-muted">One mixed section.</p>
             ) : (
@@ -140,7 +140,7 @@ export function MockDetailView({ slug }: { slug: string }) {
           )}
           <Card>
             <CardContent>
-              <h2 className="text-[15px] font-semibold">How it works</h2>
+              <h2 className="text-[0.9375rem] font-semibold">How it works</h2>
               <ul className="mt-4 space-y-3 text-sm text-muted">
                 <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-brand" />One {m.duration_minutes}-minute timer runs on the server. The paper submits itself when time is up, even if you close the tab.</li>
                 <li className="flex gap-3"><LayoutGrid className="mt-0.5 size-4 shrink-0 text-brand" />Jump between sections and questions with the palette. Change answers any time before submitting.</li>

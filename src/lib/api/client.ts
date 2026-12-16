@@ -140,7 +140,7 @@ export const api = {
     request<LoggedIn>("/auth/login", { method: "POST", body: { ...b, device_name: "web" } }),
   logout: () => request<unknown>("/auth/logout", { method: "POST" }),
   me: () => request<{ user: User }>("/auth/me").then((r) => r.user),
-  updateMe: (b: Partial<Pick<User, "name" | "phone" | "city" | "class_level" | "target_universities" | "test_date">> & { onboarded?: boolean }) =>
+  updateMe: (b: Partial<Pick<User, "name" | "phone" | "city" | "class_level" | "target_universities" | "test_date" | "prep">> & { onboarded?: boolean }) =>
     request<{ user: User }>("/auth/me", { method: "PUT", body: b }).then((r) => r.user),
   uploadAvatar: (file: File) => {
     const f = new FormData();

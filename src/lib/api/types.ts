@@ -41,7 +41,24 @@ export type User = {
   /** Target entry-test date (YYYY-MM-DD), set in onboarding. */
   test_date?: string | null;
   onboarded_at?: string | null;
+  /** What the student is preparing for (university, field, subjects, round), set in setup. */
+  prep?: PrepProfile | null;
 };
+
+/** One university the student is preparing for. */
+export type PrepTarget = {
+  /** Entry test slug, e.g. "nust-net". */
+  test: string;
+  /** Field or programme, e.g. "Engineering". */
+  field: string | null;
+  /** Subject slugs to study. */
+  subjects: string[];
+  /** Round or series they're applying in, e.g. "Series 2". */
+  round: string | null;
+  /** Test date for that round (YYYY-MM-DD). */
+  test_date: string | null;
+};
+export type PrepProfile = { targets: PrepTarget[]; active: number };
 
 export type LoggedIn = { user: User; token?: string; token_type?: string };
 
@@ -69,6 +86,12 @@ export type EntryTest = {
   marks_per_correct: number;
   negative_marking: number;
   mocks_count?: number;
+  /** Official logo, uploaded by an admin. */
+  logo_url?: string | null;
+  /** Fields of study this test admits to, set by an admin (falls back to aggregate formula programmes). */
+  fields?: { name: string; subjects?: string[] }[] | null;
+  /** Rounds or series with their test dates, set by an admin. */
+  rounds?: { name: string; test_date: string | null }[] | null;
 };
 
 export type PatternSection = {

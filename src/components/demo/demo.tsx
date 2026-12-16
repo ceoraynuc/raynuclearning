@@ -20,7 +20,7 @@ export function DemoBar() {
   const qc = useQueryClient();
   if (!DEMO) return null;
   return (
-    <div id="demo-bar" className="relative z-[55] flex h-7 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b border-reward/30 bg-reward-soft px-4 text-center text-[12.5px] text-fg">
+    <div id="demo-bar" className="relative z-[55] flex h-7 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border-b border-reward/30 bg-reward-soft px-4 text-center text-[0.7812rem] text-fg">
       <FlaskConical className="size-3.5 shrink-0 opacity-80" aria-hidden />
       <p>
         <span className="font-semibold">Demo mode.</span> <span className="text-muted"><span className="hidden sm:inline">Real question bank, sample accounts. Everything stays in this browser.</span><span className="sm:hidden">Sample data on this device.</span></span>
@@ -50,15 +50,14 @@ export function DemoLogins({ onDone }: { onDone: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   if (!DEMO) return null;
   return (
-    <div className="mb-6 rounded-2xl bg-brand-soft/60 p-4 ring-1 ring-brand/15">
-      <p className="text-sm font-semibold">Try the demo</p>
-      <p className="mt-0.5 text-[13px] text-muted">Both accounts use the password <span className="font-mono text-fg">demo1234</span> and come with some sample practice history.</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+    <div className="mb-5">
+      <div className="grid grid-cols-2 gap-2">
         {demoAccounts.map((a) => (
           <button
             key={a.email}
             type="button"
             disabled={!!busy}
+            title={`${a.email} · ${a.hint}`}
             onClick={async () => {
               setBusy(a.email);
               try {
@@ -69,13 +68,14 @@ export function DemoLogins({ onDone }: { onDone: () => void }) {
                 setBusy(null);
               }
             }}
-            className="rounded-xl bg-surface p-3 text-left shadow-sm ring-1 ring-line transition hover:ring-brand/40 disabled:opacity-60"
+            className="h-11 rounded-xl border border-line-strong bg-surface px-3 text-[0.875rem] font-semibold transition-colors hover:border-brand/50 hover:bg-brand-soft/40 disabled:opacity-60"
           >
-            <span className="block text-[13px] font-semibold">{busy === a.email ? "Signing in…" : `Log in with ${a.label}`}</span>
-            <span className="mt-0.5 block text-[12px] text-muted">{a.email}</span>
-            <span className="mt-0.5 block text-[12px] text-subtle">{a.hint}</span>
+            {busy === a.email ? "Signing in…" : `Demo: ${a.label}`}
           </button>
         ))}
+      </div>
+      <div className="mt-5 flex items-center gap-3 text-[0.75rem] text-subtle">
+        <span className="h-px flex-1 bg-line" />or log in with email<span className="h-px flex-1 bg-line" />
       </div>
     </div>
   );

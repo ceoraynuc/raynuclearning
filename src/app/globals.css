@@ -169,8 +169,19 @@
   }
 }
 
+/* Root sizing: everything is in rem, so the whole UI follows the root font size.
+   100% respects the reader's browser setting (16px by default); very large
+   screens get a little more, and short laptop screens stay compact enough that
+   each screen's main content fits without scrolling. */
 html {
   -webkit-text-size-adjust: 100%;
+  font-size: 100%;
+}
+@media (min-width: 1600px) and (min-height: 900px) {
+  html { font-size: 106.25%; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  html { font-size: 93.75%; }
 }
 
 body {
@@ -200,14 +211,12 @@ body {
 }
 
 /* The Raynuc blend — reserved for the AI. */
+/* Raynuc (the AI) uses the brand colour as a flat fill. No gradients anywhere. */
 .bg-raynuc {
-  background-image: linear-gradient(135deg, #2d6b5b 0%, #3e9a80 100%);
+  background-color: var(--brand);
 }
 .text-raynuc {
-  background-image: linear-gradient(135deg, var(--brand) 0%, var(--ai) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--brand);
 }
 
 .prose-raynuc {
@@ -252,7 +261,7 @@ body {
 raynuc-logo:not(:defined) {
   display: inline-block;
   border-radius: 50%;
-  background: linear-gradient(135deg, #33735f, #28614f);
+  background: #2d6b5b;
 }
 
 /* ------------------------------------------------------------------
@@ -265,7 +274,7 @@ raynuc-logo:not(:defined) {
   --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
 }
 :root:has(#demo-bar) {
-  --demo-h: 28px;
+  --demo-h: 1.75rem;
 }
 
 /* Bottom sheet open/close motion (Radix waits for the close animation). */

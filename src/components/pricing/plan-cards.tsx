@@ -20,23 +20,23 @@ export function PlanCards({ plans, className }: { plans: Plan[]; className?: str
             )}
           >
             <div className="flex items-center gap-2">
-              <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{p.name}</h3>
+              <h3 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">{p.name}</h3>
               {pro && <Badge variant="pro">Everything unlocked</Badge>}
             </div>
-            {p.description && <p className="mt-1.5 text-[14px] text-muted">{p.description}</p>}
+            {p.description && <p className="mt-1.5 text-[0.875rem] text-muted">{p.description}</p>}
             <p className="mt-7 flex items-baseline gap-2">
               {p.is_free ? (
-                <span className="display text-[56px] font-bold">Free</span>
+                <span className="display text-[3.5rem] font-bold">Free</span>
               ) : (
                 <>
-                  <span className="text-[17px] font-semibold text-muted">Rs</span>
-                  <span className="display text-[56px] font-bold tabular-nums">{nf.format(p.price)}</span>
-                  <span className="text-[14px] text-muted">per {p.duration_days} days</span>
+                  <span className="text-[1.0625rem] font-semibold text-muted">Rs</span>
+                  <span className="display text-[3.5rem] font-bold tabular-nums">{nf.format(p.price)}</span>
+                  <span className="text-[0.875rem] text-muted">per {p.duration_days} days</span>
                 </>
               )}
             </p>
-            <p className="mt-1 text-[13px] text-subtle">{p.is_free ? "No card, no time limit." : "Pay by JazzCash, Easypaisa or bank transfer."}</p>
-            <ul className="mt-7 flex-1 space-y-3 text-[14px]">
+            <p className="mt-1 text-[0.8125rem] text-subtle">{p.is_free ? "No card, no time limit." : "Pay by JazzCash, Easypaisa or bank transfer."}</p>
+            <ul className="mt-7 flex-1 space-y-3 text-[0.875rem]">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-3">
                   <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full", pro ? "bg-brand text-brand-fg" : "bg-surface-2 text-fg")}>

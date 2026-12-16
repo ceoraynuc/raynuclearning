@@ -38,7 +38,7 @@ const invalid = (fields: Record<string, string>) =>
 type User = {
   id: number; name: string; email: string; password: string; plan: "free" | "pro"; email_verified: boolean;
   phone: string | null; city: string | null; class_level: string | null; target_universities: string[];
-  created_at: string; sub_starts_at?: string; sub_ends_at?: string; test_date?: string | null; onboarded_at?: string | null;
+  created_at: string; sub_starts_at?: string; sub_ends_at?: string; test_date?: string | null; onboarded_at?: string | null; prep?: unknown;
 };
 type Item = {
   qid: number; section: { id: number; name: string; duration_minutes: number | null } | null;
@@ -348,6 +348,7 @@ function presentUser(u: User) {
     created_at: u.created_at,
     test_date: u.test_date ?? null,
     onboarded_at: u.onboarded_at ?? null,
+    prep: u.prep ?? null,
   };
 }
 
@@ -503,7 +504,7 @@ function route({ method, path, query, body, token }: Req, st: Store): any {
   if (is("PUT", "auth/me") || is("POST", "auth/me")) {
     const u = auth(token);
     if (!(body instanceof FormData)) {
-      for (const k of ["name", "phone", "city", "class_level", "target_universities", "test_date"] as const) if (body?.[k] !== undefined) (u as any)[k] = body[k];
+      for (const k of ["name", "phone", "city", "class_level", "target_universities", "test_date", "prep"] as const) if (body?.[k] !== undefined) (u as any)[k] = body[k];
       if (body?.onboarded !== undefined) u.onboarded_at = body.onboarded ? iso(now()) : null;
     }
     return { user: presentUser(u) };
@@ -841,6 +842,11 @@ function route({ method, path, query, body, token }: Req, st: Store): any {
     const q = body?.question_id ? Q.get(body.question_id) : null;
     const it = a && q ? a.items.find((i) => i.qid === q.id) : null;
     const answered = !!it && (!!it.answered_at || !!a?.submitted_at);
+    // Admin-written explanation: answered from the bank, no model call, but it still uses one of today's Raynuc credits.
+    if (explain && !live && q && String(q.explanation ?? "").trim()) {
+      const reply = storedReply(q, body?.selected_option ?? it?.selected ?? null);
+      return { data: { reply, driver: "stored", model: "none", usage: { limit: usage.limit, remaining: usage.remaining } } };
+    }
     const reply = live
       ? "I can't help with questions from a live test. Submit your paper and I'll walk you through every question step by step."
       : demoReply(String(body?.message ?? ""), q, explain || answered, body?.selected_option ?? it?.selected ?? null);
@@ -954,6 +960,11 @@ function startPaper(u: User, mockSlug: string, mode: "mock" | "event", title: st
   a.id = nid();
   st.attempts.push(a);
   return a;
+}
+
+function storedReply(q: any, selected: string | null) {
+  const intro = selected && selected !== q.correct_option ? `You chose ${selected}; the correct answer is ${q.correct_option}.` : `The correct answer is ${q.correct_option}.`;
+  return `${intro}\n\n${String(q.explanation).trim()}`;
 }
 
 function demoReply(message: string, q: any, mayReveal: boolean, selected: string | null) {

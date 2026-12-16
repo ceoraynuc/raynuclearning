@@ -71,7 +71,7 @@ export default function PrivacyPage() {
   return (
     <Container>
       <PageHeader eyebrow="Legal" title="Privacy policy" description="Last updated 9 December 2026." />
-      <article className="prose-raynuc max-w-3xl rounded-[28px] bg-surface p-7 pb-10 text-[15.5px] text-muted shadow-sm ring-1 ring-line sm:p-12 [&_h2]:text-fg [&_strong]:text-fg">
+      <article className="prose-raynuc max-w-3xl rounded-[28px] bg-surface p-7 pb-10 text-[0.9688rem] text-muted shadow-sm ring-1 ring-line sm:p-12 [&_h2]:text-fg [&_strong]:text-fg">
         {sections.map((s) => (
           <section key={s.h}>
             <h2>{s.h}</h2>

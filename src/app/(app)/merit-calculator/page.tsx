@@ -31,8 +31,8 @@ export default async function MeritCalculatorPage() {
             <AggregateCalculator formulas={data} compact />
           </Suspense>
           <section className="mt-12">
-            <h2 className="display text-[26px] font-bold">Every formula at a glance</h2>
-            <p className="mt-1.5 max-w-2xl text-[15px] text-muted">How much each university weighs the entry test against FSc and Matric.</p>
+            <h2 className="display text-[1.625rem] font-bold">Every formula at a glance</h2>
+            <p className="mt-1.5 max-w-2xl text-[0.9375rem] text-muted">How much each university weighs the entry test against FSc and Matric.</p>
             <div className="mt-5"><FormulaTable formulas={data} /></div>
           </section>
         </>

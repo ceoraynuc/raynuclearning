@@ -33,15 +33,15 @@ export function TodayPlanCard({ className }: { className?: string }) {
   return (
     <Card className={cn("flex flex-col p-5 sm:p-6", className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[18px] font-bold tracking-tight">Today&apos;s plan</h2>
-        <Link href="/plan" className="flex items-center text-[14px] font-bold text-brand hover:underline">Open planner <ChevronRight className="size-4" /></Link>
+        <h2 className="text-[1.125rem] font-bold tracking-tight">Today&apos;s plan</h2>
+        <Link href="/plan" className="flex items-center text-[0.875rem] font-bold text-brand hover:underline">Open planner <ChevronRight className="size-4" /></Link>
       </div>
       {q.isPending ? (
         <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14" />)}</div>
       ) : !q.data?.length ? (
         <div className="flex flex-1 flex-col items-start justify-center gap-3 rounded-2xl bg-surface-2 p-5">
           <p className="font-semibold">No blocks planned for today.</p>
-          <p className="text-[14px] text-muted">Give your day a shape: a practice hour, a short break, some revision.</p>
+          <p className="text-[0.875rem] text-muted">Give your day a shape: a practice hour, a short break, some revision.</p>
           <Button size="sm" onClick={() => d.create({ date: today, start: "16:00", end: "17:00", type: "practice" })}><CalendarPlus /> Plan today</Button>
         </div>
       ) : (
@@ -64,8 +64,8 @@ export function TodayPlanCard({ className }: { className?: string }) {
                     {b.status === "done" ? <Check className="size-5" strokeWidth={3} /> : <M.icon className="size-4" />}
                   </button>
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => d.open(b)}>
-                    <span className={cn("block truncate text-[15px] font-bold", b.status === "done" && "text-muted line-through")}>{b.title}</span>
-                    <span className="block text-[12.5px] text-muted">
+                    <span className={cn("block truncate text-[0.9375rem] font-bold", b.status === "done" && "text-muted line-through")}>{b.title}</span>
+                    <span className="block text-[0.7812rem] text-muted">
                       {fmtTime(b.start_time)} – {fmtTime(b.end_time)}
                       {current ? <b className="ml-1.5 text-brand">Now</b> : past && b.status === "planned" ? <span className="ml-1.5">(earlier)</span> : null}
                     </span>
@@ -95,15 +95,15 @@ export function TodayHabitsCard({ className }: { className?: string }) {
   return (
     <Card className={cn("p-5 sm:p-6", className)}>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[18px] font-bold tracking-tight">Habits {due.length > 0 && <span className="ml-1 text-[14px] font-semibold text-muted">{done}/{due.length} today</span>}</h2>
-        <Link href="/plan/habits" className="flex items-center text-[14px] font-bold text-brand hover:underline">All habits <ChevronRight className="size-4" /></Link>
+        <h2 className="text-[1.125rem] font-bold tracking-tight">Habits {due.length > 0 && <span className="ml-1 text-[0.875rem] font-semibold text-muted">{done}/{due.length} today</span>}</h2>
+        <Link href="/plan/habits" className="flex items-center text-[0.875rem] font-bold text-brand hover:underline">All habits <ChevronRight className="size-4" /></Link>
       </div>
       {q.isPending ? (
         <Skeleton className="h-16" />
       ) : list.length === 0 ? (
         <div className="flex flex-col items-start gap-3 rounded-2xl bg-surface-2 p-5 sm:flex-row sm:items-center">
           <Sprout className="size-6 text-success" />
-          <p className="flex-1 text-[14px] text-muted">One small daily habit, like 20 MCQs a day, beats a big plan you can&apos;t keep.</p>
+          <p className="flex-1 text-[0.875rem] text-muted">One small daily habit, like 20 MCQs a day, beats a big plan you can&apos;t keep.</p>
           <Button asChild size="sm" variant="secondary"><Link href="/plan/habits">Add a habit</Link></Button>
         </div>
       ) : (
@@ -112,8 +112,8 @@ export function TodayHabitsCard({ className }: { className?: string }) {
             <li key={h.id} className="flex items-center gap-3 rounded-2xl bg-surface-2/60 p-3" data-habit={h.name}>
               <CheckInButton habit={h} />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-bold">{h.name}</p>
-                <p className="truncate text-[12.5px] text-muted" data-streak={h.stats.current_streak} title={encouragement(h)}>
+                <p className="truncate text-[0.9375rem] font-bold">{h.name}</p>
+                <p className="truncate text-[0.7812rem] text-muted" data-streak={h.stats.current_streak} title={encouragement(h)}>
                   <Flame className={cn("-mt-0.5 mr-1 inline size-3.5", h.stats.current_streak > 0 ? "text-pl-orange" : "")} />
                   <b className="text-fg">{h.stats.current_streak} {h.stats.streak_unit}{h.stats.current_streak === 1 ? "" : "s"}</b>. {encouragement(h)}
                 </p>
@@ -128,7 +128,7 @@ export function TodayHabitsCard({ className }: { className?: string }) {
 
 export function PlanLink() {
   return (
-    <Link href="/plan" className="inline-flex items-center gap-1 text-[14px] font-bold text-brand hover:underline">
+    <Link href="/plan" className="inline-flex items-center gap-1 text-[0.875rem] font-bold text-brand hover:underline">
       Plan your day <ArrowRight className="size-4" />
     </Link>
   );

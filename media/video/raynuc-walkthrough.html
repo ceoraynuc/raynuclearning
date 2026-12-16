@@ -1,0 +1,680 @@
+<meta charset="utf-8">
+<title>Raynuc Learning walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700;800&display=block">
+<style>
+/* Layout: an editing-suite player. One dark look by choice: the stage, then the transport bar under it. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0d;
+  --panel: #141417;
+  --ink: #f2f0ea;
+  --dim: #8d8c93;
+  --line: #26262c;
+  --accent: #ffd60a;
+  --display: "Anton", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 28px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 14px; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; }
+.name { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 4vw, 40px); letter-spacing: 0.02em; text-transform: uppercase; margin: 0; line-height: 1; }
+.name em { font-family: var(--serif); font-style: italic; text-transform: none; color: var(--accent); letter-spacing: 0; font-size: 1.12em; }
+.meta { color: var(--dim); font-size: 14px; margin: 0; }
+.stage { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.bar button, .bar label.btn {
+  font: 600 14px var(--body); color: var(--ink); background: transparent; border: 1px solid var(--line);
+  border-radius: 7px; padding: 8px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.bar button:hover, .bar label.btn:hover { border-color: var(--dim); }
+.bar button:focus-visible, .bar label.btn:focus-within, #scrub:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bar button[aria-pressed="true"] { background: var(--accent); color: #0b0b0d; border-color: var(--accent); }
+#play { min-width: 82px; justify-content: center; background: var(--ink); color: #0b0b0d; border-color: var(--ink); }
+#scrub { flex: 1 1 220px; min-width: 0; accent-color: var(--accent); }
+#time { font: 600 14px var(--body); font-variant-numeric: tabular-nums; color: var(--dim); min-width: 92px; text-align: right; }
+#vofile { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.note { color: var(--dim); font-size: 13px; margin: 0; max-width: 70ch; }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1 class="name">Software <em>Walkthrough</em></h1>
+    <p class="meta">Raynuc Learning · 26 s · drawn in code, sound synthesized</p>
+  </div>
+  <div class="stage"><canvas id="stage" width="1280" height="720" aria-label="Raynuc Learning walkthrough"></canvas></div>
+  <div class="bar">
+    <button id="play" type="button">Play</button>
+    <input id="scrub" type="range" min="0" max="26" step="0.01" value="0" aria-label="Scrub timeline">
+    <span id="time">0.00 / 26.00</span>
+    <button id="sound" type="button" aria-pressed="true">Sound on</button>
+    <button id="loop" type="button" aria-pressed="true">Loop</button>
+    <label class="btn" for="vofile">Load voiceover<input id="vofile" type="file" accept="audio/*"></label>
+  </div>
+  <p class="note" id="vonote">Load a voiceover to play it in sync. The effects switch to a lighter mix under narration.</p>
+</div>
+
+<script>
+// =====================================================================================================
+// CREATOR MOTION GRAPHICS  ·  core helpers (CM), sound kit (SFX), style, player
+// Every frame is a pure function of t. All randomness is seeded. Times are seconds.
+// =====================================================================================================
+const CM = (() => {
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const span = (t, a, b) => clamp((t - a) / (b - a));
+  const rotl = (x, k) => (x << k) | (x >>> (32 - k));
+  const hash = (s) => { s = String(s); let h = 0x9e3779b1; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 0x85ebca6b); h ^= h >>> 13; } return h >>> 0; };
+  // xoshiro128** style generator, seeded from a number or string
+  const rng = (seed) => {
+    const s = typeof seed === 'number' ? seed >>> 0 : hash(seed);
+    let a = (s ^ 0xa5a5a5a5) >>> 0, b = (Math.imul(s, 0x27d4eb2d) >>> 0) || 1, c = (0x165667b1 ^ s) >>> 0, d = (rotl(s, 7) >>> 0) || 7;
+    const r = () => { const res = Math.imul(rotl(Math.imul(b, 5), 7), 9) >>> 0; const t = b << 9; c ^= a; d ^= b; b ^= c; a ^= d; c ^= t; d = rotl(d, 11); return res / 4294967296; };
+    for (let i = 0; i < 8; i++) r();
+    r.in = (lo, hi) => lo + r() * (hi - lo);
+    r.pick = (arr) => arr[(r() * arr.length) | 0];
+    return r;
+  };
+  // smooth 1D value noise, roughly -1..1
+  const noise1 = (seed) => { const r = rng(seed), v = Float32Array.from({ length: 256 }, () => r() * 2 - 1); return (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(v[i & 255], v[(i + 1) & 255], u); }; };
+  const ez = {
+    out3: (u) => 1 - Math.pow(1 - u, 3),
+    in3: (u) => u * u * u,
+    inout3: (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
+    outExpo: (u) => (u >= 1 ? 1 : 1 - Math.pow(2, -10 * u)),
+    back: (u, s = 1.7) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2)),
+    spring: (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-6 * u) * Math.cos(13 * u)),
+  };
+  const layer = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  return { clamp, lerp, span, hash, rng, noise1, ez, layer };
+})();
+
+// =====================================================================================================
+// SFX: synthesized creator-edit sound kit. Plain Web Audio, no files.
+// voiceover mode keeps the music low under narration and plays sounds marked `soft` at 55%.
+// =====================================================================================================
+const SFX = (() => {
+  const SEMI = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
+  const hz = (n) => { if (typeof n === 'number') return n; const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); return 440 * Math.pow(2, (SEMI[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (+m[3] - 4) * 12) / 12); };
+
+  function kit(ac, o = {}) {
+    const VO = !!o.voiceover, SR = ac.sampleRate, T0 = o.from || 0, base = ac.currentTime + (o.lead || 0);
+    // snap every start a little past the sample grid (avoids level spikes on some browsers)
+    const at = (t) => (Math.round((base + (t - T0)) * SR) + 0.3) / SR;
+    const skip = (t, dur) => at(t) + dur < ac.currentTime || (t < T0 - 0.005 && dur < 1.2);
+
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.15;
+    const master = ac.createGain(); master.gain.value = o.master == null ? 0.85 : o.master;
+    comp.connect(master); master.connect(o.dest || ac.destination);
+    const mk = (g) => { const n = ac.createGain(); n.gain.value = g; n.connect(comp); return n; };
+    const bus = { fx: mk(VO ? 0.78 : 0.95), music: mk(VO ? 0.3 : 0.62), amb: mk(0.45) };
+    const duckIn = ac.createGain(); duckIn.connect(bus.music);
+    const DUCKS = [];
+
+    // generated plate-style reverb
+    const verb = ac.createConvolver();
+    { const n = Math.floor(1.5 * SR), ir = ac.createBuffer(2, n, SR);
+      for (let ch = 0; ch < 2; ch++) { const r = CM.rng('plate' + ch), d = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { const u = i / n; lp += (0.7 - 0.5 * u) * ((r() * 2 - 1) - lp); d[i] = lp * Math.pow(1 - u, 2.6) * 0.9; } }
+      verb.buffer = ir; }
+    const verbIn = ac.createGain(); verbIn.gain.value = 0.8; verbIn.connect(verb); verb.connect(comp);
+
+    // seeded noise buffers
+    const NB = {};
+    { const n = Math.floor(2 * SR);
+      for (const kind of ['white', 'pink', 'brown']) {
+        const b = ac.createBuffer(1, n, SR), d = b.getChannelData(0), r = CM.rng('nz' + kind); let b0 = 0, b1 = 0, b2 = 0, br = 0;
+        for (let i = 0; i < n; i++) { const w = r() * 2 - 1;
+          if (kind === 'white') d[i] = w;
+          else if (kind === 'pink') { b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527; d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.18; }
+          else { br = (br + 0.02 * w) / 1.02; d[i] = br * 3.4; } }
+        NB[kind] = b; } }
+
+    const ramp = (param, v, t) => { if (!Array.isArray(v)) { param.setValueAtTime(v, t); return; } param.setValueAtTime(v[0][1], t + v[0][0]); for (let i = 1; i < v.length; i++) param.exponentialRampToValueAtTime(Math.max(1e-3, v[i][1]), t + v[i][0]); };
+    const env = (g, t, peak, dur, a = 0.004, hold = 0) => {
+      a = Math.min(a, dur * 0.9); hold = Math.min(hold, dur - a);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a);
+      if (hold > 0) g.gain.setValueAtTime(peak, t + a + hold);
+      g.gain.exponentialRampToValueAtTime(1e-4, t + dur); g.gain.setValueAtTime(0, t + dur + 0.002);
+    };
+    const level = (p, d) => (p.gain == null ? d : p.gain) * (VO && p.soft ? 0.55 : 1);
+    const route = (node, p, t) => {
+      const pan = ac.createStereoPanner();
+      if (Array.isArray(p.pan)) { pan.pan.setValueAtTime(p.pan[0], t); pan.pan.linearRampToValueAtTime(p.pan[1], t + (p.dur || 0.2)); } else pan.pan.value = CM.clamp(p.pan || 0, -1, 1);
+      node.connect(pan); pan.connect(p.bus === 'music' ? duckIn : bus[p.bus || 'fx']);
+      if (p.verb) { const s = ac.createGain(); s.gain.value = p.verb; pan.connect(s); s.connect(verbIn); }
+    };
+    const filt = (p, t) => { if (!p.filter) return null; const f = ac.createBiquadFilter(); f.type = p.filter; f.Q.value = p.q == null ? 0.9 : p.q; ramp(f.frequency, p.ff == null ? 1200 : p.ff, t); return f; };
+
+    // primitive: oscillator voice. f may be a value or [[dt, hz], ...]
+    function voice(time, p) {
+      const dur = p.dur || 0.2; if (skip(time, dur)) return; const t = at(time);
+      const osc = ac.createOscillator(); osc.type = p.type || 'sine';
+      ramp(osc.frequency, Array.isArray(p.f) ? p.f.map(([d, v]) => [d, hz(v)]) : hz(p.f || 440), t);
+      const g = ac.createGain(); env(g, t, level(p, 0.3), dur, p.a, p.hold);
+      const f = filt(p, t); if (f) { osc.connect(f); f.connect(g); } else osc.connect(g);
+      route(g, p, t); osc.start(t); osc.stop(t + dur + 0.03);
+    }
+    // primitive: noise voice
+    function hiss(time, p) {
+      const dur = p.dur || 0.2; if (skip(time, dur)) return; const t = at(time);
+      const src = ac.createBufferSource(); src.buffer = NB[p.color || 'white']; src.loop = true; if (p.rate) src.playbackRate.value = p.rate;
+      const g = ac.createGain(); env(g, t, level(p, 0.3), dur, p.a, p.hold);
+      const f = filt(p, t); if (f) { src.connect(f); f.connect(g); } else src.connect(g);
+      route(g, p, t); src.start(t, CM.rng('off' + time)() * 1.5); src.stop(t + dur + 0.03);
+    }
+    function duck(t, depth = 0.5, hold = 0.25) { DUCKS.push({ t, depth, hold }); }
+
+    // ---------------- named sounds (creator-edit palette) ----------------
+    const S = {
+      // text slam: a tight low thump with a short papery crack
+      slam: (t, o) => { voice(t, { f: [[0, 150], [0.12, 52]], dur: 0.2, gain: 0.42 * o.g, pan: o.pan, soft: o.soft }); hiss(t, { dur: 0.07, filter: 'lowpass', ff: 2600, gain: 0.22 * o.g, pan: o.pan, soft: o.soft }); hiss(t, { dur: 0.012, filter: 'highpass', ff: 5000, gain: 0.12 * o.g, pan: o.pan, soft: o.soft }); },
+      // big drop: sub boom with a dark tail
+      boom: (t, o) => { voice(t, { f: [[0, 90], [0.08, 52], [1.6, 34]], dur: 1.7, gain: 0.7 * o.g, a: 0.006, hold: 0.12 }); hiss(t, { color: 'brown', dur: 0.6, filter: 'lowpass', ff: [[0, 600], [0.5, 90]], gain: 0.35 * o.g, verb: 0.3 }); duck(t, 0.7, 0.35); },
+      pop: (t, o) => { const f = o.f || 760; voice(t, { f: [[0, f * 1.7], [0.05, f]], dur: 0.08, gain: 0.22 * o.g, pan: o.pan, soft: o.soft }); hiss(t, { dur: 0.01, filter: 'highpass', ff: 4500, gain: 0.08 * o.g, pan: o.pan, soft: o.soft }); },
+      tick: (t, o) => hiss(t, { dur: 0.016, filter: 'bandpass', ff: o.f || 3800, q: 3, gain: 0.32 * o.g, pan: o.pan, soft: o.soft }),
+      click: (t, o) => { hiss(t, { dur: 0.012, filter: 'bandpass', ff: 3200, q: 2, gain: 0.35 * o.g, pan: o.pan }); hiss(t + 0.045, { dur: 0.01, filter: 'bandpass', ff: 2400, q: 2, gain: 0.22 * o.g, pan: o.pan }); },
+      whoosh: (t, o) => { const d = o.dur || 0.35, dir = o.dir || 1; hiss(t, { color: 'pink', dur: d, filter: 'bandpass', ff: [[0, 260], [d * 0.55, o.top || 3200], [d, 520]], q: 0.75, gain: 0.5 * o.g, a: d * 0.55, pan: [-0.7 * dir, 0.7 * dir], verb: 0.12, soft: o.soft }); hiss(t + d * 0.2, { dur: d * 0.6, filter: 'highpass', ff: [[0, 3000], [d * 0.6, 7000]], gain: 0.08 * o.g, a: d * 0.3, pan: [-0.4 * dir, 0.5 * dir], soft: o.soft }); },
+      riser: (t, o) => { const d = o.dur || 0.8; hiss(t, { color: 'pink', dur: d, filter: 'bandpass', ff: [[0, 300], [d, 5200]], q: 1.1, gain: 0.32 * o.g, a: d * 0.96, verb: 0.2, soft: o.soft }); voice(t, { type: 'sawtooth', f: [[0, 110], [d, 440]], dur: d, gain: 0.06 * o.g, a: d * 0.95, filter: 'lowpass', ff: [[0, 400], [d, 2400]], soft: o.soft }); },
+      glitch: (t, o) => { const r = CM.rng('gl' + t); for (let i = 0; i < 9; i++) voice(t + i * 0.021, { type: 'square', f: 180 + r() * 2200, dur: 0.018, gain: 0.07 * o.g, a: 0.001, hold: 0.012, pan: r() * 1.4 - 0.7 }); hiss(t, { dur: 0.2, filter: 'bandpass', ff: [[0, 4000], [0.2, 900]], q: 0.7, gain: 0.18 * o.g }); hiss(t + 0.1, { dur: 0.05, color: 'brown', gain: 0.25 * o.g }); },
+      ping: (t, o) => { voice(t, { f: 'E6', dur: 0.5, gain: 0.16 * o.g, a: 0.003, verb: 0.3, pan: o.pan }); voice(t + 0.11, { f: 'B6', dur: 0.7, gain: 0.14 * o.g, a: 0.003, verb: 0.35, pan: o.pan }); },
+      send: (t, o) => { voice(t, { f: [[0, 520], [0.11, 1500]], dur: 0.13, gain: 0.14 * o.g, pan: o.pan }); hiss(t, { dur: 0.1, filter: 'highpass', ff: [[0, 2000], [0.1, 6000]], gain: 0.07 * o.g, pan: o.pan }); },
+      keys: (t, o) => { const r = CM.rng('k' + t), end = t + (o.dur || 0.4); for (let x = t; x < end; x += 0.055 + r() * 0.035) { hiss(x, { dur: 0.014, filter: 'bandpass', ff: 3200 + r() * 900, q: 3, gain: 0.2 * o.g, pan: o.pan, soft: true }); voice(x, { f: 1900 + r() * 300, dur: 0.012, gain: 0.025 * o.g, pan: o.pan, soft: true }); } },
+      // highlighter / marker swipe: grainy felt drag
+      marker: (t, o) => { const d = o.dur || 0.25, r = CM.rng('m' + t); for (let x = 0; x < d; x += 0.022 + r() * 0.012) hiss(t + x, { dur: 0.03, filter: 'bandpass', ff: 1700 + r() * 900, q: 1.4, gain: 0.16 * o.g * (0.6 + r() * 0.5), pan: o.pan, soft: o.soft }); },
+      strike: (t, o) => { hiss(t, { dur: 0.15, filter: 'bandpass', ff: [[0, 1200], [0.15, 3200]], q: 1.2, gain: 0.3 * o.g, a: 0.02, pan: o.pan }); },
+      tapeStop: (t, o) => { voice(t, { type: 'sawtooth', f: [[0, 196], [0.62, 18]], dur: 0.66, gain: 0.22 * o.g, a: 0.004, hold: 0.3, filter: 'lowpass', ff: [[0, 1800], [0.6, 160]] }); voice(t, { f: [[0, 98], [0.62, 12]], dur: 0.66, gain: 0.3 * o.g, a: 0.004, hold: 0.3 }); hiss(t, { color: 'brown', dur: 0.5, filter: 'lowpass', ff: [[0, 900], [0.5, 120]], gain: 0.18 * o.g }); },
+      stamp: (t, o) => { voice(t, { f: [[0, 160], [0.18, 48]], dur: 0.28, gain: 0.6 * o.g }); hiss(t, { dur: 0.06, filter: 'bandpass', ff: 1300, q: 1.1, gain: 0.4 * o.g }); hiss(t + 0.004, { dur: 0.014, filter: 'highpass', ff: 4200, gain: 0.25 * o.g }); },
+      shimmer: (t, o) => { ['C6', 'E6', 'G6', 'B6', 'D7', 'E7'].forEach((n, i) => voice(t + i * 0.035, { f: n, dur: 0.75, gain: 0.045 * o.g, a: 0.003, verb: 0.45, pan: (i % 2 ? 0.35 : -0.35) })); },
+      sparkle: (t, o) => { const r = CM.rng('sp' + t); for (let i = 0; i < 5; i++) voice(t + i * 0.05, { f: 2400 + r() * 2400, dur: 0.25, gain: 0.03 * o.g, a: 0.002, verb: 0.4, pan: r() * 1.2 - 0.6 }); },
+    };
+    function play(name, t, opts = {}) { const fn = S[name]; if (!fn) throw new Error('unknown sound ' + name); fn(t, Object.assign({}, opts, { g: opts.gain == null ? 1 : opts.gain })); }
+
+    // ---------------- music: half-time beat with bass and soft pad ----------------
+    function music(t0, t1, p = {}) {
+      const bpm = p.bpm || 98, step = 60 / bpm / 4, bar = step * 16, g = p.gain == null ? 1 : p.gain;
+      const roots = p.roots || ['A1', 'F1', 'C2', 'G1'];
+      const pads = p.pads || [['A3', 'C4', 'E4'], ['F3', 'A3', 'C4'], ['C4', 'E4', 'G4'], ['G3', 'B3', 'D4']];
+      let bi = 0;
+      for (let tb = t0; tb < t1 - 0.05; tb += bar, bi++) {
+        const root = roots[bi % roots.length], pad = pads[bi % pads.length], blen = Math.min(bar, t1 - tb);
+        pad.forEach((n, k) => voice(tb, { type: 'triangle', f: n, dur: blen + 0.2, gain: 0.03 * g, a: 0.3, hold: blen - 0.5, filter: 'lowpass', ff: 1100, pan: (k - 1) * 0.35, verb: 0.3, bus: 'music' }));
+        for (let s = 0; s < 16; s++) {
+          const ts = tb + s * step; if (ts >= t1 - 0.02) break;
+          if (s === 0 || s === 10) { voice(ts, { f: [[0, 150], [0.09, 46]], dur: 0.32, gain: 0.5 * g, bus: 'music' }); hiss(ts, { dur: 0.012, filter: 'highpass', ff: 3000, gain: 0.05 * g, bus: 'music' }); }
+          if (s === 4 || s === 12) { hiss(ts, { dur: 0.16, filter: 'bandpass', ff: 1700, q: 0.8, gain: 0.26 * g, verb: 0.25, bus: 'music' }); hiss(ts + 0.008, { dur: 0.05, filter: 'highpass', ff: 4500, gain: 0.1 * g, bus: 'music' }); }
+          if (s % 2 === 0) hiss(ts, { dur: s % 4 === 2 ? 0.05 : 0.028, filter: 'highpass', ff: 7500, gain: (s % 4 === 2 ? 0.06 : 0.035) * g, bus: 'music' });
+          if ([0, 3, 6, 10, 14].includes(s)) voice(ts, { type: 'triangle', f: root, dur: step * 2.6, gain: 0.2 * g, a: 0.006, hold: step, filter: 'lowpass', ff: 380, bus: 'music' });
+        }
+      }
+    }
+    function drone(t0, t1, p = {}) { const d = t1 - t0, g = p.gain == null ? 1 : p.gain; voice(t0, { f: p.note || 'A1', dur: d, gain: 0.12 * g, a: d * 0.4, hold: d * 0.4, bus: 'music' }); hiss(t0, { color: 'pink', dur: d, filter: 'bandpass', ff: 900, q: 0.5, gain: 0.03 * g, a: d * 0.5, hold: d * 0.3, bus: 'amb' }); }
+    function finish() {
+      DUCKS.sort((a, b) => a.t - b.t);
+      for (const e of DUCKS) { const s = at(e.t); if (s + e.hold < ac.currentTime) continue; duckIn.gain.setTargetAtTime(1 - e.depth, Math.max(s, ac.currentTime), 0.008); duckIn.gain.setTargetAtTime(1, s + e.hold, 0.14); }
+    }
+    return { play, voice, hiss, music, drone, duck, finish, hz, vo: VO };
+  }
+  function live(score, from, opts = {}) {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const k = kit(ac, Object.assign({}, opts, { from: from || 0, lead: 0.04 })); score(k); k.finish();
+    return () => { try { ac.close(); } catch (e) {} };
+  }
+  async function render(score, dur, sr = 48000, opts = {}) {
+    const len = Math.ceil(dur * sr), ac = new OfflineAudioContext(2, len, sr);
+    const k = kit(ac, Object.assign({}, opts, { from: 0 })); score(k); k.finish();
+    const buf = await ac.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), inter = new Float32Array(len * 2);
+    let peak = 0; for (let i = 0; i < len; i++) { inter[2 * i] = L[i]; inter[2 * i + 1] = R[i]; peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
+    return { inter, peak, sr, frames: len };
+  }
+  return { kit, live, render, hz };
+})();
+
+// ---------- shared UI-style helpers (Clean Tech, Software Walkthrough, Data Story) ----------
+const W = 1280, HH = 720;
+const { clamp, lerp, span, rng, noise1, ez } = CM;
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+// keyframe track: K = [[t, v1, v2, ...], ...], eased in-out between keys
+function track(K, t) {
+  if (t <= K[0][0]) return K[0].slice(1);
+  for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (t <= b[0]) { const e = ez.inout3((t - a[0]) / Math.max(1e-6, b[0] - a[0])); return a.slice(1).map((v, j) => lerp(v, b[j + 1], e)); } }
+  return K[K.length - 1].slice(1);
+}
+const textW = (c, s, font) => { c.save(); c.font = font; const w = c.measureText(s).width; c.restore(); return w; };
+const pxOf = (font) => parseFloat(/(\d+)px/.exec(font)[1]);
+// a word rises from behind a mask line into place; returns its width
+function rise(c, s, x, y, font, color, t0, t, o = {}) {
+  const w = textW(c, s, font); if (t < t0) return w;
+  const px = pxOf(font), X = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x, e = ez.outExpo(span(t, t0, t0 + (o.dur || 0.5)));
+  c.save(); c.beginPath(); c.rect(X - 12, y - px * 1.0, w + 24, px * 1.32); c.clip();
+  c.globalAlpha *= Math.min(1, e * 1.6) * (o.alpha == null ? 1 : o.alpha); c.font = font; c.fillStyle = color; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillText(s, X, y + (1 - e) * px * 0.9); c.restore(); return w;
+}
+// a line of words, each rising on its own time. words: [[text, t0, color?]]
+function riseLine(c, words, x, y, font, color, t, o = {}) {
+  const sp = textW(c, ' ', font), ws = words.map(([s]) => textW(c, s, font)), tot = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
+  let cx = o.align === 'center' ? x - tot / 2 : x; const boxes = [];
+  words.forEach(([s, t0, col], i) => { boxes.push({ x: cx, w: ws[i], y }); rise(c, s, cx, y, font, col || color, t0, t, { alpha: o.alpha }); cx += ws[i] + sp; });
+  return boxes;
+}
+// pill highlight behind a word box, growing from the left
+function pillBehind(c, box, font, p, color, pad = 16) {
+  if (p <= 0) return; const px = pxOf(font); c.save(); c.fillStyle = color; rr(c, box.x - pad, box.y - px * 0.88, (box.w + pad * 2) * ez.outExpo(p), px * 1.12, px * 0.26); c.fill(); c.restore();
+}
+const typed = (full, t, a, b) => full.slice(0, Math.floor(full.length * span(t, a, b)));
+function softCard(c, x, y, w, h, r, o = {}) {
+  c.save(); c.shadowColor = o.shadow || 'rgba(13,15,40,0.13)'; c.shadowBlur = o.blur == null ? 44 : o.blur; c.shadowOffsetY = o.offY == null ? 16 : o.offY;
+  c.fillStyle = o.fill || '#ffffff'; rr(c, x, y, w, h, r); c.fill(); c.restore();
+  if (o.border !== false) { c.save(); c.strokeStyle = o.border || 'rgba(13,15,20,0.08)'; c.lineWidth = 1.5; rr(c, x, y, w, h, r); c.stroke(); c.restore(); }
+}
+function cursorArrow(c, x, y, s = 1.3) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.shadowColor = 'rgba(0,0,0,0.3)'; c.shadowBlur = 6; c.shadowOffsetY = 2;
+  c.fillStyle = '#111'; c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 22); c.lineTo(5.5, 17); c.lineTo(9.5, 26); c.lineTo(13, 24.5); c.lineTo(9, 15.5); c.lineTo(16, 15.5); c.closePath(); c.fill(); c.shadowColor = 'transparent'; c.stroke(); c.restore();
+}
+function checkMark(c, x, y, r, p, fill = '#18b46b') {
+  if (p <= 0) return; const s = ez.back(clamp(p), 2.2); c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = fill; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * 0.24; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-r * 0.42, 0.02 * r); c.lineTo(-r * 0.1, r * 0.32); c.lineTo(r * 0.45, -r * 0.3); c.stroke(); c.restore();
+}
+// scenes on transparent layers, with cuts between them
+const LA = CM.layer(W, HH), LB = CM.layer(W, HH);
+function sceneLayer(L, draw, t) { const x = L.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none'; x.clearRect(0, 0, W, HH); draw(x, t); return L; }
+function composite(ctx, t, SCENES, CUTS, background) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  background(ctx, t);
+  let idx = 0; for (const c of CUTS) if (t >= c.t) idx++;
+  const cut = CUTS.find((c) => t >= c.t && t < c.t + c.d);
+  if (!cut) { ctx.drawImage(sceneLayer(LA, SCENES[idx], t), 0, 0); return; }
+  const u = (t - cut.t) / cut.d, e = ez.inout3(u), A = sceneLayer(LA, SCENES[idx - 1], t), B = sceneLayer(LB, SCENES[idx], t);
+  if (cut.type === 'push') {
+    const dir = cut.dir || 1, s = 1 - 0.05 * Math.sin(Math.PI * u);
+    for (const [L, off] of [[A, -e * W * dir], [B, (1 - e) * W * dir]]) { ctx.save(); ctx.translate(640 + off, 360); ctx.scale(s, s); ctx.drawImage(L, -640, -360); ctx.restore(); }
+  } else if (cut.type === 'zoom') {
+    const z = lerp(1, 3.2, ez.in3(clamp(u / 0.65))); ctx.save(); ctx.globalAlpha = 1 - span(u, 0.38, 0.65); ctx.translate(cut.x, cut.y); ctx.scale(z, z); ctx.drawImage(A, -cut.x, -cut.y); ctx.restore();
+    const zb = lerp(1.1, 1, ez.out3(span(u, 0.35, 1))); ctx.save(); ctx.globalAlpha = span(u, 0.35, 0.72); ctx.translate(640, 360); ctx.scale(zb, zb); ctx.drawImage(B, -640, -360); ctx.restore();
+  } else if (cut.type === 'up') {
+    ctx.save(); ctx.globalAlpha = 1 - e; ctx.drawImage(A, 0, -60 * e); ctx.restore(); ctx.save(); ctx.globalAlpha = e; ctx.drawImage(B, 0, 70 * (1 - e)); ctx.restore();
+  } else { ctx.save(); ctx.globalAlpha = 1 - e; ctx.drawImage(A, 0, 0); ctx.globalAlpha = e; ctx.drawImage(B, 0, 0); ctx.restore(); }
+}
+// a soft synth pad and light percussion on the music bus (for scores)
+function padBed(k, t0, t1, o = {}) {
+  const bpm = o.bpm || 90, beat = 60 / bpm, bar = beat * 4, chords = o.chords, g = o.gain == null ? 1 : o.gain;
+  let i = 0;
+  for (let tb = t0; tb < t1 - 0.1; tb += bar, i++) {
+    const ch = chords[i % chords.length], len = Math.min(bar, t1 - tb);
+    ch.forEach((n, j) => { k.voice(tb, { type: 'triangle', f: n, dur: len + 0.4, gain: 0.026 * g, a: 0.5, hold: Math.max(0, len - 0.9), filter: 'lowpass', ff: o.cut || 1300, pan: (j - (ch.length - 1) / 2) * 0.3, verb: 0.3, bus: 'music' }); });
+    k.voice(tb, { f: k.hz(ch[0]) / 2, dur: len + 0.2, gain: 0.05 * g, a: 0.3, hold: Math.max(0, len - 0.6), bus: 'music' });
+    for (let b = 0; b < 8; b++) {
+      const ts = tb + b * beat / 2; if (ts >= t1 - 0.05) break;
+      if (o.hats && ts >= o.hats[0] && ts < o.hats[1]) k.hiss(ts, { dur: b % 2 ? 0.03 : 0.045, filter: 'highpass', ff: 8000, gain: (b % 2 ? 0.014 : 0.022) * g, bus: 'music' });
+      if (o.kick && ts >= o.kick[0] && ts < o.kick[1] && (b === 0 || b === 4)) k.voice(ts, { f: [[0, 120], [0.09, 46]], dur: 0.26, gain: 0.16 * g, bus: 'music' });
+    }
+  }
+}
+// =====================================================================================================
+// STYLE: Software Walkthrough
+// Story: Raynuc Learning. Pick your university, field and round, get a syllabus plan, practise and ask Raynuc.
+// =====================================================================================================
+const C = { ink: '#14161c', mute: '#6a6f7c', faint: '#a3a8b4', line: '#e8eaef', side: '#f8f9fb', bar: '#f3f4f7', acc: '#2d6b5b', accDeep: '#1f4a3f', accSoft: '#e3efe9', green: '#1fb46e', greenSoft: '#e4f6ec', yellow: '#ffd60a', dark: 'rgba(14,16,26,0.92)', page: '#f7f7f4' };
+const SANS = (px, w = 500) => `${w} ${px}px "DM Sans", system-ui, sans-serif`, MONO = (px, w = 500) => `${w} ${px}px "DM Mono", ui-monospace, monospace`;
+const WIN = { x: 80, y: 50, w: 1120, h: 620 };
+
+// ---------- the timeline: picture and sound both read these ----------
+const TL = {
+  D: 26,
+  intro: { tag: 0.1, w1: [0.25, 0.4], w2: [0.55, 0.7], meta: 0.95, out: [1.9, 2.3], win: [2.0, 2.6] },
+  steps: [2.5, 6.6, 12.0, 17.0], stepsOut: 23.3,
+  // 0 NUST card, 1 Continue, 2 field dropdown, 3 Engineering, 4 Series 2, 5 Build my plan, 6 tick topic, 7 Practice nav, 8 option A, 9 Ask Raynuc
+  clicks: [3.6, 5.6, 7.2, 7.9, 9.0, 10.4, 14.4, 17.35, 18.6, 19.8],
+  screen2: 5.75, list: [7.25, 7.95], loading: [10.55, 11.45], today: 11.45, spot: [12.2, 13.3],
+  practice: 17.5, panel: 20.0, type: [20.45, 21.9], notif: [22.4, 24.2],
+  outro: { card: 23.6, w1: 23.75, w2: 24.2 },
+};
+const CAM = [[0, 640, 360, 1], [3.0, 640, 360, 1], [3.35, 560, 340, 1.4], [4.3, 560, 340, 1.4], [4.8, 640, 360, 1], [6.9, 640, 360, 1], [7.2, 640, 340, 1.35], [8.4, 640, 340, 1.35], [8.6, 640, 400, 1.3], [9.6, 640, 400, 1.3], [10.0, 640, 360, 1], [12.1, 640, 360, 1], [12.4, 700, 250, 1.4], [13.4, 700, 250, 1.4], [13.9, 640, 430, 1.3], [15.8, 640, 430, 1.3], [16.4, 640, 360, 1], [18.1, 640, 360, 1], [18.4, 560, 380, 1.3], [19.3, 560, 380, 1.3], [19.9, 640, 360, 1], [20.2, 860, 380, 1.25], [22.2, 860, 380, 1.25], [23.0, 640, 380, 0.95], [26, 640, 380, 0.93]];
+const CURSOR = [[2.4, 640, 640], [3.3, 480, 312], [3.8, 480, 312], [5.3, 948, 604], [5.8, 948, 604], [6.9, 900, 335], [7.3, 900, 335], [7.7, 480, 396], [8.0, 480, 396], [8.7, 568, 470], [9.1, 568, 470], [10.1, 940, 604], [10.5, 940, 604], [13.9, 362, 516], [14.6, 362, 516], [16.6, 300, 600], [17.1, 170, 232], [17.45, 170, 232], [18.3, 520, 280], [18.7, 520, 280], [19.5, 430, 572], [19.9, 430, 572], [20.5, 720, 540], [23.4, 720, 540]];
+const STEP_NAMES = ['Pick your university', 'Choose field and round', 'Follow your syllabus plan', 'Practise and ask Raynuc'];
+const pressK = (i, t) => 1 - 0.07 * Math.sin(Math.PI * span(t, TL.clicks[i], TL.clicks[i] + 0.2));
+const pressed = (t) => TL.clicks.some((c) => t > c - 0.02 && t < c + 0.1);
+
+// wrap text into lines that fit a width
+function wrap(c, s, font, maxW) {
+  c.save(); c.font = font; const out = []; let line = '';
+  for (const w of s.split(' ')) { const tryL = line ? line + ' ' + w : w; if (c.measureText(tryL).width > maxW && line) { out.push(line); line = w; } else line = tryL; }
+  if (line) out.push(line); c.restore(); return out;
+}
+
+// ---------- desktop ----------
+function wallpaper(c, t) {
+  const g = c.createLinearGradient(0, 0, W, HH); g.addColorStop(0, '#3b3f8f'); g.addColorStop(0.55, '#2a6f8f'); g.addColorStop(1, '#1c8a7a'); c.fillStyle = g; c.fillRect(-400, -400, W + 800, HH + 800);
+  const b = c.createRadialGradient(300 + Math.sin(t * 0.25) * 80, 140, 0, 300, 140, 700); b.addColorStop(0, 'rgba(255,255,255,0.16)'); b.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = b; c.fillRect(-400, -400, W + 800, HH + 800);
+  const b2 = c.createRadialGradient(1100, 640 + Math.cos(t * 0.2) * 40, 0, 1100, 640, 600); b2.addColorStop(0, 'rgba(120,255,214,0.14)'); b2.addColorStop(1, 'rgba(120,255,214,0)'); c.fillStyle = b2; c.fillRect(-400, -400, W + 800, HH + 800);
+}
+
+// ---------- app pieces ----------
+function logo(c, x, y, s = 1) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = C.acc; c.beginPath(); c.arc(15, 15, 15, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(10, 21); c.lineTo(10, 13); c.quadraticCurveTo(11, 9, 16, 9.5); c.moveTo(14, 17); c.quadraticCurveTo(18, 14, 21, 17); c.stroke(); c.restore();
+}
+function uniTile(c, x, y, s, label, on) {
+  c.fillStyle = on ? C.accSoft : '#fff'; rr(c, x, y, s, s, 10); c.fill(); c.strokeStyle = on ? C.acc : C.line; c.lineWidth = 1.5; rr(c, x, y, s, s, 10); c.stroke();
+  c.font = SANS(label.length > 4 ? 11 : 13, 700); c.fillStyle = on ? C.accDeep : C.ink; c.textAlign = 'center'; c.fillText(label, x + s / 2, y + s / 2 + 5); c.textAlign = 'left';
+}
+function button(c, cx, cy, w, h, label, k, fill = C.acc, ink = '#fff') {
+  c.save(); c.translate(cx, cy); c.scale(k, k); c.fillStyle = fill; rr(c, -w / 2, -h / 2, w, h, 12); c.fill();
+  c.font = SANS(19, 700); c.fillStyle = ink; c.textAlign = 'center'; c.fillText(label, 0, 7); c.restore();
+}
+function progressSteps(c, n) {
+  ['University', 'Field', 'Subjects', 'Round'].forEach((l, i) => { const x = 340 + i * 152; c.fillStyle = i < n ? C.acc : '#e3e5e0'; rr(c, x, 150, 140, 5, 3); c.fill(); c.font = SANS(14, i < n ? 700 : 500); c.fillStyle = i < n ? C.ink : C.faint; c.fillText(l, x, 176); });
+}
+const UNIS = [['NUST', 'NUST NET', 'National University of Sciences'], ['FAST', 'FAST NU Test', 'National University of Computer'], ['NED', 'NED Test', 'NED University of Engineering'], ['GIKI', 'GIKI Test', 'Ghulam Ishaq Khan Institute'], ['ECAT', 'ECAT', 'University of Engineering & Tech'], ['MDCAT', 'MDCAT', 'Pakistan Medical & Dental']];
+function setupUni(c, t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha *= a;
+  progressSteps(c, 1);
+  c.font = SANS(32, 700); c.fillStyle = C.ink; c.fillText('Which university are you aiming for?', 340, 230);
+  c.font = SANS(18, 400); c.fillStyle = C.mute; c.fillText('Pick one now. You can add more from Today later.', 340, 260);
+  const pick = span(t, TL.clicks[0], TL.clicks[0] + 0.2);
+  UNIS.forEach(([s, n, full], i) => {
+    const x = 340 + (i % 2) * 308, y = 284 + Math.floor(i / 2) * 82, on = i === 0 ? pick : 0, k = i === 0 ? pressK(0, t) : 1;
+    c.save(); c.translate(x + 148, y + 33); c.scale(k, k); c.translate(-x - 148, -y - 33);
+    c.fillStyle = on > 0 ? `rgba(227,239,233,${on})` : '#fff'; rr(c, x, y, 296, 66, 14); c.fill(); if (on <= 0) { c.fillStyle = '#fff'; rr(c, x, y, 296, 66, 14); c.fill(); }
+    c.strokeStyle = on > 0.5 ? C.acc : C.line; c.lineWidth = on > 0.5 ? 2 : 1.5; rr(c, x, y, 296, 66, 14); c.stroke();
+    uniTile(c, x + 12, y + 12, 42, s, on > 0.5);
+    c.font = SANS(19, 700); c.fillStyle = C.ink; c.fillText(n, x + 66, y + 30); c.font = SANS(14, 400); c.fillStyle = C.mute; c.fillText(full, x + 66, y + 51);
+    if (i === 0) checkMark(c, x + 272, y + 33, 11, pick, C.acc); else { c.strokeStyle = '#d4d7d0'; c.lineWidth = 1.5; c.beginPath(); c.arc(x + 272, y + 33, 10, 0, 7); c.stroke(); }
+    c.restore();
+  });
+  const on = span(t, TL.clicks[0] + 0.1, TL.clicks[0] + 0.35);
+  button(c, 948, 604, 150, 48, 'Continue', pressK(1, t), on > 0.5 ? C.acc : '#c5d4cd');
+  c.restore();
+}
+const ROUNDS = ['Series 1', 'Series 2', 'Series 3', 'Series 4'];
+const FIELDS = ['Engineering', 'Computer Science', 'Business and Social Sciences'];
+function setupRound(c, t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha *= a;
+  progressSteps(c, t > TL.clicks[4] ? 4 : t > TL.clicks[3] ? 3 : 2);
+  c.fillStyle = '#fff'; rr(c, 340, 196, 168, 34, 17); c.fill(); c.strokeStyle = C.line; c.lineWidth = 1.5; rr(c, 340, 196, 168, 34, 17); c.stroke();
+  c.font = SANS(11, 700); c.fillStyle = C.ink; c.fillText('NUST', 354, 218); c.font = SANS(16, 700); c.fillText('NUST NET', 400, 219);
+  c.font = SANS(32, 700); c.fillStyle = C.ink; c.fillText('Your field and round', 340, 274);
+  // field dropdown
+  c.font = MONO(14); c.fillStyle = C.mute; c.letterSpacing = '2px'; c.fillText('FIELD', 340, 310); c.letterSpacing = '0px';
+  const chosen = t > TL.clicks[3], openF = t > TL.clicks[2] && !chosen;
+  c.fillStyle = '#fff'; rr(c, 340, 320, 600, 50, 12); c.fill(); c.strokeStyle = openF ? C.acc : C.line; c.lineWidth = openF ? 2 : 1.5; rr(c, 340, 320, 600, 50, 12); c.stroke();
+  c.font = SANS(19, chosen ? 600 : 400); c.fillStyle = chosen ? C.ink : C.faint; c.fillText(chosen ? 'Engineering' : 'Choose your field', 358, 352);
+  c.strokeStyle = C.mute; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(908, 340); c.lineTo(915, 347); c.lineTo(922, 340); c.stroke();
+  // round chips
+  c.font = MONO(14); c.fillStyle = C.mute; c.letterSpacing = '2px'; c.fillText('ROUND', 340, 424); c.letterSpacing = '0px';
+  const rp = span(t, TL.clicks[4], TL.clicks[4] + 0.2);
+  ROUNDS.forEach((r, i) => {
+    const x = 340 + i * 152, on = i === 1 ? rp : 0, k = i === 1 ? pressK(4, t) : 1;
+    c.save(); c.translate(x + 70, 470); c.scale(k, k); c.translate(-x - 70, -470);
+    c.fillStyle = on > 0 ? `rgba(227,239,233,${on})` : '#fff'; rr(c, x, 436, 140, 68, 14); c.fill(); if (on <= 0) { c.fillStyle = '#fff'; rr(c, x, 436, 140, 68, 14); c.fill(); }
+    c.strokeStyle = on > 0.5 ? C.acc : C.line; c.lineWidth = on > 0.5 ? 2 : 1.5; rr(c, x, 436, 140, 68, 14); c.stroke();
+    c.font = SANS(19, 700); c.fillStyle = C.ink; c.fillText(r, x + 16, 466); c.font = SANS(14, 400); c.fillStyle = C.mute; c.fillText('Pick your date', x + 16, 488);
+    c.restore();
+  });
+  c.font = SANS(18, 500); c.fillStyle = C.mute; c.fillText('Back', 360, 611);
+  const on = span(t, TL.clicks[4] + 0.05, TL.clicks[4] + 0.3);
+  button(c, 940, 604, 170, 48, 'Build my plan', pressK(5, t), on > 0.5 ? C.acc : '#c5d4cd');
+  // dropdown list
+  const [l0, l1] = TL.list, lo = ez.outExpo(span(t, l0, l0 + 0.25)) * (1 - span(t, l1, l1 + 0.15));
+  if (lo > 0) {
+    c.save(); c.globalAlpha *= lo; c.translate(0, (1 - lo) * -8); softCard(c, 340, 376, 600, 150, 12, { blur: 30, offY: 10 });
+    FIELDS.forEach((f, i) => { const y = 410 + i * 44, hov = i === 0 && t > 7.6; if (hov) { c.fillStyle = C.accSoft; rr(c, 348, y - 26, 584, 38, 8); c.fill(); } c.font = SANS(19, hov ? 700 : 500); c.fillStyle = hov ? C.accDeep : C.ink; c.fillText(f, 362, y); });
+    c.restore();
+  }
+  // building overlay
+  const [b0, b1] = TL.loading, bo = span(t, b0, b0 + 0.2) * (1 - span(t, b1 - 0.15, b1));
+  if (bo > 0) {
+    c.save(); c.globalAlpha *= bo; c.fillStyle = 'rgba(247,247,244,0.92)'; c.fillRect(WIN.x, 91, WIN.w, WIN.h - 41);
+    c.strokeStyle = C.accSoft; c.lineWidth = 5; c.beginPath(); c.arc(640, 340, 26, 0, 7); c.stroke();
+    c.strokeStyle = C.acc; c.lineCap = 'round'; const r0 = (t - b0) * 7; c.beginPath(); c.arc(640, 340, 26, r0, r0 + 1.6); c.stroke();
+    c.font = SANS(24, 700); c.fillStyle = C.ink; c.textAlign = 'center'; c.fillText('Building your plan', 640, 412); c.font = SANS(18, 400); c.fillStyle = C.mute; c.fillText('Mathematics, Physics, English', 640, 442); c.textAlign = 'left'; c.restore();
+  }
+  c.restore();
+}
+function sidebar(c, t, a) {
+  if (a <= 0) return; const { x, y, h } = WIN; c.save(); c.globalAlpha *= a;
+  c.fillStyle = C.side; c.fillRect(x, y + 40, 230, h - 40); c.fillStyle = C.line; c.fillRect(x + 230, y + 40, 1, h - 40);
+  logo(c, 102, 110); c.font = SANS(22, 700); c.fillStyle = C.ink; c.fillText('Raynuc', 142, 133);
+  const k = span(t, TL.clicks[7], TL.clicks[7] + 0.2);
+  ['Today', 'Practice', 'Tests', 'Plan', 'Raynuc', 'You'].forEach((n, i) => {
+    const yy = 192 + i * 46; const a1 = i === 1 ? k : i === 0 ? 1 - k : 0;
+    if (a1 > 0) { c.save(); c.globalAlpha *= a1; c.fillStyle = C.accSoft; rr(c, 96, yy - 26, 198, 40, 10); c.fill(); c.restore(); }
+    const on = (i === 0 && k < 0.5) || (i === 1 && k >= 0.5);
+    c.fillStyle = on ? C.accDeep : '#4a4f5c'; c.font = SANS(19, on ? 700 : 500); c.fillText(n, 124, yy);
+  });
+  c.font = MONO(14); c.fillStyle = C.faint; c.fillText('FREE PLAN', 106, 640);
+  c.restore();
+}
+const TOPICS = [['Algebra & Quadratics', 'Mathematics'], ['Measurements & Units', 'Physics'], ['Synonyms', 'English']];
+function today(c, t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha *= a;
+  c.font = MONO(14); c.fillStyle = C.mute; c.letterSpacing = '2px'; c.fillText('YOUR DAY', 340, 130); c.letterSpacing = '0px';
+  c.font = SANS(32, 700); c.fillStyle = C.ink; c.fillText('Good afternoon', 340, 168);
+  // prep bar
+  softCard(c, 340, 192, 830, 84, 16, { blur: 0, offY: 0 });
+  uniTile(c, 358, 210, 48, 'NUST', false);
+  c.font = MONO(13); c.fillStyle = C.mute; c.letterSpacing = '2px'; c.fillText('PREPARING FOR', 422, 222); c.letterSpacing = '0px';
+  c.font = SANS(20, 700); c.fillStyle = C.ink; c.fillText('NUST NET · Engineering', 422, 248);
+  let cx = 422; ['Mathematics', 'Physics', 'English'].forEach((s) => { c.font = SANS(13, 600); const w = c.measureText(s).width + 18; c.fillStyle = '#eef0ec'; rr(c, cx, 256, w, 22, 11); c.fill(); c.fillStyle = C.mute; c.fillText(s, cx + 9, 271); cx += w + 6; });
+  c.strokeStyle = C.line; c.lineWidth = 1.5; rr(c, 1022, 214, 130, 40, 10); c.stroke(); c.font = SANS(17, 700); c.fillStyle = C.ink; c.fillText('Series 2', 1048, 240);
+  // syllabus plan
+  softCard(c, 340, 296, 830, 344, 16, { blur: 0, offY: 0 });
+  c.font = SANS(22, 700); c.fillStyle = C.ink; c.fillText('Your syllabus plan', 366, 336);
+  c.font = SANS(17, 600); c.fillStyle = C.acc; c.textAlign = 'right'; c.fillText('Open plan', 1146, 336); c.textAlign = 'left';
+  const done = t > TL.clicks[6] ? 1 : 0, pop = ez.back(span(t, TL.clicks[6], TL.clicks[6] + 0.35), 2.2);
+  c.save(); c.font = SANS(44, 700); c.fillStyle = C.ink; const nx = 366, ny = 396; if (done) { c.translate(nx + 12, ny - 14); const s = 0.8 + 0.2 * pop; c.scale(s, s); c.translate(-nx - 12, -ny + 14); } c.fillText(String(done), nx, ny); c.restore();
+  c.font = SANS(19, 500); c.fillStyle = C.mute; c.fillText('of 32 topics done', 400, 394);
+  const pw = 780 * (1 / 32) * ez.out3(span(t, TL.clicks[6], TL.clicks[6] + 0.6));
+  c.fillStyle = '#eceee9'; rr(c, 366, 414, 780, 10, 5); c.fill(); if (pw > 0) { c.fillStyle = C.acc; rr(c, 366, 414, Math.max(10, pw), 10, 5); c.fill(); }
+  c.font = MONO(13); c.fillStyle = C.mute; c.letterSpacing = '2px'; c.fillText('THIS WEEK', 366, 462); c.letterSpacing = '0px';
+  TOPICS.forEach(([n, s], i) => {
+    const y = 482 + i * 50, tick = i === 0 ? span(t, TL.clicks[6], TL.clicks[6] + 0.2) : 0, k = i === 0 ? pressK(6, t) : 1;
+    c.fillStyle = C.line; c.fillRect(366, y + 46, 780, 1);
+    c.save(); c.translate(380, y + 24); c.scale(k, k); c.strokeStyle = tick > 0.5 ? C.acc : '#c9ccc5'; c.lineWidth = 2; rr(c, -12, -12, 24, 24, 7); c.stroke(); c.restore();
+    if (tick > 0) checkMark(c, 380, y + 24, 12, tick, C.acc);
+    c.font = SANS(19, 600); c.fillStyle = tick > 0.5 ? C.faint : C.ink; c.fillText(n, 408, y + 30);
+    if (tick > 0.5) { const w = textW(c, n, SANS(19, 600)); c.fillStyle = C.faint; c.fillRect(408, y + 24, w * ez.out3(span(t, TL.clicks[6] + 0.1, TL.clicks[6] + 0.4)), 2); }
+    c.font = SANS(16, 500); c.fillStyle = C.mute; c.textAlign = 'right'; c.fillText(s, 1146, y + 30); c.textAlign = 'left';
+  });
+  c.restore();
+}
+const OPTS = [['A', '[M L² T⁻³]'], ['B', '[M L² T⁻²]'], ['C', '[M L T⁻²]'], ['D', '[M L² T⁻¹]']];
+function practice(c, t, a) {
+  if (a <= 0) return; c.save(); c.globalAlpha *= a;
+  c.font = MONO(14); c.fillStyle = C.mute; c.letterSpacing = '2px'; c.fillText('PHYSICS · MEASUREMENTS & UNITS', 340, 130); c.letterSpacing = '0px';
+  c.font = SANS(15, 600); c.fillStyle = C.mute; c.textAlign = 'right'; c.fillText('Question 1 of 10', 860, 130); c.textAlign = 'left';
+  c.font = SANS(28, 700); c.fillStyle = C.ink; c.fillText('What is the dimensional', 340, 182); c.fillText('formula of power?', 340, 218);
+  const ans = span(t, TL.clicks[8], TL.clicks[8] + 0.2);
+  OPTS.forEach(([k, v], i) => {
+    const y = 248 + i * 72, on = i === 0 ? ans : 0, kk = i === 0 ? pressK(8, t) : 1;
+    c.save(); c.translate(600, y + 29); c.scale(kk, kk); c.translate(-600, -y - 29);
+    c.fillStyle = on > 0 ? `rgba(228,246,236,${on})` : '#fff'; rr(c, 340, y, 520, 58, 14); c.fill(); if (on <= 0) { c.fillStyle = '#fff'; rr(c, 340, y, 520, 58, 14); c.fill(); }
+    c.strokeStyle = on > 0.5 ? C.green : C.line; c.lineWidth = on > 0.5 ? 2 : 1.5; rr(c, 340, y, 520, 58, 14); c.stroke();
+    c.fillStyle = on > 0.5 ? C.green : '#f0f1ee'; c.beginPath(); c.arc(372, y + 29, 16, 0, 7); c.fill(); c.font = SANS(16, 700); c.fillStyle = on > 0.5 ? '#fff' : C.mute; c.textAlign = 'center'; c.fillText(k, 372, y + 35); c.textAlign = 'left';
+    c.font = SANS(21, 600); c.fillStyle = C.ink; c.fillText(v, 402, y + 36);
+    if (i === 0 && on > 0.5) { c.font = SANS(16, 700); c.fillStyle = C.green; c.textAlign = 'right'; c.fillText('Correct', 840, y + 35); c.textAlign = 'left'; }
+    c.restore();
+  });
+  const ba = span(t, TL.clicks[8] + 0.2, TL.clicks[8] + 0.5);
+  if (ba > 0) { c.save(); c.globalAlpha *= ba; button(c, 430, 572, 180, 48, 'Ask Raynuc', pressK(9, t)); c.font = SANS(19, 700); c.fillStyle = C.ink; c.fillText('Next', 548, 579); c.restore(); }
+  // Raynuc panel
+  const pa = ez.outExpo(span(t, TL.panel, TL.panel + 0.5));
+  if (pa > 0) {
+    c.save(); c.translate((1 - pa) * 340, 0); c.fillStyle = '#ffffff'; c.shadowColor = 'rgba(13,15,40,0.14)'; c.shadowBlur = 30; c.shadowOffsetX = -8; c.fillRect(890, 91, 310, 579); c.shadowColor = 'transparent';
+    c.fillStyle = C.line; c.fillRect(890, 91, 1, 579);
+    logo(c, 912, 116, 1.1); c.font = SANS(22, 700); c.fillStyle = C.ink; c.fillText('Raynuc', 956, 141);
+    c.fillStyle = '#eef0ec'; rr(c, 912, 176, 266, 46, 12); c.fill(); c.font = SANS(16, 500); c.fillStyle = C.ink; c.fillText('Why is A correct?', 928, 205);
+    c.font = MONO(13); c.fillStyle = C.acc; c.letterSpacing = '2px'; c.fillText('EXPLANATION', 912, 258); c.letterSpacing = '0px';
+    const full = 'Power is work divided by time. Work has dimensions [M\u00a0L²\u00a0T⁻²]. Dividing by time [T] gives [M\u00a0L²\u00a0T⁻³].';
+    const s = typed(full, t, TL.type[0], TL.type[1]), lines = wrap(c, s, SANS(18, 500), 262);
+    c.font = SANS(18, 500); c.fillStyle = C.ink; lines.forEach((l, i) => c.fillText(l, 912, 290 + i * 28));
+    if (t < TL.type[1] + 0.5 && Math.floor(t * 2.4) % 2 === 0) { const last = lines[lines.length - 1] || ''; c.fillStyle = C.acc; c.fillRect(914 + c.measureText(last).width, 274 + Math.max(0, lines.length - 1) * 28, 2, 20); }
+    const ca = span(t, TL.type[1] + 0.1, TL.type[1] + 0.4);
+    if (ca > 0) { c.globalAlpha *= ca; checkMark(c, 924, 466, 11, ca, C.green); c.font = SANS(16, 600); c.fillStyle = C.mute; c.fillText('From the answer key', 944, 472); }
+    c.restore();
+  }
+  c.restore();
+}
+function appWindow(c, t) {
+  const { x, y, w, h } = WIN;
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.35)'; c.shadowBlur = 60; c.shadowOffsetY = 24; c.fillStyle = C.page; rr(c, x, y, w, h, 14); c.fill(); c.restore();
+  c.save(); rr(c, x, y, w, h, 14); c.clip();
+  c.fillStyle = C.bar; c.fillRect(x, y, w, 40); [0, 1, 2].forEach((i) => { c.fillStyle = '#d5d8de'; c.beginPath(); c.arc(104 + i * 20, 70, 6, 0, 7); c.fill(); });
+  c.font = SANS(16, 500); c.fillStyle = C.mute; c.textAlign = 'center'; c.fillText('Raynuc Learning', 640, 76); c.textAlign = 'left';
+  const app = span(t, TL.today, TL.today + 0.35);
+  if (app < 1) { c.save(); c.globalAlpha = 1 - app; logo(c, 102, 110); c.font = SANS(22, 700); c.fillStyle = C.ink; c.fillText('Raynuc', 142, 133); c.font = SANS(16, 500); c.fillStyle = C.mute; c.fillText('Skip for now', 1066, 132); c.restore(); }
+  const s2 = TL.screen2;
+  setupUni(c, t, 1 - span(t, s2 - 0.05, s2 + 0.1));
+  if (t < TL.today + 0.1) setupRound(c, t, span(t, s2, s2 + 0.25) * (1 - app));
+  sidebar(c, t, app);
+  today(c, t, app * (1 - span(t, TL.practice - 0.15, TL.practice)));
+  practice(c, t, span(t, TL.practice, TL.practice + 0.25));
+  c.restore();
+}
+// spotlight: dims everything but a rounded cutout, with a bright edge
+function spotlight(c, x, y, w, h, a) {
+  if (a <= 0) return; c.save(); c.fillStyle = `rgba(10,12,24,${0.42 * a})`; c.beginPath(); c.rect(-600, -600, W + 1200, HH + 1200); c.roundRect(x, y, w, h, 14); c.fill('evenodd');
+  c.strokeStyle = `rgba(255,214,10,${a})`; c.lineWidth = 3; rr(c, x, y, w, h, 14); c.stroke(); c.restore();
+}
+function cursor(c, t) {
+  if (t < CURSOR[0][0]) return; const [x, y] = track(CURSOR, t), a = span(t, CURSOR[0][0], CURSOR[0][0] + 0.3) * (1 - span(t, 23.3, 23.6)); if (a <= 0) return;
+  c.save(); c.globalAlpha = a;
+  for (const ct of TL.clicks) { const r = span(t, ct, ct + 0.5); if (r > 0 && r < 1) { c.strokeStyle = `rgba(45,107,91,${0.9 * (1 - r)})`; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 8 + 30 * ez.out3(r), 0, 7); c.stroke(); c.fillStyle = `rgba(45,107,91,${0.18 * (1 - r)})`; c.fill(); } }
+  cursorArrow(c, x, y, pressed(t) ? 1.12 : 1.3); c.restore();
+}
+
+// ---------- screen-space overlays ----------
+function titleCard(c, t) {
+  const I = TL.intro, out = ez.in3(span(t, I.out[0], I.out[1])); if (out >= 1) return;
+  c.save(); c.globalAlpha = 1 - out; c.translate(0, -60 * out);
+  c.font = MONO(22, 500); c.fillStyle = 'rgba(255,255,255,0.75)'; c.letterSpacing = '5px'; c.textAlign = 'center'; c.globalAlpha *= span(t, I.tag, I.tag + 0.3); c.fillText('RAYNUC LEARNING', 640, 250); c.restore();
+  c.save(); c.globalAlpha = 1 - out; c.translate(0, -60 * out); const F = SANS(96, 700);
+  riseLine(c, [['Your', I.w1[0]], ['prep,', I.w1[1]]], 640, 360, F, '#ffffff', t, { align: 'center' });
+  riseLine(c, [['planned', I.w2[0]], ['for', I.w2[0] + 0.08], ['you', I.w2[1]]], 640, 462, F, '#ffffff', t, { align: 'center' });
+  const m = ez.outExpo(span(t, I.meta, I.meta + 0.5)); if (m > 0) { c.globalAlpha *= m; c.font = MONO(22, 500); c.letterSpacing = '4px'; const s = '4 STEPS · UNDER A MINUTE', w = c.measureText(s).width + 48; c.fillStyle = 'rgba(255,255,255,0.14)'; rr(c, 640 - w / 2, 510, w, 46, 23); c.fill(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(s, 640 + 2, 541); }
+  c.restore();
+}
+function stepCallout(c, t) {
+  const S = TL.steps; let i = -1; S.forEach((s, j) => { if (t >= s) i = j; }); if (i < 0) return;
+  const inn = ez.outExpo(span(t, S[i], S[i] + 0.45)), out = ez.in3(span(t, TL.stepsOut, TL.stepsOut + 0.3)), a = (i === 0 ? inn : 1) * (1 - out); if (a <= 0) return;
+  const label = STEP_NAMES[i]; c.save(); c.font = SANS(28, 700); const w = c.measureText(label).width + 150;
+  c.globalAlpha = a; c.translate(-50 * (1 - (i === 0 ? inn : 1)) - 60 * out, 0);
+  c.fillStyle = C.dark; rr(c, 48, 612, w, 64, 32); c.fill();
+  const sw = i > 0 ? inn : 1; c.save(); c.translate(80, 644); c.scale(ez.back(sw, 2), ez.back(sw, 2)); c.fillStyle = C.acc; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill(); c.font = MONO(22, 500); c.fillStyle = '#fff'; c.textAlign = 'center'; c.fillText(String(i + 1), 0, 8); c.restore();
+  c.save(); c.beginPath(); c.rect(110, 616, w - 60, 56); c.clip(); c.font = SANS(28, 700); c.fillStyle = '#fff'; c.fillText(label, 116, 654 + (1 - sw) * 40);
+  const lw = c.measureText(label).width; c.font = MONO(16, 500); c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillText(`${i + 1}/4`, 116 + lw + 16, 652 + (1 - sw) * 40); c.restore();
+  c.restore();
+}
+function notification(c, t) {
+  const [n0, n1] = TL.notif, a = ez.outExpo(span(t, n0, n0 + 0.45)) * (1 - ez.in3(span(t, n1, n1 + 0.3))); if (a <= 0) return;
+  c.save(); c.translate((1 - a) * 400, 0); c.fillStyle = 'rgba(250,250,252,0.97)'; c.shadowColor = 'rgba(0,0,0,0.3)'; c.shadowBlur = 30; c.shadowOffsetY = 10; rr(c, 860, 22, 390, 82, 18); c.fill(); c.shadowColor = 'transparent';
+  logo(c, 878, 40, 1.53);
+  c.font = SANS(18, 700); c.fillStyle = C.ink; c.fillText('Raynuc Learning', 938, 58); c.font = SANS(17, 400); c.fillStyle = C.mute; c.fillText('Next up: Measurements & Units', 938, 84);
+  c.font = MONO(13); c.fillStyle = C.faint; c.textAlign = 'right'; c.fillText('NOW', 1232, 58); c.restore();
+}
+function outroCard(c, t) {
+  const O = TL.outro, a = ez.outExpo(span(t, O.card, O.card + 0.5)); if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.translate(-60 * (1 - a), 0); c.fillStyle = C.dark; rr(c, 48, 548, 560, 128, 24); c.fill();
+  checkMark(c, 102, 612, 26, span(t, O.card + 0.15, O.card + 0.5), C.green);
+  rise(c, 'Ready for test day.', 146, 610, SANS(40, 700), '#fff', O.w1, t);
+  rise(c, '652 questions, one plan.', 148, 648, SANS(24, 500), 'rgba(255,255,255,0.62)', O.w2, t);
+  c.restore();
+}
+
+function explainer(ctx, t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  const [cx, cy, z] = track(CAM, t);
+  ctx.save(); ctx.translate(640, 360); ctx.scale(z, z); ctx.translate(-cx, -cy);
+  wallpaper(ctx, t);
+  const I = TL.intro, wa = ez.outExpo(span(t, I.win[0], I.win[1]));
+  if (wa > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, wa * 1.4); ctx.translate(640, 360 + 50 * (1 - wa)); const s = 0.9 + 0.1 * wa; ctx.scale(s, s); ctx.translate(-640, -360); appWindow(ctx, t); ctx.restore(); }
+  spotlight(ctx, 332, 184, 846, 100, span(t, TL.spot[0], TL.spot[0] + 0.3) * (1 - span(t, TL.spot[1], TL.spot[1] + 0.3)));
+  spotlight(ctx, 332, 240, 536, 74, span(t, 18.75, 19.0) * (1 - span(t, 19.5, 19.8)));
+  cursor(ctx, t);
+  ctx.restore();
+  titleCard(ctx, t); stepCallout(ctx, t); notification(ctx, t); outroCard(ctx, t);
+  const v = ctx.createRadialGradient(640, 360, 420, 640, 360, 860); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.18)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, HH);
+}
+
+// =================================== SOUND SCORE ===================================
+function scoreSound(k) {
+  { const k0 = k, G = 2.0; k = Object.assign({}, k0, { voice: (t, p) => k0.voice(t, Object.assign({}, p, { gain: (p.gain == null ? 0.3 : p.gain) * G })), hiss: (t, p) => k0.hiss(t, Object.assign({}, p, { gain: (p.gain == null ? 0.3 : p.gain) * G })), play: (n, t, o = {}) => k0.play(n, t, Object.assign({}, o, { gain: (o.gain == null ? 1 : o.gain) * G })) }); }
+  const I = TL.intro;
+  const rise1 = (t, g = 1) => { k.voice(t, { f: [[0, 700], [0.05, 1050]], dur: 0.07, gain: 0.06 * g, soft: true }); k.hiss(t, { dur: 0.012, filter: 'highpass', ff: 6000, gain: 0.04 * g, soft: true }); };
+  const chime = (t, n1 = 'E6', n2 = 'B6', g = 1, pan = 0) => { k.voice(t, { f: n1, dur: 0.5, gain: 0.07 * g, a: 0.003, verb: 0.3, pan }); k.voice(t + 0.08, { f: n2, dur: 0.7, gain: 0.06 * g, a: 0.003, verb: 0.3, pan }); };
+  const camMove = (t, dir = 1, g = 1) => k.hiss(t, { color: 'pink', dur: 0.6, filter: 'bandpass', ff: dir > 0 ? [[0, 400], [0.4, 1500]] : [[0, 1500], [0.5, 400]], q: 0.8, gain: 0.07 * g, a: 0.3, soft: true });
+  padBed(k, 0.1, TL.D - 0.2, { bpm: 80, gain: 1, cut: 1200, chords: [['D3', 'F#3', 'A3', 'C#4'], ['B2', 'D3', 'F#3', 'A3'], ['G2', 'B2', 'D3', 'F#3'], ['A2', 'C#3', 'E3', 'G#3']], hats: [2.6, 23.4] });
+  k.play('tick', I.tag, { f: 3800, gain: 0.3, soft: true }); I.w1.concat(I.w2).forEach((t) => rise1(t)); k.play('pop', I.meta, { f: 820, gain: 0.4 });
+  k.play('whoosh', I.out[0], { dur: 0.6, gain: 0.45, dir: 1, top: 2200 }); k.play('pop', I.win[0] + 0.2, { f: 520, gain: 0.35 });
+  TL.steps.forEach((t, i) => { chime(t + 0.05, ['E6', 'F#6', 'A6', 'B6'][i], ['B6', 'C#7', 'E7', 'F#7'][i], 0.9, -0.5); k.play('whoosh', t, { dur: 0.35, gain: 0.18, dir: 1, top: 1600, soft: true }); });
+  TL.clicks.forEach((t) => k.play('click', t, { gain: 0.9 }));
+  for (let i = 1; i < CAM.length; i++) { const [a, , , za] = CAM[i - 1], [b, , , zb] = CAM[i]; if (Math.abs(zb - za) > 0.05 && b - a < 1) camMove(a, zb > za ? 1 : -1); }
+  // setup
+  k.play('tick', TL.clicks[0] + 0.12, { f: 3400, gain: 0.35, soft: true }); k.play('whoosh', TL.screen2, { dur: 0.35, gain: 0.2, dir: 1, top: 1400, soft: true });
+  k.play('pop', TL.list[0] + 0.03, { f: 900, gain: 0.35 }); k.play('tick', TL.clicks[4] + 0.1, { f: 3400, gain: 0.35, soft: true });
+  k.play('riser', TL.loading[0], { dur: 0.85, gain: 0.25, soft: true }); k.play('pop', TL.today + 0.05, { f: 620, gain: 0.5 });
+  // plan
+  k.play('pop', TL.clicks[6] + 0.06, { f: 1200, gain: 0.35 }); chime(TL.clicks[6] + 0.15, 'D6', 'A6', 0.8, 0.3);
+  // practice
+  k.play('whoosh', TL.practice, { dur: 0.35, gain: 0.2, dir: 1, top: 1400, soft: true }); chime(TL.clicks[8] + 0.1, 'A5', 'E6', 1, 0.2);
+  k.play('whoosh', TL.panel, { dur: 0.5, gain: 0.25, dir: -1, top: 1800, soft: true });
+  k.play('keys', TL.type[0], { dur: TL.type[1] - TL.type[0], gain: 0.6 });
+  k.play('ping', TL.notif[0] + 0.1, { gain: 0.6 });
+  k.play('whoosh', TL.outro.card, { dur: 0.5, gain: 0.3, dir: 1, top: 1800 }); rise1(TL.outro.w1); rise1(TL.outro.w2, 0.7);
+  ['D4', 'F#4', 'A4', 'C#5'].forEach((n, i) => k.voice(TL.outro.card + 0.2 + i * 0.07, { f: n, dur: 1.8, gain: 0.045, a: 0.01, verb: 0.4, pan: (i - 1.5) * 0.25 }));
+}
+
+
+// =================================== PLAYER ===================================
+const cvs = document.getElementById('stage'), ctx = cvs.getContext('2d');
+const DURATION = TL.D;
+window.seek = (t) => explainer(ctx, clamp(t, 0, DURATION));
+window.DURATION = DURATION;
+window.scoreSound = scoreSound;
+window.SFX = SFX;
+
+const ui = { play: document.getElementById('play'), scrub: document.getElementById('scrub'), time: document.getElementById('time'), sound: document.getElementById('sound'), loop: document.getElementById('loop'), vo: document.getElementById('vofile'), note: document.getElementById('vonote') };
+let T = 0, playing = false, last = 0, soundOn = true, loopOn = true, stopSound = null, voAudio = null;
+const fmt = (t) => t.toFixed(2) + ' / ' + DURATION.toFixed(2);
+function draw() { window.seek(T); ui.scrub.value = T; ui.time.textContent = fmt(T); }
+function startAudio() {
+  stopAudio(); if (!playing) return;
+  if (soundOn) stopSound = SFX.live(scoreSound, T, { voiceover: !!voAudio });
+  if (voAudio) { try { voAudio.currentTime = T; voAudio.play().catch(() => {}); } catch (e) {} }
+}
+function stopAudio() { if (stopSound) { stopSound(); stopSound = null; } if (voAudio) voAudio.pause(); }
+function setPlaying(p) { playing = p; ui.play.textContent = p ? 'Pause' : 'Play'; last = performance.now(); if (p) startAudio(); else stopAudio(); }
+function tick(now) {
+  if (playing) {
+    T += (now - last) / 1000; last = now;
+    if (T >= DURATION) { if (loopOn) { T = 0; startAudio(); } else { T = DURATION; setPlaying(false); } }
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+ui.play.addEventListener('click', () => { if (!playing && T >= DURATION) T = 0; setPlaying(!playing); });
+ui.scrub.addEventListener('input', () => { T = parseFloat(ui.scrub.value); draw(); if (playing) startAudio(); });
+ui.sound.addEventListener('click', () => { soundOn = !soundOn; ui.sound.setAttribute('aria-pressed', soundOn); ui.sound.textContent = soundOn ? 'Sound on' : 'Sound off'; if (playing) startAudio(); });
+ui.loop.addEventListener('click', () => { loopOn = !loopOn; ui.loop.setAttribute('aria-pressed', loopOn); });
+ui.vo.addEventListener('change', () => {
+  const f = ui.vo.files && ui.vo.files[0]; if (!f) return;
+  if (voAudio) { voAudio.pause(); URL.revokeObjectURL(voAudio.src); }
+  voAudio = new Audio(URL.createObjectURL(f)); ui.note.textContent = 'Voiceover loaded: ' + f.name + '. Effects use the lighter mix.';
+  if (playing) startAudio();
+});
+(async () => {
+  try { await Promise.all(['700 30px "DM Sans"', '600 30px "DM Sans"', '500 30px "DM Sans"', '400 30px "DM Sans"', '500 20px "DM Mono"'].map((f) => document.fonts.load(f, 'AaZz09'))); await document.fonts.ready; } catch (e) {}
+  T = 14.8; draw(); window.__ready = true;
+  requestAnimationFrame((n) => { last = n; tick(n); });
+})();
+</script>

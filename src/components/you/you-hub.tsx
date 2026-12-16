@@ -36,10 +36,10 @@ export function YouHub() {
   return (
     <div className="space-y-5">
       <Card className="flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
-        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand text-[22px] font-bold text-brand-fg">{initials(user.name)}</span>
+        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-brand text-[1.375rem] font-bold text-brand-fg">{initials(user.name)}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-[22px] font-bold">{user.name}</p>
-          <p className="truncate text-[14px] text-muted">{user.email}</p>
+          <p className="text-[1.375rem] font-bold">{user.name}</p>
+          <p className="truncate text-[0.875rem] text-muted">{user.email}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge variant={user.plan.is_pro ? "pro" : "default"}>{user.plan.name} plan</Badge>
             {user.target_universities.map((t) => <Badge key={t} variant="brand">{t}</Badge>)}
@@ -56,8 +56,8 @@ export function YouHub() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.l} className="p-5">
-            <p className="text-[13px] font-semibold text-muted">{s.l}</p>
-            {s.v === undefined ? <Skeleton className="mt-2 h-8 w-16" /> : <p className="display mt-1 flex items-center gap-1.5 text-[30px] font-bold tabular-nums">{s.l === "Day streak" && <Flame className="size-6 text-pl-orange" />}{s.v}</p>}
+            <p className="text-[0.8125rem] font-semibold text-muted">{s.l}</p>
+            {s.v === undefined ? <Skeleton className="mt-2 h-8 w-16" /> : <p className="display mt-1 flex items-center gap-1.5 text-[1.875rem] font-bold tabular-nums">{s.l === "Day streak" && <Flame className="size-6 text-pl-orange" />}{s.v}</p>}
           </Card>
         ))}
       </div>
@@ -68,7 +68,7 @@ export function YouHub() {
             <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl", l.tone)}><l.icon className="size-6" /></span>
             <span className="min-w-0 flex-1">
               <span className="block font-bold">{l.label}</span>
-              <span className="block text-[13px] text-muted">{l.desc}</span>
+              <span className="block text-[0.8125rem] text-muted">{l.desc}</span>
             </span>
             <ChevronRight className="size-5 text-subtle transition group-hover:translate-x-0.5" />
           </Link>

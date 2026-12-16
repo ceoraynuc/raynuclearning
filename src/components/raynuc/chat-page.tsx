@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { RaynucOrb, TypeOut } from "./type-out";
-import { raynucReaction, ReactionBadge, ReactionPicker, TypingDots } from "./reactions";
+import { raynucReaction, reactionLabel, ReactionBadge, ReactionPicker, TypingDots } from "./reactions";
 
 /** Wall-clock time for chat ordering (event handlers only). */
 const timestamp = () => Date.now();
@@ -102,7 +102,7 @@ function ChatInner() {
     const sentAt = active ? active.messages.length : 0;
     const react = (emoji: string) => patchChat(id!, (c) => ({ ...c, messages: c.messages.map((m, j) => (j === sentAt && m.role === "user" ? { ...m, reaction: emoji } : m)) }));
     const first = raynucReaction(message);
-    const noticed = window.setTimeout(() => react(first === "👍" ? "👀" : first), 450);
+    const noticed = window.setTimeout(() => react(first === "like" ? "look" : first), 450);
     try {
       const r = await api.ask({ message, history });
       window.clearTimeout(noticed);
@@ -139,16 +139,16 @@ function ChatInner() {
   const list = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-3 pb-2 pt-3">
-        <p className="text-[15px] font-semibold">Chats</p>
+        <p className="text-[0.9375rem] font-semibold">Chats</p>
         <Button variant="ghost" size="icon-sm" onClick={startNew} aria-label="New chat"><MessageSquarePlus /></Button>
       </div>
       <div className="flex-1 space-y-0.5 overflow-y-auto px-2">
         {sorted.length === 0 ? (
-          <p className="px-2 py-3 text-[13px] text-muted">Your conversations will appear here.</p>
+          <p className="px-2 py-3 text-[0.8125rem] text-muted">Your conversations will appear here.</p>
         ) : (
           sorted.map((c) => (
-            <div key={c.id} className={cn("group flex items-center rounded-[10px] transition", c.id === activeId ? "bg-surface shadow-sm ring-1 ring-line" : "hover:bg-surface-2")}>
-              <button onClick={() => { setActiveId(c.id); setListOpen(false); }} className="min-w-0 flex-1 truncate px-2.5 py-2 text-left text-[13.5px]">
+            <div key={c.id} className={cn("group flex items-center rounded-[10px] transition", c.id === activeId ? "bg-surface border border-line" : "hover:bg-surface-2")}>
+              <button onClick={() => { setActiveId(c.id); setListOpen(false); }} className="min-w-0 flex-1 truncate px-2.5 py-2 text-left text-[0.8438rem]">
                 {c.title}
               </button>
               <button onClick={() => remove(c.id)} aria-label={`Delete chat: ${c.title}`} className="mr-1 grid size-7 shrink-0 place-items-center rounded-lg text-subtle opacity-0 transition hover:bg-surface-3 hover:text-danger focus:opacity-100 group-hover:opacity-100">
@@ -158,7 +158,7 @@ function ChatInner() {
           ))
         )}
       </div>
-      <p className="border-t border-line px-3 py-3 text-[12px] leading-snug text-subtle">Chats are saved on this device only.</p>
+      <p className="border-t border-line px-3 py-3 text-[0.75rem] leading-snug text-subtle">Chats are saved on this device only.</p>
     </div>
   );
 
@@ -179,9 +179,9 @@ function ChatInner() {
       <section className="flex min-w-0 flex-1 flex-col">
         <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 sm:px-5">
           <Button variant="ghost" size="icon-sm" className="md:hidden" onClick={() => setListOpen(true)} aria-label="Show chats"><PanelLeft /></Button>
-          <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{active ? active.title : "New chat"}</p>
+          <p className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{active ? active.title : "New chat"}</p>
           {today && (
-            <p className="text-[12px] tabular-nums text-muted">
+            <p className="text-[0.75rem] tabular-nums text-muted">
               {today.limit === null ? "Unlimited today" : `${today.remaining ?? 0} of ${today.limit} left today`}
             </p>
           )}
@@ -192,8 +192,8 @@ function ChatInner() {
           {!active ? (
             <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-5 py-10">
               <RaynucOrb className="size-14" />
-              <h1 className="display mt-6 text-[32px] font-bold leading-tight sm:text-[40px]">{greeting(user?.name || "there")}</h1>
-              <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted">
+              <h1 className="display mt-6 text-[2rem] font-bold leading-tight sm:text-[2.5rem]">{greeting(user?.name || "there")}</h1>
+              <p className="mt-3 max-w-lg text-[0.9375rem] leading-relaxed text-muted">
                 Ask about a topic, a formula or an MCQ you can&apos;t crack. Raynuc explains step by step. To ask about a specific question, use the Raynuc button while you practise.
               </p>
               <div className="mt-8 grid gap-2 sm:grid-cols-2">
@@ -202,10 +202,10 @@ function ChatInner() {
                     key={s.text}
                     onClick={() => void send(s.text)}
                     disabled={outOfQuota || pending}
-                    className="flex flex-col items-start gap-1.5 rounded-2xl bg-surface px-4 py-3.5 text-left shadow-sm ring-1 ring-line transition hover:ring-line-strong hover:shadow-soft disabled:opacity-50"
+                    className="flex flex-col items-start gap-1.5 rounded-xl border border-line bg-surface px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2 disabled:opacity-50"
                   >
-                    <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[11px] font-semibold text-brand">{s.subject}</span>
-                    <span className="text-[14px] leading-snug">{s.text}</span>
+                    <span className="rounded-md bg-brand-soft px-1.5 py-0.5 text-[0.6875rem] font-semibold text-brand">{s.subject}</span>
+                    <span className="text-[0.875rem] leading-snug">{s.text}</span>
                   </button>
                 ))}
               </div>
@@ -217,18 +217,18 @@ function ChatInner() {
                   {m.role === "assistant" && <RaynucOrb className="mt-0.5 size-7" />}
                   <div
                     className={cn(
-                      "relative max-w-[85%] text-[15px] leading-relaxed",
+                      "relative max-w-[85%] text-[0.9375rem] leading-relaxed",
                       m.role === "user" ? "rounded-[20px] rounded-br-md bg-brand px-4 py-2.5 text-brand-fg" : "pt-0.5",
                       m.error && "rounded-2xl bg-danger-bg px-4 py-3",
                     )}
                   >
-                    {m.role === "user" && <ReactionBadge emoji={m.reaction} side="left" label={`Raynuc reacted ${m.reaction ?? ""}`} />}
+                    {m.role === "user" && <ReactionBadge emoji={m.reaction} side="left" label={`Raynuc reacted: ${reactionLabel(m.reaction)}`} />}
                     {m.role === "assistant" && !m.error ? (
                       <TypeOut text={m.content} animate={!!m.fresh} onDone={() => patchChat(active.id, (c) => ({ ...c, messages: c.messages.map((x, j) => (j === i ? { ...x, fresh: false } : x)) }))} />
                     ) : (
                       <span className="whitespace-pre-line">{m.content}</span>
                     )}
-                    {m.error === "limit" && <Link href="/billing?upgrade=pro" className="mt-2 block text-[13px] font-semibold text-brand">See Pro</Link>}
+                    {m.error === "limit" && <Link href="/billing?upgrade=pro" className="mt-2 block text-[0.8125rem] font-semibold text-brand">See Pro</Link>}
                     {m.role === "assistant" && !m.error && !m.fresh && (
                       <ReactionPicker
                         value={m.reaction}
@@ -257,12 +257,12 @@ function ChatInner() {
         >
           <div className="mx-auto max-w-2xl">
             {outOfQuota && (
-              <p className="mb-2 px-1 text-[13px] text-muted">
+              <p className="mb-2 px-1 text-[0.8125rem] text-muted">
                 You&apos;ve used today&apos;s questions. <Link href="/billing?upgrade=pro" className="font-semibold text-brand">Get more with Pro</Link>
               </p>
             )}
-            {aiOff && <p className="mb-2 px-1 text-[13px] text-muted">Raynuc is switched off right now. Try again later.</p>}
-            <div className="flex items-end gap-2 rounded-[22px] bg-surface p-2 shadow-soft ring-1 ring-line transition focus-within:ring-brand/40">
+            {aiOff && <p className="mb-2 px-1 text-[0.8125rem] text-muted">Raynuc is switched off right now. Try again later.</p>}
+            <div className="rounded-2xl border border-line-strong bg-surface transition-colors focus-within:border-brand">
               <textarea
                 ref={inputRef}
                 value={input}
@@ -276,15 +276,25 @@ function ChatInner() {
                 rows={1}
                 maxLength={2000}
                 disabled={outOfQuota || !!aiOff}
-                placeholder="Ask Raynuc anything"
+                placeholder="Ask Raynuc about a topic, formula or MCQ"
                 aria-label="Message Raynuc"
-                className="max-h-40 min-h-10 flex-1 resize-none bg-transparent px-3 py-2.5 text-[15px] placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed"
+                className="block max-h-40 min-h-12 w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[0.9375rem] leading-relaxed placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed"
               />
-              <Button type="submit" size="icon" variant="raynuc" disabled={!input.trim() || pending || outOfQuota} aria-label="Send">
-                <ArrowUp />
-              </Button>
+              <div className="flex items-center justify-between gap-2 px-2.5 pb-2.5">
+                <span className="pl-1.5 text-[0.75rem] text-subtle">
+                  <span className="hidden sm:inline">Enter to send, Shift + Enter for a new line</span>
+                </span>
+                <button
+                  type="submit"
+                  disabled={!input.trim() || pending || outOfQuota}
+                  aria-label="Send"
+                  className="grid size-9 place-items-center rounded-full bg-brand text-brand-fg transition-colors hover:bg-brand-hover disabled:bg-surface-3 disabled:text-subtle"
+                >
+                  <ArrowUp className="size-[1.1rem]" strokeWidth={2.4} />
+                </button>
+              </div>
             </div>
-            <p className="mt-1.5 text-center text-[11px] text-subtle">Raynuc runs on open models and can be wrong. Check important steps against your notes.</p>
+            <p className="mt-1.5 text-center text-[0.6875rem] text-subtle">Raynuc runs on open models and can be wrong. Check important steps against your notes.</p>
           </div>
         </form>
       </section>
@@ -301,8 +311,8 @@ export function RaynucChatPage() {
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center px-6 text-center">
         <RaynucOrb className="size-14" />
-        <h1 className="display mt-6 text-[32px] font-bold">Meet Raynuc</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted">
+        <h1 className="display mt-6 text-[2rem] font-bold">Meet Raynuc</h1>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
           Your study partner explains topics, formulas and MCQs step by step. Create a free account to start asking.
         </p>
         <div className="mt-6 flex gap-2">

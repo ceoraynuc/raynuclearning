@@ -61,9 +61,9 @@ Dark mode redefines every token (navy-black `#0b0e17` page, lifted cobalt `#4d74
 
 ## 5. Components (`src/components/ui`)
 
-- **Button:** chunky, 12–16 px radius, with a 3 px darker "lip" under primary buttons so they feel pressable; `active` pushes down 1 px. Variants: `primary`, `secondary`, `soft`, `ghost`, `ink`, `raynuc` (AI only), `danger`, `link`.
-- **Card:** 20–24 px radius, white with a hairline ring; `raised` for the one focal tile per view.
-- **Option** (exercise answers): full-width rows with a lettered circle, 2 px border and a bottom lip; selected = cobalt, right = green with a tick, wrong = red with a cross.
+- **Button:** flat, 8–16 px radius, one solid fill or one 1 px border, no lips and no gradients; hover and press only change colour. Variants: `primary`, `secondary`, `soft`, `ghost`, `ink`, `raynuc` (AI only), `danger`, `link`.
+- **Card:** 20 px radius, white with a 1 px border; `raised` for the one focal tile per view.
+- **Option** (exercise answers): full-width rows with a lettered key, 1 px border; selected = cobalt, right = green with a tick, wrong = red with a cross.
 - **Bottom check bar:** neutral while answering, turns green or red with the result and the next action.
 - **Section tabs / segmented controls:** pill rows.
 - **Planner:** hour timeline (64 px per hour), blocks coloured by type with a 4 px edge, a red **now** line, the current block ringed and badged "Now"; week grid; habit cards with a check-in button, streak chip, best streak and a 15-week heatmap.
@@ -71,7 +71,7 @@ Dark mode redefines every token (navy-black `#0b0e17` page, lifted cobalt `#4d74
 ## 6. Don'ts (these made earlier versions look generic)
 
 - No uppercase tracked eyebrows, no monospace labels, no `A · B · C` middle-dot meta strings, no `→` glued to text.
-- No cream + terracotta, no near-black + acid accent, no decorative gradients (the Raynuc blend is for the AI and Pro badge only).
+- No cream + terracotta, no near-black + acid accent, no gradients anywhere, including Raynuc (flat brand fill), no emoji in the UI (lucide icons instead).
 - Don't chop a page into equal cards. One focal tile, then lists.
 - No shaming copy. Missed a day → "Fresh start today."
 - Never invent numbers, testimonials, students, results or team members. Demo content stays labelled as demo.
@@ -81,3 +81,10 @@ Dark mode redefines every token (navy-black `#0b0e17` page, lifted cobalt `#4d74
 - One purposeful moment per screen (check-in pop, answer feedback, panel slide). `prefers-reduced-motion` turns all animation off.
 - Visible 2 px cobalt focus ring on everything; all actions reachable by keyboard (exercise: 1–4 / A–D to choose, Enter to check); planner blocks are buttons with full spoken labels ("Physics practice, 4:00 PM to 5:00 PM, Practice, happening now"); drag on desktop always has button equivalents (earlier/later, shorter/longer).
 - Tap targets ≥ 40 px on phones; no horizontal page scroll at 390 px.
+
+## Sizing and fitting (Dec 2026)
+
+- All type is in rem (`text-[0.875rem]`, not `text-[14px]`) so it follows the root size. The root is 100 %, 106.25 % on large screens (≥1600×900) and 93.75 % on short laptops (≤760 px tall).
+- The landing hero, login and signup each fit one screen without scrolling; the hero heading scales with viewport height.
+- Dropdowns use the styled `Select` (Radix) everywhere; `NativeSelect` is an alias of it.
+- University logos come from the admin panel (`logo_url`); until one is uploaded the tile shows the short name.

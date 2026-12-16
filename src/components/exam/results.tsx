@@ -133,7 +133,7 @@ export function Results({ id }: { id: number }) {
     <div className={cn("transition-[padding] duration-300", panelOpen && "sm:pr-[400px]")}>
       <AppPage className="pb-32">
         <p className="text-sm font-semibold text-brand">{modeLabel[a.mode]} result</p>
-        <h1 className="display mt-1 text-[30px] font-bold sm:text-[38px]">{a.title}</h1>
+        <h1 className="display mt-1 text-[1.875rem] font-bold sm:text-[2.375rem]">{a.title}</h1>
         <p className="mt-2 text-sm text-muted">
           Submitted {formatDateTime(a.submitted_at)}
           {a.entry_test && <span className="ml-2 text-subtle">{a.entry_test.short_name}</span>}
@@ -146,13 +146,13 @@ export function Results({ id }: { id: number }) {
               <ScoreArc value={percent} />
               <div className="absolute inset-0 grid place-items-center text-center">
                 <div>
-                  <p className="display text-[64px] font-bold leading-none tabular-nums tracking-[-0.04em]">{scoreText}</p>
+                  <p className="display text-[4rem] font-bold leading-none tabular-nums tracking-[-0.04em]">{scoreText}</p>
                   <p className="mt-1.5 text-sm text-muted">out of {a.max_score ?? a.total_questions}</p>
                 </div>
               </div>
             </div>
             <div>
-              <p className="display text-[26px] font-bold leading-tight sm:text-[30px]">{verdict(percent)}</p>
+              <p className="display text-[1.625rem] font-bold leading-tight sm:text-[1.875rem]">{verdict(percent)}</p>
               <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
                 {[
                   { l: "Accuracy", v: pct(a.accuracy) },
@@ -163,13 +163,13 @@ export function Results({ id }: { id: number }) {
                   { l: "Time taken", v: a.duration_seconds !== null ? formatDuration(a.duration_seconds) : "—" },
                 ].map((s) => (
                   <div key={s.l}>
-                    <dt className="text-[13px] text-muted">{s.l}</dt>
-                    <dd className={cn("display mt-1 text-[26px] font-bold tabular-nums", s.c)}>{s.v}</dd>
+                    <dt className="text-[0.8125rem] text-muted">{s.l}</dt>
+                    <dd className={cn("display mt-1 text-[1.625rem] font-bold tabular-nums", s.c)}>{s.v}</dd>
                   </div>
                 ))}
               </dl>
               {isExam && a.percentile !== null && (
-                <p className="mt-5 text-[12px] leading-relaxed text-subtle">
+                <p className="mt-5 text-[0.75rem] leading-relaxed text-subtle">
                   Percentile compares you with everyone who has submitted this {a.mode === "event" ? "event" : "paper"} on Raynuc. It isn&apos;t an official merit position.
                 </p>
               )}
@@ -194,17 +194,17 @@ export function Results({ id }: { id: number }) {
 
         {a.sections && Object.keys(a.sections).length > 1 && (
           <section className="mt-10">
-            <h2 className="text-[17px] font-semibold tracking-[-0.01em]">By section</h2>
+            <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">By section</h2>
             <Card className="mt-4 divide-y divide-line">
               {Object.entries(a.sections).map(([name, s]) => {
                 const p = s.max ? Math.max(0, (s.score / s.max) * 100) : 0;
                 return (
                   <div key={name} className="grid gap-3 px-5 py-4 sm:grid-cols-[200px_1fr_auto] sm:items-center sm:gap-6">
-                    <p className="text-[15px] font-medium">{name}</p>
+                    <p className="text-[0.9375rem] font-medium">{name}</p>
                     <div className="h-2 overflow-hidden rounded-full bg-surface-3">
                       <motion.div className="h-full rounded-full bg-brand" initial={{ width: 0 }} animate={{ width: `${p}%` }} transition={{ duration: 0.8, delay: 0.3 }} />
                     </div>
-                    <p className="flex gap-3 text-[13px] tabular-nums text-muted">
+                    <p className="flex gap-3 text-[0.8125rem] tabular-nums text-muted">
                       <span className="font-semibold text-fg">{s.score} / {s.max}</span>
                       <span className="text-success">{s.correct} right</span>
                       <span className="text-danger">{s.wrong} wrong</span>
@@ -220,7 +220,7 @@ export function Results({ id }: { id: number }) {
         <section id="review" className="mt-12 scroll-mt-24">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="text-[17px] font-semibold tracking-[-0.01em]">Review your answers</h2>
+              <h2 className="text-[1.0625rem] font-semibold tracking-[-0.01em]">Review your answers</h2>
               <p className="mt-1 text-sm text-muted">Answers and explanations are open now. Ask Raynuc about any question.</p>
             </div>
             <Segmented
@@ -262,8 +262,8 @@ export function Results({ id }: { id: number }) {
                     />
                     {it.question.explanation && (
                       <div className="mt-5 rounded-2xl bg-surface-2 p-4 sm:p-5">
-                        <p className="mb-1.5 text-[13px] font-semibold">Explanation</p>
-                        <MathText as="div" text={it.question.explanation} className="text-[15px] leading-relaxed text-fg" />
+                        <p className="mb-1.5 text-[0.8125rem] font-semibold">Explanation</p>
+                        <MathText as="div" text={it.question.explanation} className="text-[0.9375rem] leading-relaxed text-fg" />
                       </div>
                     )}
                     <div className="mt-4 flex flex-wrap gap-2">
@@ -281,7 +281,7 @@ export function Results({ id }: { id: number }) {
           {pages > 1 && (
             <nav aria-label="Review pages" className="mt-8 flex items-center justify-center gap-3">
               <Button variant="secondary" size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
-              <span className="text-[13px] tabular-nums text-muted">Page {page} of {pages}</span>
+              <span className="text-[0.8125rem] tabular-nums text-muted">Page {page} of {pages}</span>
               <Button variant="secondary" size="sm" disabled={page === pages} onClick={() => setPage(page + 1)}>Next</Button>
             </nav>
           )}

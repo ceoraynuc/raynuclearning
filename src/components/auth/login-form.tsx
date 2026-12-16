@@ -9,6 +9,7 @@ import { AuthCard, FormError } from "./auth-card";
 import { parseError } from "./fields";
 import { RedirectIfAuthed, safeNext } from "./redirect-if-authed";
 import { DemoLogins } from "@/components/demo/demo";
+import { PasswordInput } from "./password-input";
 
 export function LoginForm() {
   const { login } = useAuth();
@@ -52,13 +53,13 @@ export function LoginForm() {
       <RedirectIfAuthed />
       <DemoLogins onDone={() => router.replace(safeNext(params.get("next")))} />
       {reset && <p className="mb-4 rounded-xl bg-success-bg px-3.5 py-2.5 text-sm text-success">Password updated. Log in with your new password.</p>}
-      <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={onSubmit} className="flex flex-col gap-3.5" noValidate>
         <FormError message={error} />
         <Field label="Email" htmlFor="email" error={fields.email}>
-          <Input className="h-12 text-[15px]" id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fields.email} />
+          <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fields.email} />
         </Field>
         <Field label="Password" htmlFor="password" error={fields.password}>
-          <Input className="h-12 text-[15px]" id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!fields.password} />
+          <PasswordInput id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} invalid={!!fields.password} />
         </Field>
         <div className="flex items-center justify-between text-sm">
           <label className="flex items-center gap-2 text-muted">

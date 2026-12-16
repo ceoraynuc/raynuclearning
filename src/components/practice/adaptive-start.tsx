@@ -87,7 +87,7 @@ export function AdaptiveStart() {
                     aria-pressed={on}
                     onClick={() => setSubjectIds((ids) => (on ? ids.filter((x) => x !== s.id) : [...ids, s.id]))}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition",
+                      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] font-medium transition",
                       on ? "bg-brand text-brand-fg" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
                     )}
                   >
@@ -120,7 +120,7 @@ export function AdaptiveStart() {
 
       <div className="space-y-4">
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">How questions are picked</h2>
+          <h2 className="text-[0.9375rem] font-semibold">How questions are picked</h2>
           <ul className="mt-4 space-y-4">
             {weights.map((w) => (
               <li key={w.title} className="flex gap-3">
@@ -132,7 +132,7 @@ export function AdaptiveStart() {
         </Card>
         {status === "authenticated" && (
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold">Where it will focus</h2>
+            <h2 className="text-[0.9375rem] font-semibold">Where it will focus</h2>
             {weakQ.isLoading ? (
               <Skeleton className="mt-4 h-32" />
             ) : weak.length > 0 ? (
@@ -141,7 +141,7 @@ export function AdaptiveStart() {
                   <li key={t.topic.id}>
                     <div className="flex items-baseline justify-between gap-3 text-sm">
                       <span className="min-w-0 truncate">{t.topic.name}</span>
-                      <span className="text-[13px] font-semibold tabular-nums">{Math.round(t.mastery)}%</span>
+                      <span className="text-[0.8125rem] font-semibold tabular-nums">{Math.round(t.mastery)}%</span>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-3">
                       <div className={cn("h-full rounded-full", t.mastery < 40 ? "bg-danger" : t.mastery < 70 ? "bg-warn" : "bg-success")} style={{ width: `${Math.max(4, t.mastery)}%` }} />

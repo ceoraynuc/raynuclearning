@@ -14,7 +14,7 @@ export function AiUsageWidget() {
   if (status === "loading") return <Skeleton className="h-24 rounded-[24px]" />;
   if (status === "guest") {
     return (
-      <div className="rounded-[24px] bg-surface p-6 text-[14px] text-muted shadow-sm ring-1 ring-line">
+      <div className="rounded-[24px] bg-surface p-6 text-[0.875rem] text-muted shadow-sm ring-1 ring-line">
         <Link href="/signup" className="font-semibold text-brand hover:underline">Create a free account</Link> to start asking Raynuc.
       </div>
     );
@@ -31,8 +31,8 @@ export function AiUsageWidget() {
         <p className="mt-2 text-sm text-muted">Unlimited questions today ({t.used} used).</p>
       ) : (
         <>
-          <p className="display mt-3 text-[36px] font-bold tabular-nums">
-            {t.remaining} <span className="font-sans text-[14px] font-medium tracking-normal text-muted">of {t.limit} left</span>
+          <p className="display mt-3 text-[2.25rem] font-bold tabular-nums">
+            {t.remaining} <span className="font-sans text-[0.875rem] font-medium tracking-normal text-muted">of {t.limit} left</span>
           </p>
           <Progress className="mt-3" value={(t.used / Math.max(1, t.limit)) * 100} label="Raynuc questions used today" />
         </>

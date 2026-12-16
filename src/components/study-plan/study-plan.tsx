@@ -65,11 +65,11 @@ export function StudyPlan() {
 
   return (
     <div className="space-y-6">
-      <Card variant="ink" className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[13px] text-white/60">{fresh ? "Starter plan" : "Built from your weak topics"}</p>
-          <p className="display mt-1 text-[28px] font-bold">{Math.round(totalMinutes / 60)} hours across 7 days</p>
-          <p className="mt-1 max-w-lg text-[14px] text-white/70">
+          <p className="text-[0.8125rem] text-muted">{fresh ? "Starter plan" : "Built from your weak topics"}</p>
+          <p className="display mt-1 text-[1.75rem] font-bold">{Math.round(totalMinutes / 60)} hours across 7 days</p>
+          <p className="mt-1 max-w-lg text-[0.875rem] text-muted">
             {fresh
               ? "You haven't practised enough yet for a personal plan, so this week samples topics you haven't touched. It sharpens after a few sessions."
               : "Each day pairs two of your weakest topics. Sprints keep you quick, and day seven is a full paper to measure the week."}
@@ -81,10 +81,10 @@ export function StudyPlan() {
       <ol className="space-y-3">
         {plan.map(({ date, tasks }, i) => (
           <li key={i}>
-            <Card className={cn("grid grid-cols-1 gap-4 p-4 sm:grid-cols-[120px_1fr] sm:p-5 [&>*]:min-w-0", i === 0 && "ring-2 ring-brand/40")}>
+            <Card className={cn("grid grid-cols-1 gap-4 p-4 sm:grid-cols-[120px_1fr] sm:p-5 [&>*]:min-w-0", i === 0 && "border-brand")}>
               <div>
-                <p className="text-[15px] font-semibold">{i === 0 ? "Today" : i === 1 ? "Tomorrow" : date.toLocaleDateString("en-GB", { weekday: "long" })}</p>
-                <p className="text-[13px] text-muted">{date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>
+                <p className="text-[0.9375rem] font-semibold">{i === 0 ? "Today" : i === 1 ? "Tomorrow" : date.toLocaleDateString("en-GB", { weekday: "long" })}</p>
+                <p className="text-[0.8125rem] text-muted">{date.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>
               </div>
               <ul className="space-y-2">
                 {tasks.map((t, k) => {
@@ -96,8 +96,8 @@ export function StudyPlan() {
                           <Icon className="size-4" />
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[14px] font-semibold">{t.title}</span>
-                          <span className="block truncate text-[12.5px] text-muted">{t.detail}</span>
+                          <span className="block truncate text-[0.875rem] font-semibold">{t.title}</span>
+                          <span className="block truncate text-[0.7812rem] text-muted">{t.detail}</span>
                         </span>
                         <Badge>{t.minutes} min</Badge>
                       </Link>
@@ -105,7 +105,7 @@ export function StudyPlan() {
                   );
                 })}
                 {tasks.length === 0 && (
-                  <li className="flex items-center gap-2 px-2 py-1.5 text-[14px] text-muted"><Check className="size-4" /> Rest day</li>
+                  <li className="flex items-center gap-2 px-2 py-1.5 text-[0.875rem] text-muted"><Check className="size-4" /> Rest day</li>
                 )}
               </ul>
             </Card>

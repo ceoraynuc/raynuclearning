@@ -23,8 +23,8 @@ export default function ContactPage() {
             <a key={c.label} href={c.href} className="flex items-center gap-4 rounded-[20px] bg-surface p-5 shadow-sm ring-1 ring-line transition hover:ring-line-strong">
               <span className="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand"><c.icon className="size-5" /></span>
               <span>
-                <span className="block text-[13px] text-muted">{c.label}</span>
-                <span className="text-[16px] font-semibold">{c.value}</span>
+                <span className="block text-[0.8125rem] text-muted">{c.label}</span>
+                <span className="text-[1rem] font-semibold">{c.value}</span>
               </span>
             </a>
           ))}

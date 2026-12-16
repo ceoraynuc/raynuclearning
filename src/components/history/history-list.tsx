@@ -70,10 +70,10 @@ export function HistoryList() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate text-[15px] font-semibold">{a.title}</span>
+                      <span className="truncate text-[0.9375rem] font-semibold">{a.title}</span>
                       {!submitted && <Badge variant="warn">In progress</Badge>}
                     </span>
-                    <span className="mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-muted">
+                    <span className="mt-0.5 flex flex-wrap gap-x-3 text-[0.8125rem] text-muted">
                       <span>{M.label}</span>
                       <span>{formatDateTime(a.started_at)}</span>
                       <span>{a.total_questions} questions</span>
@@ -82,15 +82,15 @@ export function HistoryList() {
                   </span>
                   {submitted ? (
                     <span className="hidden text-right sm:block">
-                      <span className="display block text-[22px] font-bold tabular-nums">
-                        {a.score ?? 0}<span className="text-[15px] font-semibold text-subtle">/{a.max_score ?? a.total_questions}</span>
+                      <span className="display block text-[1.375rem] font-bold tabular-nums">
+                        {a.score ?? 0}<span className="text-[0.9375rem] font-semibold text-subtle">/{a.max_score ?? a.total_questions}</span>
                       </span>
-                      <span className="text-[12px] text-muted">
+                      <span className="text-[0.75rem] text-muted">
                         {pct(a.accuracy)} accuracy{a.percentile !== null ? `, P${Math.round(a.percentile)}` : ""}
                       </span>
                     </span>
                   ) : (
-                    <span className="hidden text-[13px] font-semibold text-brand sm:block">Resume</span>
+                    <span className="hidden text-[0.8125rem] font-semibold text-brand sm:block">Resume</span>
                   )}
                   {submitted && percent !== null && (
                     <span className="hidden w-20 md:block" aria-hidden>
@@ -108,7 +108,7 @@ export function HistoryList() {
       {meta && meta.last_page > 1 && (
         <nav aria-label="Pages" className="mt-5 flex items-center justify-between">
           <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Newer</Button>
-          <span className="text-[13px] text-muted">Page {meta.current_page} of {meta.last_page}</span>
+          <span className="text-[0.8125rem] text-muted">Page {meta.current_page} of {meta.last_page}</span>
           <Button variant="secondary" size="sm" disabled={page >= meta.last_page} onClick={() => setPage((p) => p + 1)}>Older</Button>
         </nav>
       )}

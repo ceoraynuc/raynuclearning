@@ -65,10 +65,10 @@ export function TopicMastery() {
               )}
             >
               <span className="min-w-0">
-                <span className={cn("block truncate text-[14px] font-semibold", on && "text-fg")}>{s.name}</span>
-                <span className="block text-[12px] text-subtle">{s.topics.length} topics, {nf.format(s.questions_count)} MCQs</span>
+                <span className={cn("block truncate text-[0.875rem] font-semibold", on && "text-fg")}>{s.name}</span>
+                <span className="block text-[0.75rem] text-subtle">{s.topics.length} topics, {nf.format(s.questions_count)} MCQs</span>
               </span>
-              {m !== null && <span className={cn("text-[13px] font-semibold tabular-nums", band(m).tone)}>{Math.round(m)}%</span>}
+              {m !== null && <span className={cn("text-[0.8125rem] font-semibold tabular-nums", band(m).tone)}>{Math.round(m)}%</span>}
             </button>
           );
         })}
@@ -76,14 +76,14 @@ export function TopicMastery() {
 
       <div>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="display text-[24px] font-bold">{active.name}</h2>
+          <h2 className="display text-[1.5rem] font-bold">{active.name}</h2>
           <div className="relative sm:w-64">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-subtle" aria-hidden />
             <Input aria-label="Search topics" placeholder="Search topics" value={search} onChange={(e) => setSearch(e.target.value)} className="h-10 pl-9" />
           </div>
         </div>
         {status === "guest" && (
-          <p className="mb-4 rounded-xl bg-brand-soft/60 px-4 py-3 text-[13px] text-muted">
+          <p className="mb-4 rounded-xl bg-brand-soft/60 px-4 py-3 text-[0.8125rem] text-muted">
             <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold text-brand">Log in</Link> to see your mastery for each topic.
           </p>
         )}
@@ -98,17 +98,17 @@ export function TopicMastery() {
               return (
                 <Card key={t.id} className="flex flex-col p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-[15px] font-semibold leading-snug">{t.name}</p>
-                    <span className={cn("shrink-0 text-[12px] font-semibold", b.tone)}>{b.label}</span>
+                    <p className="text-[0.9375rem] font-semibold leading-snug">{t.name}</p>
+                    <span className={cn("shrink-0 text-[0.75rem] font-semibold", b.tone)}>{b.label}</span>
                   </div>
-                  <p className="mt-1 text-[13px] text-muted">
+                  <p className="mt-1 text-[0.8125rem] text-muted">
                     {t.questions_count} questions{s ? `, ${s.correct} of ${s.attempted} right` : ""}
                   </p>
                   <div className="mt-4 flex items-center gap-3">
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
                       <div className={cn("h-full rounded-full transition-[width] duration-500", b.bar)} style={{ width: `${m ?? 0}%` }} />
                     </div>
-                    <span className="w-10 text-right text-[13px] font-semibold tabular-nums">{m === null ? "–" : `${Math.round(m)}%`}</span>
+                    <span className="w-10 text-right text-[0.8125rem] font-semibold tabular-nums">{m === null ? "–" : `${Math.round(m)}%`}</span>
                   </div>
                   <div className="mt-4 flex gap-2">
                     <Button asChild size="sm" variant={m !== null && m < 50 ? "primary" : "secondary"} className="flex-1" disabled={t.questions_count === 0}>

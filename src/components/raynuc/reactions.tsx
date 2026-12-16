@@ -1,12 +1,34 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { SmilePlus } from "lucide-react";
+import { Eye, Heart, Laugh, Lightbulb, PartyPopper, SmilePlus, ThumbsUp, HandHeart, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+/** Reactions are icons, not emoji. Stored as a short key; old emoji values still map. */
+const ICONS: Record<string, { icon: LucideIcon; label: string; tone: string }> = {
+  like: { icon: ThumbsUp, label: "Like", tone: "text-brand" },
+  love: { icon: Heart, label: "Love", tone: "text-danger" },
+  idea: { icon: Lightbulb, label: "Mind blown", tone: "text-warning" },
+  funny: { icon: Laugh, label: "Funny", tone: "text-warning" },
+  thanks: { icon: HandHeart, label: "Thanks", tone: "text-brand" },
+  done: { icon: PartyPopper, label: "Got it", tone: "text-brand" },
+  look: { icon: Eye, label: "Looking", tone: "text-muted" },
+};
+const LEGACY: Record<string, string> = { "👍": "like", "❤️": "love", "🤯": "idea", "😂": "funny", "🙏": "thanks", "🎉": "done", "👀": "look" };
+const keyOf = (v?: string) => (v ? (LEGACY[v] ?? v) : undefined);
+export function reactionLabel(v?: string) {
+  const k = keyOf(v);
+  return k && ICONS[k] ? ICONS[k].label : "";
+}
+function ReactionIcon({ value, className }: { value: string; className?: string }) {
+  const r = ICONS[keyOf(value) ?? ""] ?? ICONS.like;
+  const Icon = r.icon;
+  return <Icon className={cn("size-[0.95rem]", r.tone, className)} aria-hidden />;
+}
+
 /** The few reactions a student can put on a Raynuc reply. */
-export const REACTIONS = ["👍", "❤️", "🤯", "😂", "🙏"] as const;
+export const REACTIONS = ["like", "love", "idea", "funny", "thanks"] as const;
 
 /**
  * How Raynuc reacts to what the student just sent: a heart for thanks,
@@ -14,10 +36,10 @@ export const REACTIONS = ["👍", "❤️", "🤯", "😂", "🙏"] as const;
  */
 export function raynucReaction(text: string): string {
   const t = text.toLowerCase();
-  if (/\b(thanks|thank you|thx|shukriya|jazak)/.test(t)) return "❤️";
-  if (/\b(got it|makes sense|understood|i see|clear now|solved|passed|i did it)\b/.test(t) || /!\s*$/.test(t)) return "🎉";
-  if (/\?\s*$/.test(t) || /^(what|why|how|when|which|can|is|are|do|does|explain|help)\b/.test(t)) return "👀";
-  return "👍";
+  if (/\b(thanks|thank you|thx|shukriya|jazak)/.test(t)) return "love";
+  if (/\b(got it|makes sense|understood|i see|clear now|solved|passed|i did it)\b/.test(t) || /!\s*$/.test(t)) return "done";
+  if (/\?\s*$/.test(t) || /^(what|why|how|when|which|can|is|are|do|does|explain|help)\b/.test(t)) return "look";
+  return "like";
 }
 
 /** Three dots that bounce while Raynuc writes, in a soft bubble. */
@@ -49,13 +71,13 @@ export function ReactionBadge({ emoji, side, label }: { emoji?: string; side: "l
           exit={{ scale: 0, opacity: 0 }}
           transition={{ type: "spring", stiffness: 520, damping: 22 }}
           className={cn(
-            "absolute -bottom-3 grid h-6 min-w-6 place-items-center rounded-full bg-surface px-1 text-[13px] leading-none shadow-sm ring-1 ring-line",
+            "absolute -bottom-3 grid h-6 min-w-6 place-items-center rounded-full bg-surface px-1 text-[0.8125rem] leading-none shadow-sm ring-1 ring-line",
             side === "left" ? "-left-2" : "-right-2",
           )}
           role="img"
           aria-label={label}
         >
-          {emoji}
+          <ReactionIcon value={emoji} className="size-[0.8rem]" />
         </motion.span>
       )}
     </AnimatePresence>
@@ -71,10 +93,10 @@ export function ReactionPicker({ value, onChange }: { value?: string; onChange: 
         <button
           type="button"
           onClick={() => onChange(undefined)}
-          className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-soft px-2 text-[13px] ring-1 ring-brand/25 transition hover:ring-brand/50"
-          aria-label={`Remove your ${value} reaction`}
+          className="inline-flex h-7 items-center gap-1 rounded-full bg-brand-soft px-2 text-[0.8125rem] ring-1 ring-brand/25 transition hover:ring-brand/50"
+          aria-label={`Remove your ${reactionLabel(value)} reaction`}
         >
-          {value}
+          <ReactionIcon value={value} />
         </button>
       )}
       <button
@@ -101,14 +123,15 @@ export function ReactionPicker({ value, onChange }: { value?: string; onChange: 
                 key={e}
                 type="button"
                 role="menuitemradio"
-                aria-checked={value === e}
+                aria-checked={keyOf(value) === e}
+                aria-label={ICONS[e].label}
                 onClick={() => {
-                  onChange(value === e ? undefined : e);
+                  onChange(keyOf(value) === e ? undefined : e);
                   setOpen(false);
                 }}
-                className={cn("grid size-8 place-items-center rounded-full text-[17px] transition hover:scale-110 hover:bg-surface-2", value === e && "bg-brand-soft")}
+                className={cn("grid size-8 place-items-center rounded-full text-[1.0625rem] transition hover:bg-surface-2", keyOf(value) === e && "bg-brand-soft")}
               >
-                {e}
+                <ReactionIcon value={e} className="size-[1.05rem]" />
               </button>
             ))}
           </motion.div>

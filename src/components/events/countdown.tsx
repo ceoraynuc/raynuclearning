@@ -58,7 +58,7 @@ export function DigitCountdown({ to, tone = "ink", size = "lg", className }: { t
             <span
               className={cn(
                 "display grid place-items-center rounded-2xl font-bold tabular-nums",
-                size === "lg" ? "h-[58px] w-[50px] text-[28px] sm:h-[78px] sm:w-[70px] sm:text-[40px]" : "h-12 w-11 text-2xl",
+                size === "lg" ? "h-[58px] w-[50px] text-[1.75rem] sm:h-[78px] sm:w-[70px] sm:text-[2.5rem]" : "h-12 w-11 text-2xl",
                 tone === "ink" ? "bg-white/[0.08] text-white ring-1 ring-white/10" : "bg-surface-2 text-fg ring-1 ring-line",
                 i === 3 && tone === "ink" && "text-[#a6e0ce]",
                 i === 3 && tone === "surface" && "text-brand",
@@ -66,7 +66,7 @@ export function DigitCountdown({ to, tone = "ink", size = "lg", className }: { t
             >
               {v === null ? "––" : pad(v)}
             </span>
-            <span className={cn("mt-1.5 text-[11px] font-medium", tone === "ink" ? "text-white/50" : "text-subtle")}>{l}</span>
+            <span className={cn("mt-1.5 text-[0.6875rem] font-medium", tone === "ink" ? "text-white/50" : "text-subtle")}>{l}</span>
           </div>
           {i < 3 && (
             <span className={cn("display font-bold", size === "lg" ? "pt-3 text-xl sm:pt-5 sm:text-2xl" : "pt-2.5 text-lg", tone === "ink" ? "text-white/25" : "text-subtle")} aria-hidden>

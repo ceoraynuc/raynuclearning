@@ -34,7 +34,7 @@ export function PlanTabs() {
             key={t.href}
             href={t.href}
             aria-current={on ? "page" : undefined}
-            className={cn("shrink-0 rounded-xl px-3.5 py-2 text-[14px] font-bold transition sm:px-5", on ? "bg-surface text-fg shadow-soft" : "text-muted hover:text-fg")}
+            className={cn("shrink-0 rounded-xl px-3.5 py-2 text-[0.875rem] font-bold transition sm:px-5", on ? "bg-surface text-fg shadow-soft" : "text-muted hover:text-fg")}
           >
             {t.label}
           </Link>
@@ -49,7 +49,7 @@ export function PlannedVsDone({ planned, done, className, label = "Study time" }
   const pctDone = planned > 0 ? Math.min(100, Math.round((done / planned) * 100)) : 0;
   return (
     <div className={className}>
-      <div className="flex items-baseline justify-between gap-3 text-[13px]">
+      <div className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
         <span className="font-semibold">{label}</span>
         <span className="tabular-nums text-muted"><b className="text-fg">{fmtHours(done)}</b> done of {fmtHours(planned)} planned</span>
       </div>
@@ -108,7 +108,7 @@ export function DayPlanner() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate(shiftDay(date, -1))}><ChevronLeft /></Button>
-          <h2 className="min-w-0 px-1 text-[20px] font-bold tracking-tight sm:text-[22px]" aria-live="polite">{dayLabel(date, today)}</h2>
+          <h2 className="min-w-0 px-1 text-[1.25rem] font-bold tracking-tight sm:text-[1.375rem]" aria-live="polite">{dayLabel(date, today)}</h2>
           <Button variant="ghost" size="icon" aria-label="Next day" onClick={() => setDate(shiftDay(date, 1))}><ChevronRight /></Button>
           {date !== today && <Button variant="soft" size="sm" onClick={() => setDate(today)}>Today</Button>}
         </div>
@@ -137,8 +137,8 @@ export function DayPlanner() {
                 on ? "bg-brand text-brand-fg shadow-soft" : s === today ? "bg-brand-soft text-brand" : "bg-surface text-fg ring-1 ring-line hover:bg-surface-2",
               )}
             >
-              <span className={cn("text-[11px] font-semibold", on ? "text-white/80" : "text-muted")}>{dt.toLocaleDateString("en-GB", { weekday: "short" })}</span>
-              <span className="text-[17px] font-bold tabular-nums">{dt.getDate()}</span>
+              <span className={cn("text-[0.6875rem] font-semibold", on ? "text-white/80" : "text-muted")}>{dt.toLocaleDateString("en-GB", { weekday: "short" })}</span>
+              <span className="text-[1.0625rem] font-bold tabular-nums">{dt.getDate()}</span>
             </button>
           );
         })}
@@ -155,7 +155,7 @@ export function DayPlanner() {
               {q.data.length === 0 && (
                 <div className="mb-3 flex flex-col items-start gap-3 rounded-2xl bg-brand-soft p-4 sm:flex-row sm:items-center">
                   <CalendarCheck2 className="size-6 shrink-0 text-brand" />
-                  <p className="text-[14px]"><b>Nothing planned yet.</b> Tap an hour below to add a block, or copy yesterday&apos;s plan.</p>
+                  <p className="text-[0.875rem]"><b>Nothing planned yet.</b> Tap an hour below to add a block, or copy yesterday&apos;s plan.</p>
                 </div>
               )}
               <Timeline days={[date]} items={q.data} onOpen={d.open} onCreate={(_dt, m) => addAt(m)} />
@@ -166,12 +166,12 @@ export function DayPlanner() {
         <aside className="space-y-4">
           <Card className="p-5">
             <PlannedVsDone planned={day?.planned_minutes ?? 0} done={day?.done_minutes ?? 0} />
-            <p className="mt-3 text-[13px] text-muted">
+            <p className="mt-3 text-[0.8125rem] text-muted">
               {day ? `${day.done_blocks} of ${day.blocks} block${day.blocks === 1 ? "" : "s"} done.` : " "}{" "}
               {day && day.blocks > 0 && day.done_blocks === day.blocks ? "Every block done. Brilliant day!" : day && day.done_blocks > 0 ? "Keep it going." : ""}
             </p>
           </Card>
-          <Card variant="muted" className="p-5 text-[13px] leading-relaxed text-muted">
+          <Card variant="muted" className="p-5 text-[0.8125rem] leading-relaxed text-muted">
             <p className="mb-1 font-semibold text-fg">Tips</p>
             <p>Tap a block to mark it done, start its practice, move it or change its length. On a computer you can also drag blocks and their bottom edge.</p>
           </Card>

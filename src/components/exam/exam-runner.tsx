@@ -221,7 +221,7 @@ export function ExamRunner({ id }: { id: number }) {
             selected={a.selected}
             onSelect={(k) => update(index, { selected: a.selected === k ? null : k })}
           />
-          <p className="mt-8 hidden text-[12px] text-subtle sm:block">
+          <p className="mt-8 hidden text-[0.75rem] text-subtle sm:block">
             Press 1 to 4 or A to D to choose, the arrow keys to move, and F to mark for review. Choose an answer again to clear it.
           </p>
         </main>
@@ -229,8 +229,8 @@ export function ExamRunner({ id }: { id: number }) {
         <aside className="hidden lg:block">
           <div className="sticky top-36 rounded-[20px] bg-surface p-5 shadow-sm ring-1 ring-line">
             <p className="mb-4 flex items-baseline justify-between">
-              <span className="text-[15px] font-semibold">All questions</span>
-              <span className="text-[12px] text-muted tabular-nums">{answered} of {items.length}</span>
+              <span className="text-[0.9375rem] font-semibold">All questions</span>
+              <span className="text-[0.75rem] text-muted tabular-nums">{answered} of {items.length}</span>
             </p>
             <div className="max-h-[calc(100dvh-17rem)] overflow-y-auto pr-1">
               <Palette sections={sections} answers={answers} current={index} onJump={setIndex} />
@@ -268,7 +268,7 @@ export function ExamRunner({ id }: { id: number }) {
       {/* Mobile palette */}
       <Dialog open={paletteOpen} onOpenChange={setPaletteOpen}>
         <SheetContent title="All questions" className="p-5">
-          <p className="mb-4 text-[15px] font-semibold">All questions</p>
+          <p className="mb-4 text-[0.9375rem] font-semibold">All questions</p>
           <div className="overflow-y-auto pb-6">
             <Palette sections={sections} answers={answers} current={index} onJump={(i) => { setIndex(i); setPaletteOpen(false); }} />
           </div>

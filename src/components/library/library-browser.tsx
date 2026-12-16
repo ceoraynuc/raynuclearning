@@ -163,11 +163,11 @@ function ItemCard({ item }: { item: LibraryItem }) {
           {item.access === "pro" ? <Badge variant="pro">{item.locked && <Lock />}Pro</Badge> : <Badge variant="outline">Free</Badge>}
         </div>
       </div>
-      <p className="mt-4 flex flex-wrap gap-x-2 text-[12.5px] font-medium text-muted">
+      <p className="mt-4 flex flex-wrap gap-x-2 text-[0.7812rem] font-medium text-muted">
         <span>{libraryTypeLabel[item.type] ?? item.type}</span>
         {item.subject && <span className="text-subtle">{item.subject.name}</span>}
       </p>
-      <h3 className="mt-1 text-[16px] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
+      <h3 className="mt-1 text-[1rem] font-semibold leading-snug tracking-[-0.01em]">{item.title}</h3>
       {preview && <p className="mt-2 line-clamp-2 text-sm text-muted">{preview}</p>}
       <div className="mt-auto flex flex-wrap gap-x-3 pt-4 text-xs text-subtle">
         {item.topic && <span>{item.topic.name}</span>}
@@ -194,7 +194,7 @@ function DeckCard({ deck }: { deck: FlashcardDeck }) {
           {deck.access === "pro" ? <Badge variant="ink">{deck.locked && <Lock />}Pro</Badge> : <Badge variant="outline">Free</Badge>}
         </div>
       </div>
-      <p className="mt-4 flex flex-wrap gap-x-2 text-[12.5px] font-medium text-muted"><span>Flashcards</span>{deck.subject && <span className="text-subtle">{deck.subject}</span>}</p>
+      <p className="mt-4 flex flex-wrap gap-x-2 text-[0.7812rem] font-medium text-muted"><span>Flashcards</span>{deck.subject && <span className="text-subtle">{deck.subject}</span>}</p>
       <h3 className="mt-1.5 font-semibold tracking-tight">{deck.title}</h3>
       {deck.description && <p className="mt-2 line-clamp-2 text-sm text-muted">{deck.description}</p>}
       <p className="mt-auto pt-4 text-xs text-subtle">{deck.cards_count} cards</p>

@@ -37,7 +37,7 @@ export function EventDetail({ slug }: { slug: string }) {
 
   return (
     <div>
-      <Link href="/events" className="inline-flex items-center gap-1 text-[15px] font-semibold text-brand hover:underline">
+      <Link href="/events" className="inline-flex items-center gap-1 text-[0.9375rem] font-semibold text-brand hover:underline">
         <ArrowLeft className="size-4" /> Events
       </Link>
       <header className="mt-6">
@@ -47,8 +47,8 @@ export function EventDetail({ slug }: { slug: string }) {
           {e.is_pro_only && <Badge variant="pro">Pro only</Badge>}
           {e.entry_test && <Badge>{e.entry_test.short_name} pattern</Badge>}
         </div>
-        <h1 className="display mt-3 text-[32px] font-bold text-balance sm:text-[42px]">{e.title}</h1>
-        {e.description && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{e.description}</p>}
+        <h1 className="display mt-3 text-[2rem] font-bold text-balance sm:text-[2.625rem]">{e.title}</h1>
+        {e.description && <p className="mt-3 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">{e.description}</p>}
       </header>
 
       <div className="mt-8 space-y-4">
@@ -60,7 +60,7 @@ export function EventDetail({ slug }: { slug: string }) {
           </div>
           <div className="space-y-4">
             <Card className="p-5 sm:p-6">
-              <h2 className="text-[15px] font-semibold">Schedule</h2>
+              <h2 className="text-[0.9375rem] font-semibold">Schedule</h2>
               <dl className="mt-4 space-y-3.5 text-sm">
                 <Row icon={CalendarClock} label="Registration" value={`${formatDateTime(e.registration_opens_at)} to ${formatDateTime(e.registration_closes_at)}`} />
                 <Row icon={Clock} label="Live window" value={`${formatDateTime(e.starts_at)} to ${formatDateTime(e.ends_at)}`} />
@@ -69,7 +69,7 @@ export function EventDetail({ slug }: { slug: string }) {
               </dl>
             </Card>
             <Card className="p-5 sm:p-6">
-              <h2 className="text-[15px] font-semibold">Rules</h2>
+              <h2 className="text-[0.9375rem] font-semibold">Rules</h2>
               <ul className="mt-4 space-y-3 text-sm text-muted">
                 <li className="flex gap-3"><Clock className="mt-0.5 size-4 shrink-0 text-brand" />Start any time in the live window. Your {e.duration_minutes}-minute timer runs on the server and the paper submits itself at zero.</li>
                 <li className="flex gap-3"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand" />One attempt each. Answers and explanations stay hidden until you submit.</li>
@@ -89,7 +89,7 @@ function Row({ icon: Icon, label, value }: { icon: React.ElementType; label: str
     <div className="flex gap-3">
       <Icon className="mt-0.5 size-4 shrink-0 text-subtle" aria-hidden />
       <div>
-        <dt className="text-[12px] text-subtle">{label}</dt>
+        <dt className="text-[0.75rem] text-subtle">{label}</dt>
         <dd className="mt-0.5 font-medium">{value}</dd>
       </div>
     </div>
@@ -174,11 +174,11 @@ function ActionPanel({ event: e }: { event: EventItem }) {
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-[#3e9a80] opacity-25 blur-[100px]" />
       <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[13px] font-medium text-white/55">
+          <p className="text-[0.8125rem] font-medium text-white/55">
             {finished ? "This event has ended" : e.status === "live" ? "Live now. Closes in" : "Starts in"}
           </p>
           {finished ? (
-            <p className="display mt-2 text-[28px] font-bold text-white">{formatDateTime(e.ends_at)}</p>
+            <p className="display mt-2 text-[1.75rem] font-bold text-white">{formatDateTime(e.ends_at)}</p>
           ) : (
             <DigitCountdown to={e.status === "live" ? e.ends_at : e.starts_at} className="mt-3" />
           )}
@@ -187,13 +187,13 @@ function ActionPanel({ event: e }: { event: EventItem }) {
           {submitted && (
             <div className="flex items-center gap-6 rounded-2xl bg-white/[0.07] px-5 py-4 ring-1 ring-white/10">
               <div>
-                <p className="text-[12px] text-white/50">Your score</p>
-                <p className="display text-[30px] font-bold tabular-nums text-white">{reg?.score}</p>
+                <p className="text-[0.75rem] text-white/50">Your score</p>
+                <p className="display text-[1.875rem] font-bold tabular-nums text-white">{reg?.score}</p>
               </div>
               {reg?.rank && (
                 <div>
-                  <p className="text-[12px] text-white/50">Rank</p>
-                  <p className="display text-[30px] font-bold tabular-nums text-white">#{reg.rank}</p>
+                  <p className="text-[0.75rem] text-white/50">Rank</p>
+                  <p className="display text-[1.875rem] font-bold tabular-nums text-white">#{reg.rank}</p>
                 </div>
               )}
               {reg?.attempt_id && (
@@ -202,7 +202,7 @@ function ActionPanel({ event: e }: { event: EventItem }) {
             </div>
           )}
           {action}
-          {finished && e.replay_mock && <p className="text-[12px] text-white/50">Replays are timed like the real thing but don&apos;t change the leaderboard.</p>}
+          {finished && e.replay_mock && <p className="text-[0.75rem] text-white/50">Replays are timed like the real thing but don&apos;t change the leaderboard.</p>}
         </div>
       </div>
     </Card>
@@ -220,9 +220,9 @@ function Leaderboard({ slug, live, finished }: { slug: string; live: boolean; fi
   return (
     <Card id="leaderboard" className="scroll-mt-24 overflow-hidden">
       <div className="flex items-center justify-between gap-3 p-5 sm:p-6">
-        <h2 className="text-[15px] font-semibold">{finished ? "Final standings" : "Leaderboard"}</h2>
-        {live && <span className="flex items-center gap-1.5 text-[12px] text-muted"><span className="size-1.5 animate-pulse rounded-full bg-danger" /> Updates every 15 s</span>}
-        {q.data && !live && <span className="text-[12px] text-subtle">{q.data.participants_finished} finished</span>}
+        <h2 className="text-[0.9375rem] font-semibold">{finished ? "Final standings" : "Leaderboard"}</h2>
+        {live && <span className="flex items-center gap-1.5 text-[0.75rem] text-muted"><span className="size-1.5 animate-pulse rounded-full bg-danger" /> Updates every 15 s</span>}
+        {q.data && !live && <span className="text-[0.75rem] text-subtle">{q.data.participants_finished} finished</span>}
       </div>
       {q.isPending ? (
         <div className="space-y-2 px-5 pb-5 sm:px-6">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-11" />)}</div>
@@ -238,7 +238,7 @@ function Leaderboard({ slug, live, finished }: { slug: string; live: boolean; fi
             <li key={`${r.rank}-${i}`} className={cn("flex items-center gap-4 border-b border-line px-5 py-3 last:border-0 sm:px-6", r.is_me && "bg-brand-soft")}>
               <span
                 className={cn(
-                  "display grid size-8 shrink-0 place-items-center rounded-full text-[13px] font-bold tabular-nums",
+                  "display grid size-8 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold tabular-nums",
                   r.rank === 1 ? "bg-[#f5b400] text-[#3d2c00]" : r.rank === 2 ? "bg-[#c9ced6] text-[#2a2f37]" : r.rank === 3 ? "bg-[#d9925b] text-[#3a1f0a]" : "bg-surface-2 text-muted",
                 )}
               >
@@ -249,11 +249,11 @@ function Leaderboard({ slug, live, finished }: { slug: string; live: boolean; fi
                   {r.name}
                   {r.is_me && <Badge variant="brand" className="ml-2">You</Badge>}
                 </span>
-                <span className="text-[12px] text-muted">{r.city ?? "City not shared"}</span>
+                <span className="text-[0.75rem] text-muted">{r.city ?? "City not shared"}</span>
               </span>
               <span className="text-right">
                 <span className="block text-sm font-semibold tabular-nums">{r.score ?? "—"}</span>
-                <span className="text-[12px] tabular-nums text-subtle">{r.duration_seconds != null ? formatDuration(r.duration_seconds) : ""}</span>
+                <span className="text-[0.75rem] tabular-nums text-subtle">{r.duration_seconds != null ? formatDuration(r.duration_seconds) : ""}</span>
               </span>
             </li>
           ))}

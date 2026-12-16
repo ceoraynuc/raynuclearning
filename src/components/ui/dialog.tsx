@@ -18,7 +18,7 @@ export function DialogContent({ className, children, title, description, ...p }:
         )}
         {...p}
       >
-        <D.Title className="pr-8 text-[20px] font-bold tracking-tight">{title}</D.Title>
+        <D.Title className="pr-8 text-[1.25rem] font-bold tracking-tight">{title}</D.Title>
         {description ? <D.Description className="mt-1 text-sm text-muted">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
         <div className="mt-5">{children}</div>
         <D.Close className="absolute right-4 top-4 rounded-full p-1.5 text-muted hover:bg-surface-2 hover:text-fg" aria-label="Close">

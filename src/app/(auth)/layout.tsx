@@ -1,29 +1,47 @@
 import Link from "next/link";
+import { BookOpenCheck, ListChecks, Sparkles } from "lucide-react";
 import { Logo, RaynucMark } from "@/components/site/logo";
-import { OrbitArt } from "@/components/auth/orbit-art";
 
+const POINTS = [
+  { icon: ListChecks, title: "Practice by topic", body: "Past-paper style MCQs for your test and subjects." },
+  { icon: BookOpenCheck, title: "Grand tests", body: "Timed papers in the real format, marked the same way." },
+  { icon: Sparkles, title: "Raynuc explains", body: "Step-by-step help on every question you miss." },
+];
+
+/**
+ * Login and signup fit one screen: on a laptop the page never scrolls, the left panel is a flat
+ * sage fill (no gradient), and the form column centres itself in whatever height is left.
+ */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="relative hidden overflow-hidden bg-[#0b0e14] text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="pointer-events-none absolute -right-40 top-1/4 size-[560px] rounded-full bg-[radial-gradient(circle,rgb(34_81_255/0.35),transparent_65%)]" aria-hidden />
-        <Link href="/" className="relative flex items-center gap-2.5 text-[19px] font-bold" aria-label="Raynuc Learning home">
+    <div className="grid min-h-[calc(100dvh-var(--demo-h))] lg:h-[calc(100dvh-var(--demo-h))] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:overflow-hidden">
+      <aside className="hidden bg-[#2d6b5b] text-white lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
+        <Link href="/" className="flex items-center gap-2.5 text-[1.1875rem] font-bold" aria-label="Raynuc Learning home">
           <RaynucMark />
-          <span className="display">Raynuc</span>
+          <span className="display">Raynuc Learning</span>
         </Link>
-        <div className="relative">
-          <OrbitArt className="mb-12 size-[260px]" />
-          <h2 className="display max-w-md text-[44px] font-bold text-balance">Study the topics you keep missing.</h2>
-          <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-white/65">
-            Practice, grand tests and Raynuc&apos;s step-by-step explanations, all in one account.
-          </p>
+        <div>
+          <h2 className="display max-w-md text-[clamp(2rem,4.2vh,2.75rem)] font-bold leading-[1.08] text-balance">Study the topics you keep missing.</h2>
+          <ul className="mt-8 space-y-5">
+            {POINTS.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-3.5">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/12">
+                  <Icon className="size-[1.15rem]" aria-hidden />
+                </span>
+                <span>
+                  <span className="block text-[0.9375rem] font-semibold">{title}</span>
+                  <span className="block text-[0.875rem] text-white/70">{body}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className="relative text-[13px] text-white/40">Made in Pakistan for entry-test students.</p>
+        <p className="text-[0.8125rem] text-white/55">Made in Pakistan for entry-test students.</p>
       </aside>
-      <div className="flex flex-col px-4 py-8 sm:px-8 lg:px-16">
+      <div className="flex min-h-0 flex-col px-5 py-6 sm:px-8 lg:overflow-y-auto lg:px-16">
         <div className="lg:hidden"><Logo /></div>
-        <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-[420px]">{children}</div>
+        <div className="flex flex-1 items-center justify-center py-6">
+          <div className="w-full max-w-[400px]">{children}</div>
         </div>
       </div>
     </div>

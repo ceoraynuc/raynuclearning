@@ -14,8 +14,8 @@ function Panel({ title, note, children, className }: { title: string; note?: str
   return (
     <Card className={className}>
       <div className="px-5 pt-5 sm:px-6 sm:pt-6">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        {note && <p className="mt-0.5 text-[13px] text-muted">{note}</p>}
+        <h2 className="text-[0.9375rem] font-semibold">{title}</h2>
+        {note && <p className="mt-0.5 text-[0.8125rem] text-muted">{note}</p>}
       </div>
       <div className="p-3 sm:p-4">{children}</div>
     </Card>
@@ -57,8 +57,8 @@ export function ProgressView() {
           { l: "Papers submitted", v: nf.format(o.mocks_taken) },
         ].map((s) => (
           <div key={s.l} className="bg-surface p-4 sm:p-5">
-            <p className="text-[13px] font-medium text-muted">{s.l}</p>
-            <p className="display mt-1.5 text-[30px] font-bold tabular-nums">{s.v}</p>
+            <p className="text-[0.8125rem] font-medium text-muted">{s.l}</p>
+            <p className="display mt-1.5 text-[1.875rem] font-bold tabular-nums">{s.v}</p>
           </div>
         ))}
       </div>

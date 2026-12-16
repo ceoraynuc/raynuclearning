@@ -92,7 +92,7 @@ export function CheckInButton({ habit: h, size = "md" }: { habit: Habit; size?: 
       onClick={() => (s.today_done ? a.undo.mutate(h) : a.check.mutate(h))}
       className={cn(
         "relative grid shrink-0 place-items-center rounded-full font-bold transition active:scale-90 disabled:opacity-50",
-        size === "lg" ? "size-14 text-[13px]" : "size-11 text-[12px]",
+        size === "lg" ? "size-14 text-[0.8125rem]" : "size-11 text-[0.75rem]",
         s.today_done ? cn(c.dot, "text-white shadow-soft") : "bg-surface text-muted ring-2 ring-line-strong hover:ring-brand hover:text-brand",
       )}
     >
@@ -144,7 +144,7 @@ export function HabitsPage() {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[16px] font-bold" aria-live="polite">
+        <p className="text-[1rem] font-bold" aria-live="polite">
           {due.length > 0 ? `${doneToday} of ${due.length} done today${doneToday === due.length ? ". All done, well played!" : ""}` : list.length ? "Nothing due today." : ""}
         </p>
         <div className="flex gap-2">
@@ -184,7 +184,7 @@ function HabitCard({ habit: h, onEdit }: { habit: Habit; onEdit: () => void }) {
         <CheckInButton habit={h} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
-            <h3 className="min-w-0 flex-1 text-[17px] font-bold leading-snug">{h.name}</h3>
+            <h3 className="min-w-0 flex-1 text-[1.0625rem] font-bold leading-snug">{h.name}</h3>
             <Dropdown>
               <DropdownTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label={`More for ${h.name}`}><MoreHorizontal /></Button>
@@ -199,7 +199,7 @@ function HabitCard({ habit: h, onEdit }: { habit: Habit; onEdit: () => void }) {
               </DropdownContent>
             </Dropdown>
           </div>
-          <p className="mt-0.5 text-[13px] text-muted">
+          <p className="mt-0.5 text-[0.8125rem] text-muted">
             {frequencyLabel(h)}
             {h.target_count > 1 ? `, ${h.target_count}${h.unit ? " " + h.unit : ""} a day` : ""}
             {h.time_of_day ? `, around ${fmtTime(h.time_of_day)}` : ""}
@@ -209,13 +209,13 @@ function HabitCard({ habit: h, onEdit }: { habit: Habit; onEdit: () => void }) {
       </div>
 
       <div className="mt-4 flex items-center gap-4">
-        <div className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-bold", s.current_streak > 0 ? c.chip : "bg-surface-2 text-muted")} data-streak={s.current_streak}>
+        <div className={cn("flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[0.875rem] font-bold", s.current_streak > 0 ? c.chip : "bg-surface-2 text-muted")} data-streak={s.current_streak}>
           <Flame className="size-4" /> {s.current_streak} {s.streak_unit}{s.current_streak === 1 ? "" : "s"}
         </div>
-        <div className="flex items-center gap-1.5 text-[13px] text-muted"><Trophy className="size-4" /> Best {s.best_streak}</div>
-        {h.frequency === "weekly" && <div className="text-[13px] text-muted">{s.week_done}/{h.times_per_week} this week</div>}
+        <div className="flex items-center gap-1.5 text-[0.8125rem] text-muted"><Trophy className="size-4" /> Best {s.best_streak}</div>
+        {h.frequency === "weekly" && <div className="text-[0.8125rem] text-muted">{s.week_done}/{h.times_per_week} this week</div>}
       </div>
-      <p className="mt-3 text-[14px]">{encouragement(h)}</p>
+      <p className="mt-3 text-[0.875rem]">{encouragement(h)}</p>
       <div className="mt-4 overflow-x-auto no-scrollbar">
         <HabitHeatmap habit={h} />
       </div>
@@ -285,7 +285,7 @@ export function HabitForm({ habit, onDone, compact }: { habit: Habit | null; onD
       {!habit && !name && (
         <div className="-mt-2 flex flex-wrap gap-1.5">
           {HABIT_IDEAS.map((i) => (
-            <button key={i} type="button" onClick={() => setName(i)} className="rounded-full bg-surface-2 px-3 py-1 text-[12.5px] font-medium text-muted hover:text-fg">{i}</button>
+            <button key={i} type="button" onClick={() => setName(i)} className="rounded-full bg-surface-2 px-3 py-1 text-[0.7812rem] font-medium text-muted hover:text-fg">{i}</button>
           ))}
         </div>
       )}
@@ -293,13 +293,13 @@ export function HabitForm({ habit, onDone, compact }: { habit: Habit | null; onD
         <legend className="mb-2 text-sm font-medium">How often</legend>
         <div className="flex flex-wrap gap-2">
           {([["daily", "Every day"], ["days", "Chosen days"], ["weekly", "Times a week"]] as const).map(([v, l]) => (
-            <button key={v} type="button" aria-pressed={frequency === v} onClick={() => setFrequency(v)} className={cn("h-9 rounded-full border px-3.5 text-[13px] font-semibold transition", frequency === v ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-muted hover:text-fg")}>{l}</button>
+            <button key={v} type="button" aria-pressed={frequency === v} onClick={() => setFrequency(v)} className={cn("h-9 rounded-full border px-3.5 text-[0.8125rem] font-semibold transition", frequency === v ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-muted hover:text-fg")}>{l}</button>
           ))}
         </div>
         {frequency === "days" && (
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Days">
             {WEEK_ORDER.map((d) => (
-              <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))} className={cn("size-10 rounded-full text-[12px] font-bold transition", days.includes(d) ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:text-fg")}>{WEEKDAYS[d].slice(0, 2)}</button>
+              <button key={d} type="button" aria-pressed={days.includes(d)} onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))} className={cn("size-10 rounded-full text-[0.75rem] font-bold transition", days.includes(d) ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:text-fg")}>{WEEKDAYS[d].slice(0, 2)}</button>
             ))}
             {errors.days && <p className="w-full text-xs text-danger" role="alert">{errors.days}</p>}
           </div>
