@@ -79,7 +79,7 @@ export function Timeline({
       {/* hour labels */}
       <div className="relative w-12 shrink-0 sm:w-14" style={{ height }} aria-hidden>
         {hours.slice(0, -1).map((h) => (
-          <span key={h} className="absolute right-2 -translate-y-1/2 text-[11px] font-medium tabular-nums text-subtle" style={{ top: top(h * 60) }}>
+          <span key={h} className="absolute right-2 -translate-y-1/2 text-[0.6875rem] font-medium tabular-nums text-subtle" style={{ top: top(h * 60) }}>
             {h === 0 ? "12 AM" : h < 12 ? `${h} AM` : h === 12 ? "12 PM" : `${h - 12} PM`}
           </span>
         ))}
@@ -112,7 +112,7 @@ export function Timeline({
                   }}
                 >
                   <span className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-line/70" />
-                  {!compact && <span className="pointer-events-none absolute right-2 top-1 hidden text-[11px] font-semibold text-brand group-hover:inline">+ Add</span>}
+                  {!compact && <span className="pointer-events-none absolute right-2 top-1 hidden text-[0.6875rem] font-semibold text-brand group-hover:inline">+ Add</span>}
                 </button>
               ))}
 
@@ -134,7 +134,7 @@ export function Timeline({
                       color.block,
                       "cursor-pointer hover:shadow-soft",
                       b.status === "done" && "opacity-70",
-                      b.status === "skipped" && "opacity-45 [background-image:repeating-linear-gradient(135deg,transparent_0_6px,rgb(0_0_0/0.04)_6px_12px)]",
+                      b.status === "skipped" && "opacity-45 border-dashed",
                       current && "z-20 ring-2 ring-brand ring-offset-1 ring-offset-bg",
                       d && "z-30 shadow-lift",
                     )}
@@ -163,16 +163,16 @@ export function Timeline({
                   >
                     <div className={cn("flex min-w-0 items-start gap-1", tiny ? "items-center" : "")}>
                       {b.status === "done" ? <Check className="mt-0.5 size-3.5 shrink-0" strokeWidth={3} /> : !compact && <M.icon className="mt-0.5 size-3.5 shrink-0 opacity-80" />}
-                      <p className={cn("min-w-0 truncate text-[13px] font-bold leading-tight", b.status === "done" && "line-through decoration-2", compact && "text-[12px]")}>{b.title}</p>
-                      {current && !compact && <span className="ml-auto shrink-0 rounded-full bg-brand px-1.5 text-[10px] font-bold leading-4 text-brand-fg">Now</span>}
+                      <p className={cn("min-w-0 truncate text-[0.8125rem] font-bold leading-tight", b.status === "done" && "line-through decoration-2", compact && "text-[0.75rem]")}>{b.title}</p>
+                      {current && !compact && <span className="ml-auto shrink-0 rounded-full bg-brand px-1.5 text-[0.625rem] font-bold leading-4 text-brand-fg">Now</span>}
                     </div>
                     {!tiny && (
-                      <p className="mt-0.5 truncate text-[11.5px] font-medium opacity-80">
+                      <p className="mt-0.5 truncate text-[0.7188rem] font-medium opacity-80">
                         {d ? `${fmtTime(fromMin(s))} – ${fmtTime(fromMin(e))}` : `${fmtTime(b.start_time)} – ${fmtTime(b.end_time)}`}
                         {!compact && b.subject ? `, ${b.topic?.name ?? b.subject.name}` : ""}
                       </p>
                     )}
-                    {!compact && h > 84 && b.description && <p className="mt-1 line-clamp-2 text-[12px] opacity-75">{b.description}</p>}
+                    {!compact && h > 84 && b.description && <p className="mt-1 line-clamp-2 text-[0.75rem] opacity-75">{b.description}</p>}
                     {/* resize handle (mouse) */}
                     <div
                       className="absolute inset-x-0 bottom-0 hidden h-2 cursor-ns-resize items-center justify-center hover:bg-black/5 [@media(pointer:fine)]:flex"

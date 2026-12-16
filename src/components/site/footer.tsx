@@ -15,7 +15,7 @@ export function Footer() {
         </div>
         {footerNav.map((g) => (
           <div key={g.title}>
-            <p className="text-[13px] font-semibold">{g.title}</p>
+            <p className="text-[0.8125rem] font-semibold">{g.title}</p>
             <ul className="mt-3 space-y-2">
               {g.links.map((l) => (
                 <li key={l.href}><Link href={l.href} className="text-sm text-muted transition hover:text-fg">{l.label}</Link></li>

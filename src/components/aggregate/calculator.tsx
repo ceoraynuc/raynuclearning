@@ -72,7 +72,7 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
         <CardContent className="sm:p-7">
           <form onSubmit={submit} noValidate className="space-y-6">
             <Field label="University and programme" htmlFor="formula">
-              <NativeSelect id="formula" value={slug} onChange={(e) => choose(e.target.value)} className="h-12 text-[15px]">
+              <NativeSelect id="formula" value={slug} onChange={(e) => choose(e.target.value)} className="h-12 text-[0.9375rem]">
                 {groups.map(([uni, fs]) => (
                   <optgroup key={uni} label={uni}>
                     {fs.map((f) => <option key={f.slug} value={f.slug}>{f.university}: {f.program}</option>)}
@@ -82,14 +82,14 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
             </Field>
 
             <div>
-              <div className="flex h-9 overflow-hidden rounded-xl text-[12px] font-semibold" aria-hidden>
+              <div className="flex h-9 overflow-hidden rounded-xl text-[0.75rem] font-semibold" aria-hidden>
                 {formula.components.map((c, i) => (
                   <div key={c.key} className={`grid place-items-center ${shades[i % shades.length]} ${i < 2 ? "text-white" : "text-brand"}`} style={{ width: `${c.weight}%` }}>{c.weight}%</div>
                 ))}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <Badge variant={formula.confidence === "high" ? "success" : formula.confidence === "medium" ? "warn" : "danger"} className="capitalize">{formula.confidence} confidence</Badge>
-                <span className="text-[12px] text-subtle">Weights from public sources</span>
+                <span className="text-[0.75rem] text-subtle">Weights from public sources</span>
               </div>
             </div>
 
@@ -99,8 +99,8 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
                   <legend className="sr-only">{c.label}</legend>
                   <div className="flex items-center gap-2.5">
                     <span className={`size-2.5 rounded-full ${shades[i % shades.length]}`} aria-hidden />
-                    <p className="flex-1 text-[14px] font-semibold">{c.label}</p>
-                    <span className="text-[13px] font-medium text-muted">{c.weight}% weight</span>
+                    <p className="flex-1 text-[0.875rem] font-semibold">{c.label}</p>
+                    <span className="text-[0.8125rem] font-medium text-muted">{c.weight}% weight</span>
                   </div>
                   <div className="mt-3 flex items-center gap-3">
                     <label htmlFor={`${c.key}-o`} className="sr-only">{c.label}: marks obtained</label>
@@ -109,7 +109,7 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
                       value={values[c.key]?.obtained ?? ""} aria-invalid={!!errors[c.key]}
                       onChange={(e) => setValues((v) => ({ ...v, [c.key]: { ...v[c.key], obtained: e.target.value } }))}
                     />
-                    <span className="shrink-0 whitespace-nowrap text-[14px] text-muted">out of</span>
+                    <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-muted">out of</span>
                     <label htmlFor={`${c.key}-t`} className="sr-only">{c.label}: total marks</label>
                     <Input
                       id={`${c.key}-t`} inputMode="decimal" type="number" min={1} step="any" placeholder="Total"
@@ -130,16 +130,16 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
       <div className={`space-y-4 lg:sticky lg:self-start ${compact ? "lg:top-6" : "lg:top-24"}`}>
         <Card variant="ink">
           <CardContent className="sm:p-7" aria-live="polite">
-            <p className="text-[14px] font-medium opacity-70">Your aggregate</p>
-            <p className="display mt-3 text-[72px] font-bold tabular-nums">
-              {result ? <>{result.aggregate.toFixed(2)}<span className="text-[32px] opacity-50">%</span></> : <span className="opacity-30">0.00%</span>}
+            <p className="text-[0.875rem] font-medium opacity-70">Your aggregate</p>
+            <p className="display mt-3 text-[4.5rem] font-bold tabular-nums">
+              {result ? <>{result.aggregate.toFixed(2)}<span className="text-[2rem] opacity-50">%</span></> : <span className="opacity-30">0.00%</span>}
             </p>
-            <p className="mt-1 text-[13px] opacity-60">{formula.university}, {formula.program}</p>
+            <p className="mt-1 text-[0.8125rem] opacity-60">{formula.university}, {formula.program}</p>
             {result ? (
               <ul className="mt-7 space-y-4">
                 {result.breakdown.map((b) => (
                   <li key={b.key}>
-                    <div className="flex justify-between gap-4 text-[13px]">
+                    <div className="flex justify-between gap-4 text-[0.8125rem]">
                       <span className="opacity-80">{b.label}</span>
                       <span className="shrink-0 font-semibold tabular-nums">{b.contribution.toFixed(2)} <span className="font-normal opacity-50">of {b.weight}</span></span>
                     </div>
@@ -150,12 +150,12 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
                 ))}
               </ul>
             ) : (
-              <p className="mt-7 text-[14px] leading-relaxed opacity-60">Enter your marks and press Calculate. You&apos;ll see how much each part adds to your aggregate.</p>
+              <p className="mt-7 text-[0.875rem] leading-relaxed opacity-60">Enter your marks and press Calculate. You&apos;ll see how much each part adds to your aggregate.</p>
             )}
           </CardContent>
         </Card>
         {(formula.notes || formula.source_url) && (
-          <div className="rounded-[20px] bg-surface-2 p-5 text-[13px] leading-relaxed text-muted">
+          <div className="rounded-[20px] bg-surface-2 p-5 text-[0.8125rem] leading-relaxed text-muted">
             {formula.notes && <p>{formula.notes}</p>}
             {formula.source_url && (
               <a href={formula.source_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-medium text-brand hover:underline">
@@ -173,9 +173,9 @@ export function AggregateCalculator({ formulas, compact = false }: { formulas: A
 export function FormulaTable({ formulas }: { formulas: AggregateFormula[] }) {
   return (
     <div className="relative overflow-x-auto rounded-[24px] bg-surface ring-1 ring-line">
-      <table className="w-full min-w-[640px] text-[14px]">
+      <table className="w-full min-w-[640px] text-[0.875rem]">
         <thead>
-          <tr className="text-left text-[13px] text-muted">
+          <tr className="text-left text-[0.8125rem] text-muted">
             <th className="px-6 py-4 font-medium">University and programme</th>
             <th className="px-6 py-4 font-medium">Weights</th>
             <th className="px-6 py-4 text-right font-medium"><span className="sr-only">Open</span></th>
@@ -186,12 +186,12 @@ export function FormulaTable({ formulas }: { formulas: AggregateFormula[] }) {
             <tr key={f.slug} className="border-t border-line align-top">
               <td className="px-6 py-4">
                 <p className="font-semibold">{f.university}</p>
-                <p className="text-[13px] text-muted">{f.program}</p>
+                <p className="text-[0.8125rem] text-muted">{f.program}</p>
               </td>
               <td className="px-6 py-4">
                 <ul className="flex flex-wrap gap-1.5">
                   {f.components.map((c) => (
-                    <li key={c.key} className="rounded-lg bg-surface-2 px-2 py-1 text-[12px]">
+                    <li key={c.key} className="rounded-lg bg-surface-2 px-2 py-1 text-[0.75rem]">
                       <span className="text-muted">{c.label}</span> <span className="font-semibold">{c.weight}%</span>
                     </li>
                   ))}

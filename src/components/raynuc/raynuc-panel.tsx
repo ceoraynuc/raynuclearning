@@ -164,7 +164,7 @@ export function RaynucPanel({
             exit={{ opacity: 0, y: 12, scale: 0.95 }}
             onClick={() => onOpenChange(true)}
             className={cn(
-              "fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full p-1.5 text-[14px] font-semibold shadow-lift transition hover:brightness-110 sm:right-6 sm:pr-4 lg:bottom-6",
+              "fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full p-1.5 text-[0.875rem] font-semibold shadow-lift transition hover:brightness-110 sm:right-6 sm:pr-4 lg:bottom-6",
               locked ? "bg-surface text-muted ring-1 ring-line" : "bg-raynuc text-white",
               launcherClassName,
             )}
@@ -177,7 +177,7 @@ export function RaynucPanel({
             )}
             <span className="hidden sm:inline">{locked ? "Raynuc paused" : "Ask Raynuc"}</span>
             {today && today.remaining !== null && !locked && (
-              <span className="hidden rounded-full bg-white/20 px-1.5 text-[11px] tabular-nums sm:inline">{today.remaining} left</span>
+              <span className="hidden rounded-full bg-white/20 px-1.5 text-[0.6875rem] tabular-nums sm:inline">{today.remaining} left</span>
             )}
           </motion.button>
         )}
@@ -204,8 +204,8 @@ export function RaynucPanel({
               <div className="relative flex items-center gap-3">
                 <RaynucOrb className="size-9" />
                 <div className="min-w-0 flex-1 leading-tight">
-                  <p className="text-[15px] font-semibold tracking-[-0.01em]">Raynuc</p>
-                  <p className="truncate text-[12px] text-muted">
+                  <p className="text-[0.9375rem] font-semibold tracking-[-0.01em]">Raynuc</p>
+                  <p className="truncate text-[0.75rem] text-muted">
                     {locked
                       ? "Paused until you submit"
                       : today
@@ -220,7 +220,7 @@ export function RaynucPanel({
                 </Button>
               </div>
               {context && (
-                <div className="relative mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-3 py-2 text-[12px] text-muted">
+                <div className="relative mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-3 py-2 text-[0.75rem] text-muted">
                   <span className="font-semibold text-fg">Question {context.number}</span>
                   <span className="truncate">{context.label}</span>
                   {context.answered && (
@@ -236,7 +236,7 @@ export function RaynucPanel({
               {locked ? (
                 <div className="flex h-full flex-col items-center justify-center px-6 text-center">
                   <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-surface-2"><Lock className="size-5 text-muted" /></div>
-                  <p className="text-[15px] font-semibold">Raynuc is paused for this test</p>
+                  <p className="text-[0.9375rem] font-semibold">Raynuc is paused for this test</p>
                   <p className="mt-1.5 text-sm leading-relaxed text-muted">
                     {lockedReason || "Timed papers stay fair: no hints while the clock runs. Submit, and Raynuc can walk you through every question."}
                   </p>
@@ -274,7 +274,7 @@ export function RaynucPanel({
                     {m.role === "assistant" && <RaynucOrb className="mt-0.5 size-6" />}
                     <div
                       className={cn(
-                        "max-w-[86%] text-[14px] leading-relaxed",
+                        "max-w-[86%] text-[0.875rem] leading-relaxed",
                         m.role === "user" ? "rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-brand-fg" : "pt-0.5 text-fg",
                         m.error && "rounded-2xl bg-danger-bg px-3.5 py-2.5",
                       )}
@@ -289,7 +289,7 @@ export function RaynucPanel({
                         <span className="whitespace-pre-line">{m.content}</span>
                       )}
                       {m.error === "limit" && (
-                        <Link href="/billing?upgrade=pro" className="mt-2 block text-[13px] font-semibold text-brand">See Pro limits</Link>
+                        <Link href="/billing?upgrade=pro" className="mt-2 block text-[0.8125rem] font-semibold text-brand">See Pro limits</Link>
                       )}
                     </div>
                   </div>
@@ -311,11 +311,11 @@ export function RaynucPanel({
               }}
             >
               {outOfQuota && !locked && (
-                <p className="mb-2 px-1 text-[12px] text-muted">
+                <p className="mb-2 px-1 text-[0.75rem] text-muted">
                   You&apos;ve used today&apos;s questions. <Link href="/billing?upgrade=pro" className="font-semibold text-brand">Get more with Pro</Link>
                 </p>
               )}
-              <div className="flex items-end gap-2 rounded-2xl bg-surface-2 p-1.5 ring-1 ring-transparent transition focus-within:bg-surface focus-within:ring-brand/40">
+              <div className="flex items-end gap-2 rounded-2xl border border-line-strong bg-surface p-1.5 transition-colors focus-within:border-brand">
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -332,11 +332,11 @@ export function RaynucPanel({
                   aria-label="Message Raynuc"
                   className="max-h-28 min-h-9 flex-1 resize-none bg-transparent px-2.5 py-2 text-sm placeholder:text-subtle focus:outline-none disabled:cursor-not-allowed"
                 />
-                <Button type="submit" size="icon-sm" variant="raynuc" disabled={!input.trim() || pending || locked} aria-label="Send">
-                  <ArrowUp />
-                </Button>
+                <button type="submit" disabled={!input.trim() || pending || locked} aria-label="Send" className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-fg transition-colors hover:bg-brand-hover disabled:bg-surface-3 disabled:text-subtle">
+                  <ArrowUp className="size-[1.05rem]" strokeWidth={2.4} />
+                </button>
               </div>
-              <p className="mt-2 px-1 text-[11px] leading-snug text-subtle">Raynuc runs on open models and can be wrong. Check it against the explanation.</p>
+              <p className="mt-2 px-1 text-[0.6875rem] leading-snug text-subtle">Raynuc runs on open models and can be wrong. Check it against the explanation.</p>
             </form>
           </motion.aside>
         )}

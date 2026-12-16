@@ -151,7 +151,7 @@ export function MasteryDistribution({ topics }: { topics: TopicStat[] }) {
       <dl className="mt-4 grid grid-cols-3 gap-3">
         {bands.map((b) => (
           <div key={b.label}>
-            <dt className="flex items-center gap-1.5 text-[12px] text-muted"><span className={cn("size-2 rounded-full", b.cls)} /> {b.label}</dt>
+            <dt className="flex items-center gap-1.5 text-[0.75rem] text-muted"><span className={cn("size-2 rounded-full", b.cls)} /> {b.label}</dt>
             <dd className="display mt-1 text-2xl font-bold tabular-nums">{b.count}</dd>
           </div>
         ))}

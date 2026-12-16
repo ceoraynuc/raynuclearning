@@ -214,15 +214,15 @@ export function SprintRunner({ id }: { id: number }) {
             selected={a.selected}
             onSelect={(k) => update(index, { selected: a.selected === k ? null : k })}
           />
-          <p className="mt-8 hidden text-[12px] text-subtle sm:block">
+          <p className="mt-8 hidden text-[0.75rem] text-subtle sm:block">
             You can change answers until you submit. Choose an answer again to clear it. Press F to mark for review.
           </p>
         </main>
         <aside className="hidden lg:block">
           <div className="sticky top-28 rounded-[20px] bg-surface p-5 shadow-sm ring-1 ring-line">
             <p className="mb-4 flex items-baseline justify-between">
-              <span className="text-[15px] font-semibold">All questions</span>
-              <span className="text-[12px] tabular-nums text-muted">{answered} of {items.length}</span>
+              <span className="text-[0.9375rem] font-semibold">All questions</span>
+              <span className="text-[0.75rem] tabular-nums text-muted">{answered} of {items.length}</span>
             </p>
             <Palette sections={sections} answers={answers} current={index} onJump={setIndex} />
           </div>
@@ -255,7 +255,7 @@ export function SprintRunner({ id }: { id: number }) {
 
       <Dialog open={paletteOpen} onOpenChange={setPaletteOpen}>
         <SheetContent title="All questions" className="p-5">
-          <p className="mb-4 text-[15px] font-semibold">All questions</p>
+          <p className="mb-4 text-[0.9375rem] font-semibold">All questions</p>
           <Palette sections={sections} answers={answers} current={index} onJump={(i) => { setIndex(i); setPaletteOpen(false); }} />
         </SheetContent>
       </Dialog>

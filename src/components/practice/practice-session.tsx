@@ -210,9 +210,9 @@ export function PracticeSession({ id }: { id: number }) {
               );
             })}
           </nav>
-          <p className="shrink-0 text-[14px] font-bold tabular-nums text-muted">{index + 1}/{items.length}</p>
+          <p className="shrink-0 text-[0.875rem] font-bold tabular-nums text-muted">{index + 1}/{items.length}</p>
         </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[0.8125rem]">
           <p className="font-semibold text-muted">
             {attempt.mode === "adaptive" ? "Adaptive test" : item.question.topic?.name ?? "Practice"}
             {run >= 2 && <span className="ml-2 rounded-full bg-reward-soft px-2.5 py-0.5 font-bold text-fg">{run} right in a row</span>}
@@ -252,8 +252,8 @@ export function PracticeSession({ id }: { id: number }) {
 
             {fb?.explanation && (
               <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-[24px] bg-surface p-5 ring-1 ring-line sm:p-6">
-                <p className="mb-2 text-[14px] font-bold text-muted">How to solve it</p>
-                <MathText as="div" text={fb.explanation} className="text-[15.5px] leading-relaxed" />
+                <p className="mb-2 text-[0.875rem] font-bold text-muted">How to solve it</p>
+                <MathText as="div" text={fb.explanation} className="text-[0.9688rem] leading-relaxed" />
               </motion.div>
             )}
           </motion.div>
@@ -270,8 +270,8 @@ export function PracticeSession({ id }: { id: number }) {
                   {fb.is_correct ? <CheckCircle2 className="size-6" /> : <XCircle className="size-6" />}
                 </span>
                 <div className="min-w-0">
-                  <p className={cn("text-[17px] font-bold", fb.is_correct ? "text-success" : "text-danger")}>{praise}</p>
-                  <p className="text-[13.5px] text-fg/80">{fb.is_correct ? (run >= 3 ? `${run} in a row. You're on a roll.` : "Read the solution below if you guessed.") : `The answer is ${fb.correct_option}. Mistakes are where the learning happens.`}</p>
+                  <p className={cn("text-[1.0625rem] font-bold", fb.is_correct ? "text-success" : "text-danger")}>{praise}</p>
+                  <p className="text-[0.8438rem] text-fg/80">{fb.is_correct ? (run >= 3 ? `${run} in a row. You're on a roll.` : "Read the solution below if you guessed.") : `The answer is ${fb.correct_option}. Mistakes are where the learning happens.`}</p>
                 </div>
               </div>
               {!fb.is_correct && (

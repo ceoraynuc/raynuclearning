@@ -35,7 +35,7 @@ export function Header() {
             <Link
               key={i.href}
               href={i.href}
-              className={cn("rounded-lg px-3 py-1.5 text-[14px] font-medium text-muted transition hover:text-fg", isActive(i.href) && "text-fg")}
+              className={cn("rounded-lg px-3 py-1.5 text-[0.875rem] font-medium text-muted transition hover:text-fg", isActive(i.href) && "text-fg")}
             >
               {i.label}
             </Link>
@@ -102,13 +102,13 @@ export function SiteTabBar() {
           {siteTabs.map((t) => {
             const active = on(t);
             return (
-              <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("press flex flex-col items-center justify-center gap-1 text-[11px] font-bold", active ? "text-brand" : "text-subtle")}>
+              <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("press flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold", active ? "text-brand" : "text-subtle")}>
                 <TabIcon icon={t.icon} active={active} />
                 {t.label}
               </Link>
             );
           })}
-          <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" className={cn("press flex flex-col items-center justify-center gap-1 text-[11px] font-bold", !anyTab ? "text-brand" : "text-subtle")}>
+          <button type="button" onClick={() => setMore(true)} aria-haspopup="dialog" className={cn("press flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold", !anyTab ? "text-brand" : "text-subtle")}>
             <TabIcon icon={MoreHorizontal} active={!anyTab} />
             More
           </button>
@@ -130,13 +130,13 @@ export function SiteTabBar() {
             </div>
             <div className="divide-y divide-line border-t border-line">
               {moreLinks.map((l) => (
-                <Link key={l.href} href={l.href} className="press-soft flex min-h-[52px] items-center gap-3.5 px-5 text-[16px] font-semibold active:bg-surface-2">
+                <Link key={l.href} href={l.href} className="press-soft flex min-h-[52px] items-center gap-3.5 px-5 text-[1rem] font-semibold active:bg-surface-2">
                   <l.icon className="size-5 shrink-0 opacity-80" />
                   <span className="flex-1">{l.label}</span>
                   <ChevronRight className="size-4 text-subtle" />
                 </Link>
               ))}
-              <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} className="press-soft flex min-h-[52px] w-full items-center gap-3.5 px-5 text-left text-[16px] font-semibold active:bg-surface-2">
+              <button type="button" onClick={() => setTheme(dark ? "light" : "dark")} className="press-soft flex min-h-[52px] w-full items-center gap-3.5 px-5 text-left text-[1rem] font-semibold active:bg-surface-2">
                 {dark ? <Sun className="size-5 opacity-80" /> : <Moon className="size-5 opacity-80" />}
                 <span className="flex-1">{dark ? "Light appearance" : "Dark appearance"}</span>
               </button>

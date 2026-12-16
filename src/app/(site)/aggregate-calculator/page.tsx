@@ -35,8 +35,8 @@ export default async function AggregatePage() {
       </div>
       {data && data.length > 0 && (
         <section className="pt-10">
-          <h2 className="display text-[28px] font-bold sm:text-[34px]">Every formula at a glance</h2>
-          <p className="mt-2 max-w-2xl text-[15px] text-muted">How much each university weighs the entry test against your FSc and Matric marks.</p>
+          <h2 className="display text-[1.75rem] font-bold sm:text-[2.125rem]">Every formula at a glance</h2>
+          <p className="mt-2 max-w-2xl text-[0.9375rem] text-muted">How much each university weighs the entry test against your FSc and Matric marks.</p>
           <div className="mt-6"><FormulaTable formulas={data} /></div>
         </section>
       )}

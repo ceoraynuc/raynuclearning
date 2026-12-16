@@ -20,7 +20,7 @@ export function Timer({ seconds, className }: { seconds: number | null; classNam
       role="timer"
       aria-label={`Time remaining ${formatDuration(seconds)}`}
       className={cn(
-        "display flex h-10 items-center rounded-xl px-3.5 text-[22px] font-bold tabular-nums tracking-[-0.02em]",
+        "display flex h-10 items-center rounded-xl px-3.5 text-[1.375rem] font-bold tabular-nums tracking-[-0.02em]",
         low ? "bg-danger-bg text-danger" : "bg-surface-2 text-fg",
         className,
       )}
@@ -32,7 +32,7 @@ export function Timer({ seconds, className }: { seconds: number | null; classNam
 
 export function SaveIndicator({ state }: { state: SaveState }) {
   return (
-    <div className="hidden min-w-20 items-center justify-end gap-1.5 text-[12px] text-muted md:flex" aria-live="polite">
+    <div className="hidden min-w-20 items-center justify-end gap-1.5 text-[0.75rem] text-muted md:flex" aria-live="polite">
       {state === "saving" && <><Loader2 className="size-3.5 animate-spin" /> Saving</>}
       {state === "saved" && <><Check className="size-3.5 text-success" /> Saved</>}
       {state === "local" && <><Check className="size-3.5 text-success" /> Kept on this device</>}
@@ -63,8 +63,8 @@ export function FocusTopBar({
           <RaynucMark className="size-7" />
         )}
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[15px] font-semibold tracking-[-0.01em]">{title}</p>
-          <p className="truncate text-[12px] text-muted">
+          <p className="truncate text-[0.9375rem] font-semibold tracking-[-0.01em]">{title}</p>
+          <p className="truncate text-[0.75rem] text-muted">
             <span>{kind}</span>
             <span className="ml-2 text-subtle">{progress}</span>
           </p>
@@ -94,12 +94,12 @@ export function SectionBar({
             onClick={() => onJump(s.start)}
             aria-current={active ? "true" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-[10px] px-3 py-1.5 text-[13px] font-medium transition",
+              "flex shrink-0 items-center gap-2 rounded-[10px] px-3 py-1.5 text-[0.8125rem] font-medium transition",
               active ? "bg-ink text-ink-fg" : "text-muted hover:bg-surface-2 hover:text-fg",
             )}
           >
             {s.name}
-            <span className={cn("tabular-nums text-[12px]", active ? "opacity-70" : "text-subtle")}>{done}/{s.end - s.start}</span>
+            <span className={cn("tabular-nums text-[0.75rem]", active ? "opacity-70" : "text-subtle")}>{done}/{s.end - s.start}</span>
           </button>
         );
       })}
@@ -115,7 +115,7 @@ export function Palette({
       {sections.map((s) => (
         <div key={s.name}>
           {sections.length > 1 && (
-            <p className="mb-2.5 flex items-center justify-between text-[13px] font-medium">
+            <p className="mb-2.5 flex items-center justify-between text-[0.8125rem] font-medium">
               <span className="truncate">{s.name}</span>
               <span className="tabular-nums text-subtle">{answers.slice(s.start, s.end).filter((a) => a.selected).length} of {s.end - s.start}</span>
             </p>
@@ -131,7 +131,7 @@ export function Palette({
                   aria-label={`Question ${i + 1}${a.selected ? ", answered" : ", not answered"}${a.flagged ? ", marked for review" : ""}`}
                   aria-current={i === current ? "step" : undefined}
                   className={cn(
-                    "relative aspect-square rounded-[9px] text-[12px] font-semibold tabular-nums transition",
+                    "relative aspect-square rounded-[9px] text-[0.75rem] font-semibold tabular-nums transition",
                     a.selected ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:bg-surface-3 hover:text-fg",
                     i === current && "ring-2 ring-fg ring-offset-2 ring-offset-surface",
                   )}
@@ -144,7 +144,7 @@ export function Palette({
           </div>
         </div>
       ))}
-      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-[12px] text-muted">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-line pt-4 text-[0.75rem] text-muted">
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-[4px] bg-brand" /> Answered</span>
         <span className="flex items-center gap-1.5"><span className="size-3 rounded-[4px] bg-surface-3" /> Not answered</span>
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-warn" /> For review</span>
@@ -187,8 +187,8 @@ export function SubmitDialog({
             ["For review", flagged, "text-fg"],
           ] as const).map(([l, v, c]) => (
             <div key={l} className="rounded-2xl bg-surface-2 px-3 py-3.5">
-              <dt className="text-[12px] text-muted">{l}</dt>
-              <dd className={cn("display mt-1 text-[28px] font-bold tabular-nums", c)}>{v}</dd>
+              <dt className="text-[0.75rem] text-muted">{l}</dt>
+              <dd className={cn("display mt-1 text-[1.75rem] font-bold tabular-nums", c)}>{v}</dd>
             </div>
           ))}
         </dl>

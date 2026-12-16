@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, Lock, Sigma } from "lucide-react";
+import { ChevronDown, Download, Lock, Sigma } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/api/client";
@@ -33,17 +33,17 @@ function SheetRow({ item, n }: { item: LibraryItem; n: number }) {
         aria-expanded={open}
         className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-surface-2/60 sm:px-5"
       >
-        <span className="display w-7 shrink-0 text-[20px] font-bold tabular-nums text-subtle">{String(n).padStart(2, "0")}</span>
+        <span className="display w-7 shrink-0 text-[1.25rem] font-bold tabular-nums text-subtle">{String(n).padStart(2, "0")}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className="truncate text-[15px] font-semibold">{item.title}</span>
+            <span className="truncate text-[0.9375rem] font-semibold">{item.title}</span>
             {item.locked && <Badge variant="pro"><Lock /> Pro</Badge>}
             {item.is_sample && <Badge>Sample</Badge>}
           </span>
-          <span className="mt-0.5 block truncate text-[13px] text-muted">{[item.topic?.name, item.entry_test?.short_name].filter(Boolean).join(", ") || item.subject?.name}</span>
+          <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">{[item.topic?.name, item.entry_test?.short_name].filter(Boolean).join(", ") || item.subject?.name}</span>
         </span>
         {count !== null && (
-          <span className="hidden items-center gap-2 text-[12px] text-muted sm:flex">
+          <span className="hidden items-center gap-2 text-[0.75rem] text-muted sm:flex">
             <span className="flex gap-0.5" aria-hidden>
               {Array.from({ length: 8 }).map((_, i) => (
                 <span key={i} className={cn("h-3 w-1 rounded-full", i < Math.min(8, Math.ceil(count / 2)) ? "bg-brand" : "bg-surface-3")} />
@@ -68,7 +68,10 @@ function SheetRow({ item, n }: { item: LibraryItem; n: number }) {
           ) : (
             <>
               <Markdown>{q.data?.body ?? item.description ?? ""}</Markdown>
-              <Link href={`/library/${item.slug}`} className="mt-3 inline-block text-[13px] font-semibold text-brand hover:underline">Open full page</Link>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button asChild size="sm"><Link href={`/formula-sheets/${item.slug}/download`}><Download /> Download</Link></Button>
+                <Button asChild size="sm" variant="secondary"><Link href={`/library/${item.slug}`}>Open full page</Link></Button>
+              </div>
             </>
           )}
         </div>
@@ -97,7 +100,7 @@ export function FormulaSheets() {
           {shown.map((item, i) => <SheetRow key={item.slug} item={item} n={i + 1} />)}
         </ol>
       </Card>
-      <p className="mt-3 text-[13px] text-subtle">More sheets are added as the library grows. Notes, flashcards and lectures are in the <Link href="/library" className="text-brand hover:underline">Library</Link>.</p>
+      <p className="mt-3 text-[0.8125rem] text-subtle">More sheets are added as the library grows. Notes, flashcards and lectures are in the <Link href="/library" className="text-brand hover:underline">Library</Link>.</p>
     </div>
   );
 }

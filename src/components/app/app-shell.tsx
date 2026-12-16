@@ -28,7 +28,7 @@ function NavLink({ item, pathname, collapsed, onNavigate }: { item: NavItem; pat
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex h-11 items-center gap-3 rounded-2xl px-3 text-[15px] font-bold transition-colors",
+        "group flex h-11 items-center gap-3 rounded-2xl px-3 text-[0.9375rem] font-bold transition-colors",
         active ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-fg",
         collapsed && "justify-center px-0",
       )}
@@ -67,7 +67,7 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
                           href={s.href}
                           onClick={onNavigate}
                           aria-current={on ? "page" : undefined}
-                          className={cn("block rounded-lg px-2.5 py-1.5 text-[13.5px] font-semibold transition", on ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-fg")}
+                          className={cn("block rounded-lg px-2.5 py-1.5 text-[0.8438rem] font-semibold transition", on ? "bg-brand-soft text-brand" : "text-muted hover:bg-surface-2 hover:text-fg")}
                         >
                           {s.label}
                         </Link>
@@ -82,8 +82,8 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
       </nav>
 
       {!collapsed && status === "authenticated" && user && !user.plan.is_pro && (
-        <Link href="/billing?upgrade=pro" onClick={onNavigate} className="mx-3 mb-3 flex items-center justify-between rounded-2xl bg-reward-soft px-4 py-3 text-[14px] font-extrabold text-fg ring-1 ring-reward/40 transition hover:brightness-95">
-          Go Pro <span className="text-[13px] font-semibold text-muted">Rs 399 / month</span>
+        <Link href="/billing?upgrade=pro" onClick={onNavigate} className="mx-3 mb-3 flex items-center justify-between rounded-2xl bg-reward-soft px-4 py-3 text-[0.875rem] font-extrabold text-fg ring-1 ring-reward/40 transition hover:brightness-95">
+          Go Pro <span className="text-[0.8125rem] font-semibold text-muted">Rs 399 / month</span>
         </Link>
       )}
 
@@ -92,11 +92,11 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
           <Dropdown>
             <DropdownTrigger asChild>
               <button className={cn("flex w-full items-center gap-2.5 rounded-xl p-1.5 text-left transition hover:bg-surface-2", collapsed && "justify-center")} aria-label="Account menu">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[12px] font-bold text-brand-fg">{initials(user.name)}</span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-[0.75rem] font-bold text-brand-fg">{initials(user.name)}</span>
                 {!collapsed && (
                   <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate text-[13px] font-semibold">{user.name}</span>
-                    <span className="block text-[12px] text-muted">{user.plan.name} plan</span>
+                    <span className="block truncate text-[0.8125rem] font-semibold">{user.name}</span>
+                    <span className="block text-[0.75rem] text-muted">{user.plan.name} plan</span>
                   </span>
                 )}
               </button>
@@ -108,7 +108,7 @@ function SidebarBody({ collapsed, onNavigate }: { collapsed: boolean; onNavigate
               </DropdownLabel>
               {limits && (
                 <div className="mx-2 my-1.5 space-y-2.5 rounded-xl bg-surface-2 p-3">
-                  <p className="text-[12px] font-bold">Today&apos;s usage <span className="font-normal text-subtle">(resets at midnight)</span></p>
+                  <p className="text-[0.75rem] font-bold">Today&apos;s usage <span className="font-normal text-subtle">(resets at midnight)</span></p>
                   <Meter label="Practice questions" u={limits.daily_practice_questions} />
                   <Meter label="Adaptive tests" u={limits.daily_adaptive_tests} />
                   <Meter label="Raynuc questions" u={limits.daily_ai_requests} />
@@ -167,13 +167,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-dvh lg:flex" style={{ ["--sidebar-w" as string]: collapsed ? "68px" : "252px" }}>
+    <div className="min-h-[calc(100dvh-var(--demo-h))] lg:flex" style={{ ["--sidebar-w" as string]: collapsed ? "68px" : "252px" }}>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[90] focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-brand-fg">Skip to content</a>
 
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 lg:flex",
+          "sticky top-0 hidden h-[calc(100dvh-var(--demo-h))] shrink-0 flex-col border-r border-line bg-sidebar transition-[width] duration-200 lg:flex",
           collapsed ? "w-[68px]" : "w-[252px]",
         )}
       >
@@ -218,7 +218,7 @@ function SectionTabs({ pathname }: { pathname: string }) {
               key={s.href}
               href={s.href}
               aria-current={on ? "page" : undefined}
-              className={cn("press shrink-0 rounded-full px-4 py-2 text-[14px] font-bold transition", on ? "bg-fg text-bg" : "bg-surface text-muted ring-1 ring-line hover:text-fg")}
+              className={cn("press shrink-0 rounded-full px-4 py-2 text-[0.875rem] font-bold transition", on ? "bg-fg text-bg" : "bg-surface text-muted ring-1 ring-line hover:text-fg")}
             >
               {s.label}
             </Link>
@@ -244,8 +244,8 @@ export function AppTitle({ title, description, actions, className }: { title: Re
   return (
     <div className={cn("mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="max-w-2xl">
-        <h1 className="display text-[30px] font-bold sm:text-[38px]">{title}</h1>
-        {description && <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted text-pretty sm:mt-2 sm:text-[15px]">{description}</p>}
+        <h1 className="display text-[1.875rem] font-bold sm:text-[2.375rem]">{title}</h1>
+        {description && <p className="mt-1.5 text-[0.9062rem] leading-relaxed text-muted text-pretty sm:mt-2 sm:text-[0.9375rem]">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>

@@ -33,13 +33,13 @@ export function Countdown({ to, className, size = "md", tone = "light" }: { to: 
             <div
               className={cn(
                 "display grid place-items-center rounded-xl font-bold tabular-nums",
-                size === "sm" ? "h-11 w-11 text-[22px]" : "h-14 w-14 text-[28px]",
+                size === "sm" ? "h-11 w-11 text-[1.375rem]" : "h-14 w-14 text-[1.75rem]",
                 tone === "dark" ? "bg-white/10 text-white" : "bg-surface-2 text-fg",
               )}
             >
               {v === undefined ? "--" : String(v).padStart(2, "0")}
             </div>
-            <div className={cn("mt-1 text-[10px] font-medium", tone === "dark" ? "text-white/55" : "text-subtle")}>{label}</div>
+            <div className={cn("mt-1 text-[0.625rem] font-medium", tone === "dark" ? "text-white/55" : "text-subtle")}>{label}</div>
           </div>
           {i < cells.length - 1 && <span className={cn("display pb-6 text-lg font-bold", tone === "dark" ? "text-white/30" : "text-subtle")}>:</span>}
         </div>

@@ -27,7 +27,7 @@ export function WeekPlanner() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" aria-label="Previous week" onClick={() => setMonday(shiftDay(monday, -7))}><ChevronLeft /></Button>
-          <h2 className="px-1 text-[20px] font-bold tracking-tight sm:text-[22px]" aria-live="polite">{monday === mondayOf(today) ? "This week" : range}</h2>
+          <h2 className="px-1 text-[1.25rem] font-bold tracking-tight sm:text-[1.375rem]" aria-live="polite">{monday === mondayOf(today) ? "This week" : range}</h2>
           <Button variant="ghost" size="icon" aria-label="Next week" onClick={() => setMonday(shiftDay(monday, 7))}><ChevronRight /></Button>
           {monday !== mondayOf(today) && <Button variant="soft" size="sm" onClick={() => setMonday(mondayOf(today))}>This week</Button>}
         </div>
@@ -48,12 +48,12 @@ export function WeekPlanner() {
                   <div className="absolute inset-x-0 bottom-0 rounded-lg bg-brand-soft" style={{ height: ph }} />
                   <div className="absolute inset-x-0 bottom-0 rounded-lg bg-success" style={{ height: dh }} />
                 </div>
-                <span className={cn("text-[11px] font-semibold", day === today ? "text-brand" : "text-muted")}>{parseYmd(day).toLocaleDateString("en-GB", { weekday: "narrow" })}</span>
+                <span className={cn("text-[0.6875rem] font-semibold", day === today ? "text-brand" : "text-muted")}>{parseYmd(day).toLocaleDateString("en-GB", { weekday: "narrow" })}</span>
               </div>
             );
           })}
         </div>
-        <p className="mt-3 flex gap-4 text-[12px] text-muted">
+        <p className="mt-3 flex gap-4 text-[0.75rem] text-muted">
           <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-brand-soft ring-1 ring-brand/30" /> Planned</span>
           <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-success" /> Done</span>
         </p>
@@ -70,8 +70,8 @@ export function WeekPlanner() {
             <div className="ml-14 grid grid-cols-7 pb-2">
               {days.map((day) => (
                 <div key={day} className={cn("text-center", day === today && "text-brand")}>
-                  <p className="text-[12px] font-semibold text-muted">{parseYmd(day).toLocaleDateString("en-GB", { weekday: "short" })}</p>
-                  <p className="text-[18px] font-bold tabular-nums">{parseYmd(day).getDate()}</p>
+                  <p className="text-[0.75rem] font-semibold text-muted">{parseYmd(day).toLocaleDateString("en-GB", { weekday: "short" })}</p>
+                  <p className="text-[1.125rem] font-bold tabular-nums">{parseYmd(day).getDate()}</p>
                 </div>
               ))}
             </div>
@@ -85,11 +85,11 @@ export function WeekPlanner() {
               return (
                 <Card key={day} className={cn("p-4", day === today && "ring-2 ring-brand/40")}>
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="font-bold">{parseYmd(day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}{day === today && <span className="ml-2 text-[12px] text-brand">Today</span>}</p>
+                    <p className="font-bold">{parseYmd(day).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}{day === today && <span className="ml-2 text-[0.75rem] text-brand">Today</span>}</p>
                     <Button variant="ghost" size="icon-sm" aria-label={`Add a block on ${parseYmd(day).toLocaleDateString("en-GB", { weekday: "long" })}`} onClick={() => d.create({ date: day, start: "16:00", end: "17:00" })}><Plus /></Button>
                   </div>
                   {list.length === 0 ? (
-                    <p className="text-[13px] text-subtle">Free day</p>
+                    <p className="text-[0.8125rem] text-subtle">Free day</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {list.map((b) => {
@@ -98,8 +98,8 @@ export function WeekPlanner() {
                           <li key={`${b.id}${b.date}`}>
                             <button type="button" onClick={() => d.open(b)} className={cn("flex w-full items-center gap-2.5 rounded-xl border-l-4 px-3 py-2 text-left", colorClass[blockColor(b)].block, b.status === "skipped" && "opacity-50")}>
                               {b.status === "done" ? <Check className="size-4 shrink-0" strokeWidth={3} /> : <M.icon className="size-4 shrink-0" />}
-                              <span className={cn("min-w-0 flex-1 truncate text-[14px] font-bold", b.status === "done" && "line-through")}>{b.title}</span>
-                              <span className="shrink-0 text-[12px] font-medium tabular-nums opacity-80">{fmtTime(b.start_time)}</span>
+                              <span className={cn("min-w-0 flex-1 truncate text-[0.875rem] font-bold", b.status === "done" && "line-through")}>{b.title}</span>
+                              <span className="shrink-0 text-[0.75rem] font-medium tabular-nums opacity-80">{fmtTime(b.start_time)}</span>
                             </button>
                           </li>
                         );

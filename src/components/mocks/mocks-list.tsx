@@ -37,21 +37,21 @@ function PaperCard({ m, detail, index }: { m: Mock; detail: EntryTestDetail | un
       <div className="flex items-start gap-4">
         <span className={cn("relative grid h-14 w-11 shrink-0 place-items-center rounded-lg ring-1", m.locked ? "bg-surface-2 ring-line" : "bg-brand-soft ring-brand/20")}>
           <FileText className={cn("size-5", m.locked ? "text-subtle" : "text-brand")} />
-          <span className={cn("absolute -bottom-1.5 -right-1.5 grid size-5 place-items-center rounded-full text-[10px] font-bold ring-2 ring-surface", m.locked ? "bg-surface-3 text-muted" : "bg-brand text-brand-fg")}>{index + 1}</span>
+          <span className={cn("absolute -bottom-1.5 -right-1.5 grid size-5 place-items-center rounded-full text-[0.625rem] font-bold ring-2 ring-surface", m.locked ? "bg-surface-3 text-muted" : "bg-brand text-brand-fg")}>{index + 1}</span>
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
             {m.is_pro ? <Badge variant="pro">{m.locked && <Lock />}Pro</Badge> : <Badge variant="success">Free</Badge>}
             {isMini && <Badge>Short paper</Badge>}
           </div>
-          <Link href={`/mocks/${m.slug}`} className="mt-1.5 block text-[17px] font-semibold leading-snug tracking-[-0.01em] hover:underline">{m.title}</Link>
+          <Link href={`/mocks/${m.slug}`} className="mt-1.5 block text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] hover:underline">{m.title}</Link>
         </div>
       </div>
 
       <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl bg-surface-2 p-3 text-center">
-        <div><p className="text-[11px] text-subtle">Questions</p><p className="text-sm font-semibold tabular-nums">{m.questions_count}</p></div>
-        <div><p className="text-[11px] text-subtle">Minutes</p><p className="text-sm font-semibold tabular-nums">{m.duration_minutes}</p></div>
-        <div><p className="text-[11px] text-subtle">Per wrong</p><p className={cn("text-sm font-semibold tabular-nums", neg > 0 && "text-danger")}>{neg > 0 ? `−${neg}` : "0"}</p></div>
+        <div><p className="text-[0.6875rem] text-subtle">Questions</p><p className="text-sm font-semibold tabular-nums">{m.questions_count}</p></div>
+        <div><p className="text-[0.6875rem] text-subtle">Minutes</p><p className="text-sm font-semibold tabular-nums">{m.duration_minutes}</p></div>
+        <div><p className="text-[0.6875rem] text-subtle">Per wrong</p><p className={cn("text-sm font-semibold tabular-nums", neg > 0 && "text-danger")}>{neg > 0 ? `−${neg}` : "0"}</p></div>
       </div>
 
       <div className="mt-5 flex-1">
@@ -114,7 +114,7 @@ export function MocksList() {
               aria-checked={selected === slug}
               onClick={() => setTest(slug)}
               className={cn(
-                "whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[13px] font-medium transition",
+                "whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[0.8125rem] font-medium transition",
                 selected === slug ? "bg-surface text-fg shadow-soft" : "text-muted hover:text-fg",
               )}
             >
@@ -128,10 +128,10 @@ export function MocksList() {
         {d ? (
           <>
             <div className="min-w-0">
-              <p className="display text-[26px] font-bold">{d.short_name}</p>
-              <p className="text-[13px] text-muted">{d.university}</p>
+              <p className="display text-[1.625rem] font-bold">{d.short_name}</p>
+              <p className="text-[0.8125rem] text-muted">{d.university}</p>
             </div>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[0.8125rem] text-muted">
               <span className="flex items-center gap-1.5"><ListChecks className="size-4" /> {d.total_mcqs} questions</span>
               <span className="flex items-center gap-1.5"><Clock className="size-4" /> {d.duration_minutes} min</span>
               <span className="flex items-center gap-1.5"><MinusCircle className="size-4" /> {d.negative_marking > 0 ? `−${d.negative_marking} per wrong` : "No negative marking"}</span>
@@ -150,7 +150,7 @@ export function MocksList() {
           {papers.map((m, i) => <PaperCard key={m.id} m={m} detail={d} index={i} />)}
         </div>
       )}
-      <p className="text-[12px] text-subtle">
+      <p className="text-[0.75rem] text-subtle">
         Papers are built from Raynuc&apos;s question bank to match each test&apos;s published pattern.{" "}
         {d && <Link href={`/tests/${d.slug}`} className="font-medium text-brand hover:underline">Pattern sources</Link>}
       </p>

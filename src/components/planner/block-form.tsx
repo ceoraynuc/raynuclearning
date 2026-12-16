@@ -122,7 +122,7 @@ function BlockForm({ block, draft, onDone }: { block: PlannerOccurrence | null; 
                 aria-pressed={on}
                 onClick={() => setType(t)}
                 className={cn(
-                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition",
+                  "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-semibold transition",
                   on ? cn(colorClass[M.color].chip, "border-transparent ring-2 ring-current/30") : "border-line bg-surface text-muted hover:text-fg",
                 )}
               >
@@ -146,7 +146,7 @@ function BlockForm({ block, draft, onDone }: { block: PlannerOccurrence | null; 
       </div>
 
       {clash.length > 0 && (
-        <p role="status" className="flex items-start gap-2 rounded-xl bg-warn-bg px-3 py-2.5 text-[13px] text-warn">
+        <p role="status" className="flex items-start gap-2 rounded-xl bg-warn-bg px-3 py-2.5 text-[0.8125rem] text-warn">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <span>
             Overlaps with {clash.map((c) => `"${c.title}" (${fmtTime(c.start_time)}–${fmtTime(c.end_time)})`).join(", ")}. You can still save it.
@@ -205,7 +205,7 @@ function BlockForm({ block, draft, onDone }: { block: PlannerOccurrence | null; 
               type="button"
               aria-pressed={repeat === v}
               onClick={() => setRepeat(v)}
-              className={cn("h-9 rounded-full border px-3.5 text-[13px] font-semibold transition", repeat === v ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-muted hover:text-fg")}
+              className={cn("h-9 rounded-full border px-3.5 text-[0.8125rem] font-semibold transition", repeat === v ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-muted hover:text-fg")}
             >
               {l}
             </button>
@@ -220,7 +220,7 @@ function BlockForm({ block, draft, onDone }: { block: PlannerOccurrence | null; 
                   type="button"
                   aria-pressed={days.includes(d)}
                   onClick={() => setDays((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d]))}
-                  className={cn("size-10 rounded-full text-[12px] font-bold transition", days.includes(d) ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:text-fg")}
+                  className={cn("size-10 rounded-full text-[0.75rem] font-bold transition", days.includes(d) ? "bg-brand text-brand-fg" : "bg-surface-2 text-muted hover:text-fg")}
                 >
                   {WEEKDAYS[d].slice(0, 2)}
                 </button>
@@ -243,7 +243,7 @@ function BlockForm({ block, draft, onDone }: { block: PlannerOccurrence | null; 
           </NativeSelect>
         </Field>
         {reminder !== "" && (
-          <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted">
             <Bell className="size-4" />
             {perm === "granted"
               ? "You'll get a browser notification while Raynuc is open in a tab."

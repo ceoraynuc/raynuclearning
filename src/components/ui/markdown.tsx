@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={cn("prose-raynuc text-[15px]", className)}>
+    <div className={cn("prose-raynuc text-[0.9375rem]", className)}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
         {children}
       </ReactMarkdown>

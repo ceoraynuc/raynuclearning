@@ -22,7 +22,7 @@ export function UniversityChips({
               aria-pressed={on}
               onClick={() => toggle(t.short_name)}
               className={cn(
-                "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium transition",
+                "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-3 text-[0.8125rem] font-medium transition",
                 on ? "bg-brand text-brand-fg" : "bg-surface text-muted ring-1 ring-line hover:text-fg hover:ring-line-strong",
               )}
             >

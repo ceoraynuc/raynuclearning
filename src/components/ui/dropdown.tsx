@@ -7,12 +7,12 @@ export const DropdownTrigger = M.Trigger;
 export function DropdownContent({ className, ...p }: React.ComponentProps<typeof M.Content>) {
   return (
     <M.Portal>
-      <M.Content sideOffset={8} align="end" className={cn("z-[70] min-w-52 rounded-2xl bg-surface p-1.5 shadow-lift ring-1 ring-line", className)} {...p} />
+      <M.Content sideOffset={8} align="end" className={cn("z-[70] min-w-52 rounded-2xl border border-line bg-surface p-1.5 shadow-lift", className)} {...p} />
     </M.Portal>
   );
 }
 export function DropdownItem({ className, ...p }: React.ComponentProps<typeof M.Item>) {
-  return <M.Item className={cn("flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm outline-none data-[highlighted]:bg-surface-2 [&_svg]:size-4 [&_svg]:text-muted", className)} {...p} />;
+  return <M.Item className={cn("flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-[0.875rem] outline-none data-[highlighted]:bg-surface-2 [&_svg]:size-4 [&_svg]:text-muted", className)} {...p} />;
 }
 export function DropdownSeparator() {
   return <M.Separator className="my-1 h-px bg-line" />;

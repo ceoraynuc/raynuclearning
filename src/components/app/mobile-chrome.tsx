@@ -23,7 +23,7 @@ export function Meter({ label, u }: { label: string; u: LimitUsage }) {
   const pct = unlimited ? 0 : Math.min(100, (u.used / Math.max(1, u.limit ?? 1)) * 100);
   return (
     <div>
-      <div className="flex items-center justify-between text-[12px]">
+      <div className="flex items-center justify-between text-[0.75rem]">
         <span className="text-muted">{label}</span>
         <span className="font-medium tabular-nums">{unlimited ? "Unlimited" : `${u.used} / ${u.limit}`}</span>
       </div>
@@ -80,7 +80,7 @@ export function MobileTopBar() {
         <p
           aria-hidden={!scrolled}
           className={cn(
-            "pointer-events-none absolute inset-x-16 truncate text-center text-[16px] font-extrabold tracking-[-0.01em] transition-all duration-200",
+            "pointer-events-none absolute inset-x-16 truncate text-center text-[1rem] font-extrabold tracking-[-0.01em] transition-all duration-200",
             scrolled ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
           )}
         >
@@ -97,7 +97,7 @@ function AccountButton({ onOpen }: { onOpen: () => void }) {
   const { user, status } = useAuth();
   if (status === "authenticated" && user) {
     return (
-      <button onClick={onOpen} aria-label="Account" className="press grid size-9 place-items-center rounded-full bg-brand text-[12.5px] font-bold text-brand-fg ring-2 ring-bg">
+      <button onClick={onOpen} aria-label="Account" className="press grid size-9 place-items-center rounded-full bg-brand text-[0.7812rem] font-bold text-brand-fg ring-2 ring-bg">
         {initials(user.name)}
       </button>
     );
@@ -113,7 +113,7 @@ function AccountButton({ onOpen }: { onOpen: () => void }) {
 }
 
 function SheetRow({ icon: Icon, label, onClick, href, tone }: { icon: LucideIcon; label: string; onClick?: () => void; href?: string; tone?: "danger" }) {
-  const cls = cn("press-soft flex min-h-[52px] w-full items-center gap-3.5 px-5 text-left text-[16px] font-semibold active:bg-surface-2", tone === "danger" && "text-danger");
+  const cls = cn("press-soft flex min-h-[52px] w-full items-center gap-3.5 px-5 text-left text-[1rem] font-semibold active:bg-surface-2", tone === "danger" && "text-danger");
   const inner = (
     <>
       <Icon className="size-5 shrink-0 opacity-80" />
@@ -141,24 +141,24 @@ function AccountSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
           {status === "authenticated" && user ? (
             <>
               <div className="flex items-center gap-3.5 px-5 pb-4 pt-2">
-                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-[15px] font-bold text-brand-fg">{initials(user.name)}</span>
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-[0.9375rem] font-bold text-brand-fg">{initials(user.name)}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[17px] font-extrabold">{user.name}</p>
-                  <p className="truncate text-[13px] text-muted">{user.email}</p>
+                  <p className="truncate text-[1.0625rem] font-extrabold">{user.name}</p>
+                  <p className="truncate text-[0.8125rem] text-muted">{user.email}</p>
                 </div>
                 <Badge variant={user.plan.is_pro ? "pro" : "default"}>{user.plan.name}</Badge>
               </div>
               {limits && (
                 <div className="mx-5 mb-3 space-y-2.5 rounded-2xl bg-surface-2 p-4">
-                  <p className="text-[12.5px] font-bold">Today&apos;s usage <span className="font-normal text-subtle">(resets at midnight)</span></p>
+                  <p className="text-[0.7812rem] font-bold">Today&apos;s usage <span className="font-normal text-subtle">(resets at midnight)</span></p>
                   <Meter label="Practice questions" u={limits.daily_practice_questions} />
                   <Meter label="Adaptive tests" u={limits.daily_adaptive_tests} />
                   <Meter label="Raynuc questions" u={limits.daily_ai_requests} />
                 </div>
               )}
               {!user.plan.is_pro && (
-                <Link href="/billing?upgrade=pro" className="press-soft mx-5 mb-2 flex items-center justify-between rounded-2xl bg-reward-soft px-4 py-3.5 text-[15px] font-extrabold ring-1 ring-reward/40">
-                  Go Pro <span className="text-[13px] font-semibold text-muted">Rs 399 / month</span>
+                <Link href="/billing?upgrade=pro" className="press-soft mx-5 mb-2 flex items-center justify-between rounded-2xl bg-reward-soft px-4 py-3.5 text-[0.9375rem] font-extrabold ring-1 ring-reward/40">
+                  Go Pro <span className="text-[0.8125rem] font-semibold text-muted">Rs 399 / month</span>
                 </Link>
               )}
               <div className="divide-y divide-line border-y border-line">
@@ -181,8 +181,8 @@ function AccountSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
             </>
           ) : (
             <div className="px-5 pb-2 pt-2">
-              <p className="display text-[24px] font-bold">Study with Raynuc</p>
-              <p className="mt-1 text-[14px] text-muted">A free account keeps your practice, plan and streak.</p>
+              <p className="display text-[1.5rem] font-bold">Study with Raynuc</p>
+              <p className="mt-1 text-[0.875rem] text-muted">A free account keeps your practice, plan and streak.</p>
               <div className="mt-5 grid gap-2">
                 <Button asChild size="lg"><Link href="/signup">Start free</Link></Button>
                 <Button asChild size="lg" variant="secondary"><Link href={`/login?next=${encodeURIComponent(pathname)}`}><LogIn /> Log in</Link></Button>
@@ -212,7 +212,7 @@ export function MobileTabBar() {
               key={t.href}
               href={t.href}
               aria-current={active ? "page" : undefined}
-              className={cn("press flex flex-col items-center justify-center gap-1 text-[11px] font-bold tracking-[-0.01em]", active ? (ai ? "text-ai" : "text-brand") : "text-subtle")}
+              className={cn("press flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold tracking-[-0.01em]", active ? (ai ? "text-ai" : "text-brand") : "text-subtle")}
             >
               <span className="relative grid h-8 w-12 place-items-center">
                 {active && (

@@ -298,7 +298,7 @@ function UpgradeFlow({ plan, emailVerified, highlight }: { plan: Plan; emailVeri
   return (
     <Card className={cn("mt-6", highlight && "border-line-strong shadow-soft")}>
       <CardHeader>
-        <p className="text-[13px] font-semibold text-brand">Upgrade</p>
+        <p className="text-[0.8125rem] font-semibold text-brand">Upgrade</p>
         <CardTitle className="text-xl">Get {plan.name} — {formatPrice(plan.price)} for {plan.duration_days} days</CardTitle>
         <CardDescription>Pay by JazzCash, Easypaisa or bank transfer, then upload your receipt. Our team verifies it and activates Pro.</CardDescription>
       </CardHeader>
@@ -419,7 +419,7 @@ function UpgradeFlow({ plan, emailVerified, highlight }: { plan: Plan; emailVeri
 function Step({ n, title }: { n: number; title: string }) {
   return (
     <p className="flex items-center gap-2.5 text-sm font-medium">
-      <span className="grid size-6 place-items-center rounded-full bg-ink font-mono text-[11px] text-ink-fg">{n}</span>
+      <span className="grid size-6 place-items-center rounded-full bg-ink font-mono text-[0.6875rem] text-ink-fg">{n}</span>
       {title}
     </p>
   );

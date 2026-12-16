@@ -4,27 +4,28 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap font-bold transition-[background,color,border,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0",
+  // Flat, quiet buttons: one solid fill or one 1px border, no lips, no gradients.
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-[-0.005em] transition-colors duration-150 disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-[1.05em] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-brand-fg shadow-[0_3px_0_var(--brand-press)] hover:bg-brand-hover active:shadow-[0_1px_0_var(--brand-press)]",
+        primary: "bg-brand text-brand-fg hover:bg-brand-hover active:bg-brand-press",
         ink: "bg-ink text-ink-fg hover:opacity-90",
-        secondary: "bg-surface text-fg ring-2 ring-inset ring-line shadow-[0_2px_0_var(--border)] hover:bg-surface-2 hover:ring-line-strong",
+        secondary: "border border-line-strong bg-surface text-fg hover:border-fg/25 hover:bg-surface-2",
         soft: "bg-brand-soft text-brand hover:bg-brand-soft/70",
         ghost: "text-fg hover:bg-surface-2",
-        outline: "ring-1 ring-line-strong text-fg hover:bg-surface-2",
+        outline: "border border-line-strong text-fg hover:bg-surface-2",
         danger: "bg-danger text-white hover:opacity-90",
-        raynuc: "bg-raynuc text-white shadow-[0_3px_0_rgb(70_40_170/0.6)] hover:brightness-110",
+        raynuc: "bg-brand text-brand-fg hover:bg-brand-hover active:bg-brand-press",
         link: "h-auto px-0 text-brand underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-9 rounded-xl px-3.5 text-[13.5px]",
-        md: "h-11 rounded-2xl px-5 text-[14.5px]",
-        lg: "h-13 rounded-2xl px-6 text-[15.5px]",
-        xl: "h-15 rounded-[20px] px-8 text-[17px]",
+        sm: "h-9 rounded-lg px-3.5 text-[0.8125rem]",
+        md: "h-11 rounded-xl px-5 text-[0.9375rem]",
+        lg: "h-12 rounded-xl px-6 text-[1rem]",
+        xl: "h-14 rounded-2xl px-7 text-[1.0625rem]",
         icon: "size-10 rounded-xl",
-        "icon-sm": "size-9 rounded-xl",
+        "icon-sm": "size-9 rounded-lg",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

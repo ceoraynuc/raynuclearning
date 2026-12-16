@@ -11,7 +11,7 @@ export function TabsTrigger({ className, ...p }: React.ComponentProps<typeof T.T
   return (
     <T.Trigger
       className={cn(
-        "whitespace-nowrap rounded-xl px-3.5 py-2 text-[14px] font-bold text-muted transition hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-soft",
+        "whitespace-nowrap rounded-xl px-3.5 py-2 text-[0.875rem] font-bold text-muted transition hover:text-fg data-[state=active]:bg-surface data-[state=active]:text-fg data-[state=active]:shadow-soft",
         className,
       )}
       {...p}
@@ -34,7 +34,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "whitespace-nowrap rounded-xl px-3.5 py-2 text-[14px] font-bold transition",
+            "whitespace-nowrap rounded-xl px-3.5 py-2 text-[0.875rem] font-bold transition",
             value === o.value ? "bg-surface text-fg shadow-soft" : "text-muted hover:text-fg",
           )}
         >

@@ -52,7 +52,7 @@ export function ForgotForm() {
       <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
         <FormError message={error} />
         <Field label="Email" htmlFor="email" error={fieldErr}>
-          <Input className="h-12 text-[15px]" id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldErr} />
+          <Input className="h-12 text-[0.9375rem]" id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!fieldErr} />
         </Field>
         <Button type="submit" size="lg" loading={busy} className="w-full">Send reset link</Button>
       </form>

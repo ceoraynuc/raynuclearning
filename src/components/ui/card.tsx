@@ -1,19 +1,19 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const card = cva("rounded-[24px]", {
+const card = cva("rounded-[20px]", {
   variants: {
     variant: {
       /** Default content surface. */
-      default: "bg-surface ring-1 ring-line",
+      default: "border border-line bg-surface",
       /** Lifted: hero tiles and focal content. */
-      raised: "bg-surface shadow-lift ring-1 ring-line/60",
+      raised: "border border-line bg-surface shadow-soft",
       /** Quiet grouping on the page background. */
       muted: "bg-surface-2",
       /** Dark feature panel (countdowns, highlights). Inverts in dark mode via tokens. */
       ink: "bg-panel text-white ring-1 ring-white/5 dark:ring-line",
       /** Interactive card. */
-      interactive: "bg-surface ring-1 ring-line transition hover:-translate-y-0.5 hover:ring-line-strong hover:shadow-soft",
+      interactive: "border border-line bg-surface transition-colors hover:border-line-strong",
     },
   },
   defaultVariants: { variant: "default" },
@@ -26,7 +26,7 @@ export function CardHeader({ className, ...p }: React.ComponentProps<"div">) {
   return <div className={cn("flex flex-col gap-1 p-5 pb-0 sm:p-6 sm:pb-0", className)} {...p} />;
 }
 export function CardTitle({ className, ...p }: React.ComponentProps<"h3">) {
-  return <h3 className={cn("text-[17px] font-bold", className)} {...p} />;
+  return <h3 className={cn("text-[1.0625rem] font-bold", className)} {...p} />;
 }
 export function CardDescription({ className, ...p }: React.ComponentProps<"p">) {
   return <p className={cn("text-sm text-muted", className)} {...p} />;

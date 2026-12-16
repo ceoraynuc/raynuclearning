@@ -59,7 +59,7 @@ function Detail({ block: b, onClose, onEdit }: { block: PlannerOccurrence; onClo
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2 text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 text-[0.8125rem]">
         <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold", c.chip)}><M.icon className="size-3.5" /> {M.label}</span>
         <span className="rounded-full bg-surface-2 px-2.5 py-1 font-medium text-muted">{fmtHours(len)}</span>
         {b.subject && <span className="rounded-full bg-surface-2 px-2.5 py-1 font-medium">{b.subject.name}{b.topic ? `: ${b.topic.name}` : ""}</span>}
@@ -70,7 +70,7 @@ function Detail({ block: b, onClose, onEdit }: { block: PlannerOccurrence; onClo
           </span>
         )}
       </div>
-      {b.description && <p className="whitespace-pre-line rounded-2xl bg-surface-2 p-4 text-[14px] leading-relaxed">{b.description}</p>}
+      {b.description && <p className="whitespace-pre-line rounded-2xl bg-surface-2 p-4 text-[0.875rem] leading-relaxed">{b.description}</p>}
 
       {canPractise(b) && (
         <Button size="lg" className="w-full" loading={practice.busyId === b.id} onClick={() => practice.start(b)}>
@@ -92,7 +92,7 @@ function Detail({ block: b, onClose, onEdit }: { block: PlannerOccurrence; onClo
       </div>
 
       <div className="rounded-2xl ring-1 ring-line">
-        <p className="px-4 pt-3 text-[13px] font-semibold text-muted">Move and resize{rep ? " (all repeats)" : ""}</p>
+        <p className="px-4 pt-3 text-[0.8125rem] font-semibold text-muted">Move and resize{rep ? " (all repeats)" : ""}</p>
         <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
           <Button variant="ghost" size="sm" onClick={() => shift(-15)} aria-label="15 minutes earlier"><ArrowUp /> 15 min</Button>
           <Button variant="ghost" size="sm" onClick={() => shift(15)} aria-label="15 minutes later"><ArrowDown /> 15 min</Button>
@@ -113,13 +113,13 @@ function Detail({ block: b, onClose, onEdit }: { block: PlannerOccurrence; onClo
         {!confirmDelete ? (
           <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmDelete(true)}><Trash2 /> Delete</Button>
         ) : b.repeat !== "none" ? (
-          <div className="flex w-full flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-2.5 text-[13px] text-danger">
+          <div className="flex w-full flex-wrap items-center gap-2 rounded-xl bg-danger-bg p-2.5 text-[0.8125rem] text-danger">
             <span className="mr-auto font-medium">Delete this repeating block?</span>
             <Button size="sm" variant="secondary" onClick={() => a.remove.mutate({ id: b.id, date: b.date }, { onSuccess: onClose })}>Only {dayLabel(b.date).toLowerCase()}</Button>
             <Button size="sm" variant="danger" onClick={() => a.remove.mutate({ id: b.id }, { onSuccess: onClose })}>Every day</Button>
           </div>
         ) : (
-          <div className="flex w-full items-center gap-2 rounded-xl bg-danger-bg p-2.5 text-[13px] text-danger">
+          <div className="flex w-full items-center gap-2 rounded-xl bg-danger-bg p-2.5 text-[0.8125rem] text-danger">
             <span className="mr-auto font-medium">Delete this block?</span>
             <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>Keep</Button>
             <Button size="sm" variant="danger" onClick={() => a.remove.mutate({ id: b.id }, { onSuccess: onClose })}>Delete</Button>

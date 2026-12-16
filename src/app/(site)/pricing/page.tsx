@@ -41,8 +41,8 @@ export default async function PricingPage() {
     <Container>
       <div className="mx-auto max-w-2xl pb-4 pt-14 text-center sm:pt-20">
         <p className="text-sm font-semibold text-brand">Pricing</p>
-        <h1 className="display mt-2 text-[40px] font-bold text-balance sm:text-[60px]">Two plans. Both honest.</h1>
-        <p className="mt-4 text-[17px] leading-relaxed text-muted">
+        <h1 className="display mt-2 text-[2.5rem] font-bold text-balance sm:text-[3.75rem]">Two plans. Both honest.</h1>
+        <p className="mt-4 text-[1.0625rem] leading-relaxed text-muted">
           Free has daily limits and no end date. Pro unlocks everything for 30 days at a time. Pay by JazzCash, Easypaisa or bank transfer.
         </p>
       </div>
@@ -53,9 +53,9 @@ export default async function PricingPage() {
           <PlanCards plans={plans} className="mx-auto max-w-[880px] py-12" />
 
           <section aria-labelledby="compare" className="mx-auto max-w-[880px]">
-            <h2 id="compare" className="display text-[28px] font-bold">Compare plans</h2>
+            <h2 id="compare" className="display text-[1.75rem] font-bold">Compare plans</h2>
             <div className="mt-5 overflow-x-auto rounded-[24px] bg-surface shadow-sm ring-1 ring-line">
-              <table className="w-full min-w-[520px] text-[14px]">
+              <table className="w-full min-w-[520px] text-[0.875rem]">
                 <thead>
                   <tr className="text-left">
                     <th className="px-6 py-4 font-medium text-muted">What you get</th>
@@ -82,7 +82,7 @@ export default async function PricingPage() {
           </section>
 
           <section className="mx-auto mt-20 max-w-[880px]">
-            <h2 className="display text-[28px] font-bold">How paying works</h2>
+            <h2 className="display text-[1.75rem] font-bold">How paying works</h2>
             <ol className="mt-6 grid gap-4 sm:grid-cols-3">
               {[
                 { t: "Send the payment", d: "Pay by JazzCash, Easypaisa or bank transfer to the account shown on your billing page." },
@@ -90,9 +90,9 @@ export default async function PricingPage() {
                 { t: "We switch on Pro", d: "Our team checks the payment and activates Pro for 30 days. Follow the status on your billing page." },
               ].map((st, i) => (
                 <li key={st.t} className="rounded-[20px] bg-surface-2 p-6">
-                  <span className="grid size-8 place-items-center rounded-full bg-brand text-[13px] font-bold text-brand-fg">{i + 1}</span>
-                  <p className="mt-4 text-[15px] font-semibold">{st.t}</p>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-muted">{st.d}</p>
+                  <span className="grid size-8 place-items-center rounded-full bg-brand text-[0.8125rem] font-bold text-brand-fg">{i + 1}</span>
+                  <p className="mt-4 text-[0.9375rem] font-semibold">{st.t}</p>
+                  <p className="mt-1.5 text-[0.875rem] leading-relaxed text-muted">{st.d}</p>
                 </li>
               ))}
             </ol>
@@ -102,7 +102,7 @@ export default async function PricingPage() {
 
       {billingFaqs.length > 0 && (
         <section className="mx-auto mt-20 grid max-w-[880px] gap-8 lg:grid-cols-[1fr_1.6fr]">
-          <h2 className="display text-[28px] font-bold">Payments and plans</h2>
+          <h2 className="display text-[1.75rem] font-bold">Payments and plans</h2>
           <Accordion items={billingFaqs.map((f) => ({ id: f.id, q: f.question, a: f.answer }))} />
         </section>
       )}

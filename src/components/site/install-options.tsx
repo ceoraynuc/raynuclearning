@@ -30,10 +30,10 @@ function Card({ icon: Icon, title, mine, children }: { icon: typeof Smartphone; 
     <section className={cn("flex flex-col rounded-[24px] bg-surface p-6 shadow-sm ring-1 ring-line", mine && "ring-2 ring-brand")}>
       <div className="flex items-center gap-3">
         <span className="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand"><Icon className="size-5" /></span>
-        <h2 className="text-[19px] font-bold">{title}</h2>
-        {mine && <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-fg">This device</span>}
+        <h2 className="text-[1.1875rem] font-bold">{title}</h2>
+        {mine && <span className="ml-auto rounded-full bg-brand px-2 py-0.5 text-[0.6875rem] font-semibold text-brand-fg">This device</span>}
       </div>
-      <div className="mt-4 flex flex-1 flex-col gap-3 text-[14.5px] leading-relaxed text-muted">{children}</div>
+      <div className="mt-4 flex flex-1 flex-col gap-3 text-[0.9062rem] leading-relaxed text-muted">{children}</div>
     </section>
   );
 }
@@ -64,7 +64,7 @@ export function InstallOptions() {
     <div className="pb-16">
       <div className="mb-8 flex items-center gap-4 rounded-[24px] bg-surface-2 p-5">
         <LiveLogo className="size-14" />
-        <p className="text-[14.5px] leading-relaxed text-muted">
+        <p className="text-[0.9062rem] leading-relaxed text-muted">
           {installed ? "You're already using the Raynuc app on this device." : "Tap the logo to see it draw a new form. It moves the same way in every app."}
         </p>
       </div>
@@ -95,7 +95,7 @@ export function InstallOptions() {
 
       {prompt && !installed && (
         <div className="mt-6 flex flex-col items-start gap-3 rounded-[24px] bg-brand-soft p-5 sm:flex-row sm:items-center">
-          <p className="flex-1 text-[14.5px] text-fg">Your browser can also install Raynuc as an app right now, with no download.</p>
+          <p className="flex-1 text-[0.9062rem] text-fg">Your browser can also install Raynuc as an app right now, with no download.</p>
           <Button
             onClick={async () => {
               await prompt.prompt();

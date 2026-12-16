@@ -41,7 +41,7 @@ export function FlashcardStudy({ slug }: { slug: string }) {
       </Link>
       <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold text-brand">Flashcards{deck.subject && `, ${deck.subject}`}</p>
+          <p className="text-[0.8125rem] font-semibold text-brand">Flashcards{deck.subject && `, ${deck.subject}`}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{deck.title}</h1>
           {deck.description && <p className="mt-2 text-muted">{deck.description}</p>}
         </div>
@@ -142,7 +142,7 @@ function Study({ cards: original }: { cards: Flashcard[] }) {
               style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
             >
               <div className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-line bg-surface p-8 text-center shadow-soft [backface-visibility:hidden]">
-                <p className="text-[13px] font-semibold text-brand">Front</p>
+                <p className="text-[0.8125rem] font-semibold text-brand">Front</p>
                 <p className="mt-4 font-display text-4xl tracking-tight sm:text-5xl">{card.front}</p>
                 <p className="absolute bottom-5 text-xs text-subtle">Tap or press Space to flip</p>
               </div>

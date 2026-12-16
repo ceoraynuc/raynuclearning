@@ -36,8 +36,8 @@ export function Screens() {
         <div key={s.src} className="grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div className={i % 2 === 1 ? "lg:order-2" : ""}>
             <span className={`grid size-12 place-items-center rounded-2xl ${s.tone}`}><s.icon className="size-6" /></span>
-            <h3 className="display mt-4 text-[26px] font-bold sm:mt-5 sm:text-[34px]">{s.title}</h3>
-            <p className="mt-3 max-w-md text-[16px] leading-relaxed text-muted">{s.text}</p>
+            <h3 className="display mt-4 text-[1.625rem] font-bold sm:mt-5 sm:text-[2.125rem]">{s.title}</h3>
+            <p className="mt-3 max-w-md text-[1rem] leading-relaxed text-muted">{s.text}</p>
           </div>
           {/* Phones see the phone screen in a phone frame; larger screens see the desktop app. */}
           <div className="mx-auto w-[min(76vw,300px)] overflow-hidden rounded-[40px] bg-surface p-2 shadow-lift ring-1 ring-line sm:hidden">
@@ -48,7 +48,7 @@ export function Screens() {
           </div>
         </div>
       ))}
-      <p className="text-center text-[13px] text-subtle">Screens from the demo account, which runs on the real question bank.</p>
+      <p className="text-center text-[0.8125rem] text-subtle">Screens from the demo account, which runs on the real question bank.</p>
     </div>
   );
 }

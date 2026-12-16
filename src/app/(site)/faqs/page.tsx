@@ -43,7 +43,7 @@ export default async function FaqsPage() {
         ) : (
           [...groups.entries()].map(([cat, items]) => (
             <section key={cat} aria-labelledby={`faq-${cat}`}>
-              <h2 id={`faq-${cat}`} className="mb-4 text-[19px] font-semibold tracking-[-0.015em]">
+              <h2 id={`faq-${cat}`} className="mb-4 text-[1.1875rem] font-semibold tracking-[-0.015em]">
                 {categoryLabel[cat] ?? cat}
               </h2>
               <Accordion items={items.map((f) => ({ id: f.id, q: f.question, a: f.answer }))} />

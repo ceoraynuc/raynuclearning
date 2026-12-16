@@ -9,7 +9,7 @@ export function Accordion({ items, className }: { items: { id: string | number; 
       {items.map((it) => (
         <A.Item key={it.id} value={String(it.id)}>
           <A.Header>
-            <A.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium hover:bg-surface-2/60 sm:px-6">
+            <A.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[0.9375rem] font-medium hover:bg-surface-2/60 sm:px-6">
               {it.q}
               <Plus className="size-4 shrink-0 text-muted transition-transform duration-200 group-data-[state=open]:rotate-45" />
             </A.Trigger>

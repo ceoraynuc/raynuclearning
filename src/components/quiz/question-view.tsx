@@ -53,7 +53,7 @@ export function QuestionView({
 
   return (
     <div className={cn("flex flex-col", size === "lg" ? "gap-7" : "gap-6", className)}>
-      <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px] text-muted">
+      <div className="flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1.5 text-[0.8125rem] text-muted">
         <span className="font-semibold text-fg tabular-nums">
           Question {number}
           {total ? <span className="font-normal text-subtle"> of {total}</span> : null}
@@ -68,7 +68,7 @@ export function QuestionView({
       <MathText
         as="div"
         text={question.stem}
-        className={cn("font-medium leading-[1.55] tracking-[-0.01em] text-fg", size === "lg" ? "text-[19px] sm:text-[22px]" : "text-[17px] sm:text-[19px]")}
+        className={cn("font-medium leading-[1.55] tracking-[-0.01em] text-fg", size === "lg" ? "text-[1.1875rem] sm:text-[1.375rem]" : "text-[1.0625rem] sm:text-[1.1875rem]")}
       />
       {question.image_url && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -90,19 +90,19 @@ export function QuestionView({
               disabled={disabled}
               onClick={() => onSelect?.(o.key)}
               className={cn(
-                "group flex w-full items-center gap-4 rounded-2xl border-2 border-line bg-surface px-4 py-3.5 text-left text-[15px] shadow-[0_2px_0_var(--border)] transition-all duration-150 sm:px-5 sm:py-4 sm:text-base",
+                "group flex w-full items-center gap-3.5 rounded-xl border border-line-strong bg-surface px-4 py-3 text-left text-[0.9375rem] transition-colors duration-150 sm:px-4.5 sm:py-3.5 sm:text-base",
                 !disabled && "hover:border-line-strong hover:bg-surface-2/50",
-                isSel && !reveal && "border-brand bg-brand-soft/60 shadow-[0_2px_0_var(--brand)]",
-                isCorrect && "border-success bg-success-bg shadow-[0_2px_0_var(--success)]",
-                isWrongPick && "border-danger bg-danger-bg shadow-[0_2px_0_var(--danger)]",
+                isSel && !reveal && "border-brand bg-brand-soft/60 ring-1 ring-brand",
+                isCorrect && "border-success bg-success-bg ring-1 ring-success",
+                isWrongPick && "border-danger bg-danger-bg ring-1 ring-danger",
                 dim && "opacity-55",
                 disabled && "cursor-default",
               )}
             >
               <span
                 className={cn(
-                  "grid size-9 shrink-0 place-items-center rounded-full text-[14px] font-bold transition-colors",
-                  "border-2 border-line-strong text-muted group-hover:text-fg",
+                  "grid size-8 shrink-0 place-items-center rounded-lg text-[0.8125rem] font-semibold transition-colors",
+                  "border border-line-strong text-muted group-hover:text-fg",
                   isSel && !reveal && "border-brand bg-brand text-brand-fg",
                   isCorrect && "border-success bg-success text-white",
                   isWrongPick && "border-danger bg-danger text-white",

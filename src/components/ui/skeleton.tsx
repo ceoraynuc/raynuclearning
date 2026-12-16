@@ -5,7 +5,7 @@ export function Skeleton({ className, ...p }: React.ComponentProps<"div">) {
     <div
       aria-hidden
       className={cn(
-        "animate-shimmer rounded-lg bg-[linear-gradient(90deg,var(--surface-2)_0%,var(--border)_50%,var(--surface-2)_100%)] bg-[length:800px_100%]",
+        "animate-pulse rounded-lg bg-surface-2",
         className,
       )}
       {...p}
